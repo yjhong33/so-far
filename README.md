@@ -1,0 +1,69 @@
+# So Far
+
+사진으로 한 달의 기억을 만드는 캘린더 앱입니다. 이 저장소에는 현재 배포 중인 웹앱 소스, 사용자가 제공한 리디자인 명세, 별도로 준비한 iOS 소스가 들어 있습니다.
+
+**사용 중인 앱:** https://so-far-monthly.yongju5138.chatgpt.site
+
+## 실행하기
+
+Node.js 20 이상과 Python 3을 준비합니다.
+
+```bash
+npm ci
+npm test
+npm run build
+python3 -m http.server 8000 --directory dist
+```
+
+브라우저에서 http://localhost:8000 을 엽니다. 소스를 수정하면 `npm run build`를 다시 실행합니다. 설치한 웹앱 캐시가 남을 수 있으므로 UI 수정 시 `src/sw.js`의 캐시 버전도 갱신합니다.
+
+## Claude에서 편집하기
+
+1. Claude의 GitHub 연결 또는 Claude Code에 이 저장소 접근 권한을 허용합니다.
+2. [CLAUDE.md](CLAUDE.md)를 먼저 읽고 작업합니다.
+3. 리디자인 작업은 [사용자가 제공한 HTML 명세](docs/design/so-far-redesign-v1.html)를 기준으로 검토합니다. 이 HTML은 원본 그대로 보관했으며, 이번 GitHub 업로드에서 앱에 적용한 것은 아닙니다.
+4. 수정 후 빌드와 관련 테스트를 실행하고, 브랜치/PR 또는 커밋으로 변경을 공유합니다.
+
+Claude 웹의 GitHub 연결은 코드 참고만 지원할 수 있습니다. 실제 커밋·푸시는 저장소 쓰기 권한이 있는 Claude Code 또는 코드 작업 환경에서 진행합니다.
+
+GitHub 업로드와 운영 앱 배포는 별개입니다. 이 저장소에 코드를 올려도 현재 앱에 자동 배포되지 않습니다. 운영 배포용 계정 정보나 토큰은 포함하지 않았습니다.
+
+## 구조
+
+| 경로 | 용도 |
+| --- | --- |
+| `src/app.js`, `src/app.css` | 실제 웹앱 UI·화면 이동·편집·저장 흐름 |
+| `src/core.js` | 달력 배치, 날짜 이동, 사진 프레이밍 로직 |
+| `src/render.js`, `src/video.js` | 캘린더 이미지·H.264 MP4 렌더링 |
+| `src/storage.js` | 기기 내부 IndexedDB·백업·복원 |
+| `src/photoViewer.js` | 원본 사진 크게 보기·확대·이동 |
+| `src/photoGuide.js`, `src/onboarding.js` | 사진 선택 안내·첫 실행 소개 |
+| `src/assets/` | 글꼴·기본 배경·예시 이미지·라이선스 |
+| `src/design-review/` | 과거 디자인 검토용 예시 프로토타입. 실제 보관함과 분리 |
+| `docs/design/so-far-redesign-v1.html` | 이번에 첨부한 원본 리디자인 명세 |
+| `tests/` | 날짜·메타데이터·브라우저·출력 파일 검증 |
+| `native/ios/` | 별도 iOS 실험 소스. 현재 웹앱 런타임과 연결되어 있지 않음 |
+| `VERIFICATION.md` | 실행한 검증과 미검증 사항 |
+| `UX-FLOW-REVIEW.md` | 사용성 검토와 개선 기록 |
+| `docs/SOURCE_SNAPSHOT.json` | 업로드한 앱 소스 기준 커밋·첨부 원본 해시 |
+| `docs/DEVELOPMENT_HISTORY.md` | 기존 개발 기록 |
+
+## 검증
+
+`npm test`는 Node 기반 테스트입니다. 브라우저 테스트는 별도 Playwright/Chromium 환경이 필요합니다. 일부 출력 테스트는 ffmpeg와 ffprobe도 사용합니다.
+
+```bash
+npm install --no-save --package-lock=false playwright
+node tests/save-dock.cjs
+node tests/photo-viewer.cjs
+```
+
+위 브라우저 스크립트는 현재 `http://127.0.0.1:3001` 서버와 `/usr/bin/chromium`을 사용하므로 환경에 맞춰 준비해야 합니다. 예전 UI의 선택자가 남은 과거 검증 스크립트는 `VERIFICATION.md`에서 구분합니다.
+
+현재 웹앱의 기능에는 사진 자동/직접 배치, 날짜별 드래그, 사진 편집·확대, 사진 배경 위치·밝기, 하단 독의 사진/영상 저장과 설정 팝업이 포함됩니다. 실제 iPhone Safari 공유·PhotoKit·App Store 출시 검증은 완료하지 않았습니다.
+
+## 데이터와 자산
+
+선택한 사진과 달력은 브라우저의 IndexedDB에 저장됩니다. 이 저장소는 사용자 사진·개인 달력 데이터·인증 정보를 포함하지 않습니다. 자동 계정 동기화나 공유 사진 데이터베이스는 없습니다.
+
+예시 사진의 출처는 `src/design-review/assets/ASSETS.md`를 참조하세요. 예시를 실제 사용자 보관함으로 표시하지 않습니다. 글꼴과 의존성의 라이선스를 유지하고, 별도 라이선스를 확인하지 않은 참고 이미지를 App Store 홍보 이미지로 사용하지 않습니다.

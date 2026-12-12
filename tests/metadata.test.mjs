@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {readCaptureDate} from '../src/metadata.js';import {png,heicMetadata} from './metadata-fixtures.mjs';
+test('read original JPEG and PNG EXIF dates without shifting month at midnight',async()=>{assert.equal(await readCaptureDate(readFileSync(new URL('./fixtures/jan-early.jpg',import.meta.url))),'2026-01-01');assert.equal(await readCaptureDate(png()),'2026-03-01')});
+test('read HEIF EXIF capture date from synthetic metadata container',async()=>{assert.equal(await readCaptureDate(heicMetadata()),'2026-04-01')});
+test('missing, malformed or impossible dates remain unknown',async()=>{for(const input of [readFileSync(new URL('./fixtures/undated.jpg',import.meta.url)),Buffer.from('invalid'),png('2026:02:30 00:01:00')])assert.equal(await readCaptureDate(input),null)});

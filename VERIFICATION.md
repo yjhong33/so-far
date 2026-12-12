@@ -1,0 +1,99 @@
+# Current verification — save dock
+
+- `tests/save-dock.cjs`: 16 checks PASS. Separate dock actions at 320/393/430px, correct settings by file type, cancel without calendar mutation, real square PNG, actual browser download, video controls and 320×640 layout, H.264 1080×1920/30fps/150 frames/5s and full ffmpeg decode, calendar settings preserved and back to studio.
+- Photo viewer: 13 PASS. Touch-event drag: PASS. Flow/navigation: 24 PASS. Current editor regression adapted to settings-sheet exports.
+- Build/syntax/whitespace checks PASS. Physical iPhone OS share/save remains NOT RUN. The app prepares files before the explicit final user share gesture.
+
+# Current verification — photo viewing
+
+- `tests/photo-viewer.cjs`: 13 PASS. Direct calendar tap, original photo loading, zoom without project mutation, keyboard and emulated pinch, 320/393/430px fit, cancel back to viewer, assigned and unplaced edit persistence, later placement keeping crop, reload and no runtime errors.
+- Node: 26 PASS. Monthly import: 19 PASS. Editor: 20 PASS. Free placement: 11 PASS. Flow: 24 PASS, with regression entry points adapted to the new photo viewer.
+- Photo-guide and touch-drag checks rerun; physical iPhone remains NOT RUN.
+- The generic publication path preserves the user-requested public audience. No private publication API is used for this update.
+
+# Current verification — polish v6
+
+- `tests/polish-v6.cjs`: 17 browser checks PASS. Occupied/empty day previews, destination highlight, no hover mutation, companion and capture-date preservation, interrupted-drag cleanup without stray sheet, bounded preview, actual-edit recency vs mere opening, chronological grid, 320/393/430px fit and resume after reload.
+- `tests/touch-drag.cjs`: Chromium touch-event drag PASS.
+- `tests/flow-v5.cjs`: 24 flow checks PASS after adding previews/resume. Rendering/encoding algorithms are unchanged.
+- Build, syntax and Git whitespace checks PASS. Physical iPhone/Safari gestures remain NOT RUN.
+
+# Current verification — flow v5
+
+- Build and syntax checks: PASS. Node: 26 tests PASS.
+- `tests/flow-v5.cjs`: 24 checks PASS. Actual startup HTML before bundle, first-run/replay/skip/completion persistence, 320×640/393×852/430×932 fit, keyboard/swipe onboarding, browser/header back, edge swipe, sheet swipe, staged-photo and dirty-background protection, busy import back/escape cancellation without partial save, repeated Apply safety, reduced motion and exact 1.2× guide speed.
+- Existing editor, manual placement, import, recurring guide and touch-drag coverage rerun with onboarding completion explicitly set for those regression contexts.
+- Actual MP4: H.264/1080×1920/30fps/150 frames/5sec/full decode PASS through current entry flow.
+- Home onboarding does not seed records. Illustration provenance is recorded in README and design-review asset notes.
+- Actual iPhone/Safari/standalone/native-edge-swipe, physical touch and VoiceOver, Apple photo picker, OS sharing and encoding timing: NOT RUN. Deletion confirmation received code review; no user data was deleted.
+- See UX-FLOW-REVIEW.md for future ideas, explicitly unimplemented.
+
+# Current verification — editor v4
+
+- Node: 26 tests PASS, including custom crop-ratio coverage.
+- `tests/editor-v4.cjs`: 20 checks PASS. Actual pointer drag + undo, still-photo-only background entry, visible brightness preview before commit, background cancel and position/brightness apply, 13 unused-photo compact grid, controls at 320/393/430px, custom crop corner drag, calendar-thumbnail home, removed enlargement menu, immediate video animation canvas, month label and runtime errors.
+- `tests/monthly-import.cjs`: 19 PASS. Original SHA-256, automatic/manual choice, atomic error rollback/retry, placement and persistence.
+- `tests/free-placement.cjs`: 11 PASS, including date/crop preservation and direct day import.
+- `tests/video.cjs`: actual H.264 1080×1920, 30fps, 150 frames, 5 seconds and full ffmpeg decode PASS after encoding changes.
+- Current screenshots use synthetic test files. No user photos are seeded or uploaded.
+- `tests/touch-drag.cjs`: Chromium emulated touch events move January 1 to January 9 PASS. This is not physical Safari.
+- Physical iPhone Safari/standalone, real touch dragging, OS sharing and encode timing: NOT RUN. No quantitative performance improvement claimed. Many photos use scrolling within the compact thumbnail list; controls remain available.
+- Historical simple-ux, browser and production-design suites below contain old home/copy selectors and were not rerun for v4. Their earlier PASS results do not certify the current UI.
+
+# Verification ledger
+
+Current photo-import flow (2026-12-11): immediately choose automatic or manual fill for one calendar month. No per-month checkbox review or multi-calendar result screen. Capture metadata and original blobs remain immutable. Default scenery and recurring iPhone pre-picker guide remain enabled.
+- `npm run build`: PASS.
+- `npm test`: PASS, 25 tests, including automatic/manual plans, validation and existing crop preservation.
+- `node tests/monthly-import.cjs`: PASS, new fill-mode browser suite: two choices, sensible target month, staged cancel, transaction failure/rollback/retry, matching-date automatic placement, manual date selection from unused photos and calendar taps, undo/redo, persistence, original SHA-256 equality, missing dates and 320/393/430px fit.
+- `node tests/bulk-dates.cjs`: historical batch-UI checks; no longer applicable after removing batch-date controls from the photo library.
+- `node tests/browser.cjs`: PASS, 17 browser assertions.
+- `node tests/simple-ux.cjs`: PASS, 16 assertions. Direct one-month flow, progressive controls, focus restoration, no empty menu undo, actual day-group crop, persistent save action at 320/393/430px, advanced export and record options.
+- `node tests/video.cjs`: PASS, repeated through the simplified save flow; actual Chromium H.264/1080×1920/30fps/150 frames/5sec/full decode.
+- `ENGINE=webkit node tests/browser.cjs`: NOT RUN; missing Linux shared libraries prevent engine launch.
+- Actual HEIC pixels and iPhone picker metadata preservation: NOT RUN. HEIF date parsing used a synthetic metadata-only container, not a decodable HEIC photograph.
+- Physical iPhone/Safari/standalone install/Photos sharing/encoder: NOT RUN.
+- Production: deployment result is recorded after native Sites publish. Source commit and static archive must match.
+
+Generated test evidence is local and gitignored. It contains only synthetic fixtures, not user photos. App has no remote photo write API. IndexedDB contains local photos; backups/downloads are explicit user actions.
+
+No physical-device usability study has been conducted. Calendar artwork/rendering code is unchanged in this UI revision.
+
+## Native-design review route
+- `node tests/redesign-review.cjs`: PASS, 23 assertions. The route is `/design-review/`. This is a browser design prototype, not a native-app runtime.
+- Sample image was downloaded and independently read: valid PNG, 1080×1920.
+- Real PhotoKit permission, complete/limited-library asset fetch, native thumbnail caching, iCloud downloads, creationDate timezone handling, iPhone rendering/Dynamic Type/VoiceOver, and native video/share/save: NOT IMPLEMENTED OR NOT RUN for this revised flow. See design handoff for the planned checks.
+- At the initial review publication the functional app and native source were unchanged. Free-placement changes and current verification are recorded below.
+- Assets: generated illustrative photography plus original supplied mockup fallback assets, all identified in the route's assets/ASSETS.md.
+
+## Free date placement
+- `node tests/redesign-free-dates.cjs`: PASS, 14 assertions: cancel, occupied-date preservation, source companion, date reset, undo/redo, cross-month additions/cancel, 320/393/430px layout, no date reset on selection/export.
+- `node tests/free-placement.cjs`: PASS, 11 assertions with actual files: move/cancel/undo, companion/crop/capture metadata, targeted other-month import without classification, SHA-256 equality of original, IndexedDB reload.
+- Native: two new XCTest cases WRITTEN, NOT RUN. `ios/build.sh`: exit 2, no Xcode/SDK. 14 Swift project references and scheme/privacy XML checked. No native compile, simulator or physical-iPhone claim is made.
+
+## Approved root-app design integration
+- `node tests/production-design.cjs`: PASS, 18 assertions with actual imported file-picker fixtures. No seeded review records. Monthly album IDs match local projects, centered header, four tools, legacy/plain background compatibility, explicit migration/cancel, offline scene decode, all photo/record versions accessible, no review asset requests or photo uploads.
+- `npm test`: PASS, 20. Existing main browser (17), simple UI (16), free placement (11), batch (14), monthly import (23) regressions: PASS after integration.
+- `node tests/video.cjs`: PASS again with bundled scenery: real H.264, 1080×1920, 30fps, 150 frames, 5 seconds, full ffmpeg decode.
+- Existing custom crop/background/date metadata and originals are preserved. Optional defaultBackground applies only to new projects or explicit background selection; legacy plain scene was verified via canvas pixels.
+- This is a functional web/PWA deployment, not a native iPhone build or verified PhotoKit library.
+
+## System-picker guidance
+- `node tests/photo-guide.cjs`: PASS, 23 assertions (Chromium with iPhone-like UA and touch; not WebKit). First-click interception, synchronous user-click filechooser continuation, actual JPEG import, once-only preferences/reload, automatic dismissal without auto-opening a picker, reduced-motion static/no timeout, replay, Escape/focus trap/restore, desktop unchanged, blocked storage fallback, and day-specific picker preservation.
+- `npm test`: 21 PASS, including iPhone/iPad vs desktop/Android detection.
+- Existing `tests/browser.cjs` (17) and `tests/production-design.cjs` (18): PASS. Rendering/encoding code is unchanged by this guide update; prior MP4 evidence remains applicable.
+- Actual iPhone Safari, installed PWA presentation, Apple's pinch gesture support and resulting monthly headers: NOT RUN. The popup describes an example and states iOS-version/view variability.
+
+## Pre-library ordering correction
+- Updated `tests/photo-guide.cjs`: PASS, 26 checks. Apple entry is a real button rather than a tappable native input, guide stays until explicit continuation, chooser count is zero beforehand, manual preview/cancel does not record completion, and actual file selection still reaches the correct day-import context. No timer-driven picker or preflight expiry.
+- `npm test`: 21 PASS. `node tests/browser.cjs`: 17 PASS.
+- Preference version v2 ensures the prior preview-only completion flag does not skip the corrected guide.
+- Physical iPhone system picker presentation and month-zoom behavior: NOT RUN.
+
+## Plain-language copy correction
+- Existing monthly-import suite: 23 PASS after updating expected user-facing text. Existing main browser suite: 17 PASS.
+- Read back a real confirmation flow with 16 dated and 3 undated fixture files plus an existing matching calendar: clear counts, separate undated instructions, unchanged 19-photo/two-calendar plan.
+- 320px header check: 취소 is one line, 44px high, no horizontal overflow.
+- Data model, date recognition, import assignment, originals and rendering are unchanged. Physical iPhone typography remains unverified.
+
+2026-12-11 photo-library cleanup: removed both batch-date buttons and the dropdown-based manual-date disclosure. Individual photo/date selection remains the active flow. Rechecked with monthly-import and free-placement browser suites. Physical iPhone verification remains NOT RUN.

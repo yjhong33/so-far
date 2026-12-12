@@ -1,0 +1,2 @@
+# Default coastal backdrop
+Generated for the approved So Far design review on 2026-12-11, then explicitly adopted as a bundled design preset. It is not a real user photograph or a user-library entry. New web projects use this backdrop; existing projects retain their previous backdrop until the user chooses to change it. Personal photos remain separate local assets. The default has no embedded words or watermark.

@@ -1,0 +1,1 @@
+exports.menuAction=async function(page,name){let button=page.getByRole('button',{name,exact:true});if(!await button.isVisible()){await page.getByRole('button',{name:'편집 옵션',exact:true}).click();button=page.getByRole('button',{name,exact:true})}await button.click()};

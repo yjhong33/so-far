@@ -1,0 +1,9 @@
+{
+  "source_commit": "c625d46eda3f4c356d5592d46c5a4794f15d93e8",
+  "snapshot_date": "2026-12-12",
+  "live_app": "https://so-far-monthly.yongju5138.chatgpt.site",
+  "reference_file": "docs/design/so-far-redesign-v1.html",
+  "reference_sha256": "bb52ba4e80c30b94c9bc7b8a6e172c774d69536e9430d8348dbb3547849de208",
+  "reference_status": "Archived reference, not implemented in this GitHub handoff",
+  "native_status": "Experimental source; not built or validated on iPhone"
+}

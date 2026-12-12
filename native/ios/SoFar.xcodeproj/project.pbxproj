@@ -1,0 +1,48 @@
+// !$*UTF8*$!
+{ archiveVersion = 1; classes = {}; objectVersion = 56; objects = {
+000000000000000000000001 = { isa = PBXProject; attributes = { LastUpgradeCheck = 1600; }; buildConfigurationList = 00000000000000000000000A; compatibilityVersion = "Xcode 14.0"; developmentRegion = ko; knownRegions = (ko,en,Base); mainGroup = 000000000000000000000002; productRefGroup = 000000000000000000000004; projectDirPath = ""; projectRoot = ""; targets = (000000000000000000000005); };
+000000000000000000000002 = { isa = PBXGroup; children = (000000000000000000000003,000000000000000000000004); sourceTree = "<group>"; };
+000000000000000000000003 = { isa = PBXGroup; children = (000000000000000000000012,000000000000000000000014,000000000000000000000016,000000000000000000000018,00000000000000000000001A,00000000000000000000001C,00000000000000000000001E,000000000000000000000020,000000000000000000000022,000000000000000000000024,000000000000000000000026,000000000000000000000028,00000000000000000000002A,00000000000000000000002C,000000000000000000000010); path = SoFar; sourceTree = "<group>"; };
+000000000000000000000004 = { isa = PBXGroup; children = (000000000000000000000006); name = Products; sourceTree = "<group>"; };
+000000000000000000000006 = { isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SoFar.app; sourceTree = BUILT_PRODUCTS_DIR; };
+000000000000000000000012 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CropEditor.swift"; sourceTree = "<group>"; };
+000000000000000000000013 = { isa = PBXBuildFile; fileRef = 000000000000000000000012; };
+000000000000000000000014 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DatePlacementEditor.swift"; sourceTree = "<group>"; };
+000000000000000000000015 = { isa = PBXBuildFile; fileRef = 000000000000000000000014; };
+000000000000000000000016 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ExportView.swift"; sourceTree = "<group>"; };
+000000000000000000000017 = { isa = PBXBuildFile; fileRef = 000000000000000000000016; };
+000000000000000000000018 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Exporter.swift"; sourceTree = "<group>"; };
+000000000000000000000019 = { isa = PBXBuildFile; fileRef = 000000000000000000000018; };
+00000000000000000000001A = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models.swift"; sourceTree = "<group>"; };
+00000000000000000000001B = { isa = PBXBuildFile; fileRef = 00000000000000000000001A; };
+00000000000000000000001C = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PhotoImport.swift"; sourceTree = "<group>"; };
+00000000000000000000001D = { isa = PBXBuildFile; fileRef = 00000000000000000000001C; };
+00000000000000000000001E = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ProjectFiles.swift"; sourceTree = "<group>"; };
+00000000000000000000001F = { isa = PBXBuildFile; fileRef = 00000000000000000000001E; };
+000000000000000000000020 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ProjectStore.swift"; sourceTree = "<group>"; };
+000000000000000000000021 = { isa = PBXBuildFile; fileRef = 000000000000000000000020; };
+000000000000000000000022 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Renderer.swift"; sourceTree = "<group>"; };
+000000000000000000000023 = { isa = PBXBuildFile; fileRef = 000000000000000000000022; };
+000000000000000000000024 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SceneLayout.swift"; sourceTree = "<group>"; };
+000000000000000000000025 = { isa = PBXBuildFile; fileRef = 000000000000000000000024; };
+000000000000000000000026 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SoFarApp.swift"; sourceTree = "<group>"; };
+000000000000000000000027 = { isa = PBXBuildFile; fileRef = 000000000000000000000026; };
+000000000000000000000028 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudioView.swift"; sourceTree = "<group>"; };
+000000000000000000000029 = { isa = PBXBuildFile; fileRef = 000000000000000000000028; };
+00000000000000000000002A = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Theme.swift"; sourceTree = "<group>"; };
+00000000000000000000002B = { isa = PBXBuildFile; fileRef = 00000000000000000000002A; };
+00000000000000000000002C = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ToolViews.swift"; sourceTree = "<group>"; };
+00000000000000000000002D = { isa = PBXBuildFile; fileRef = 00000000000000000000002C; };
+000000000000000000000010 = { isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+000000000000000000000011 = { isa = PBXBuildFile; fileRef = 000000000000000000000010; };
+000000000000000000000005 = { isa = PBXNativeTarget; buildConfigurationList = 00000000000000000000000B; buildPhases = (000000000000000000000007,000000000000000000000008,000000000000000000000009); buildRules = (); dependencies = (); name = SoFar; productName = SoFar; productReference = 000000000000000000000006; productType = "com.apple.product-type.application"; };
+000000000000000000000007 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000013,000000000000000000000015,000000000000000000000017,000000000000000000000019,00000000000000000000001B,00000000000000000000001D,00000000000000000000001F,000000000000000000000021,000000000000000000000023,000000000000000000000025,000000000000000000000027,000000000000000000000029,00000000000000000000002B,00000000000000000000002D); runOnlyForDeploymentPostprocessing = 0; };
+000000000000000000000008 = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+000000000000000000000009 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000011); runOnlyForDeploymentPostprocessing = 0; };
+00000000000000000000000A = { isa = XCConfigurationList; buildConfigurations = (00000000000000000000000C,00000000000000000000000D); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+00000000000000000000000B = { isa = XCConfigurationList; buildConfigurations = (00000000000000000000000E,00000000000000000000000F); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+00000000000000000000000C = { isa = XCBuildConfiguration; buildSettings = { SDKROOT = "iphoneos";IPHONEOS_DEPLOYMENT_TARGET = "17.0";SWIFT_VERSION = "5.0";CLANG_ENABLE_MODULES = "YES";SWIFT_STRICT_CONCURRENCY = "minimal";ENABLE_USER_SCRIPT_SANDBOXING = "YES"; }; name = Debug; };
+00000000000000000000000D = { isa = XCBuildConfiguration; buildSettings = { SDKROOT = "iphoneos";IPHONEOS_DEPLOYMENT_TARGET = "17.0";SWIFT_VERSION = "5.0";CLANG_ENABLE_MODULES = "YES";SWIFT_STRICT_CONCURRENCY = "minimal";ENABLE_USER_SCRIPT_SANDBOXING = "YES"; }; name = Release; };
+00000000000000000000000E = { isa = XCBuildConfiguration; buildSettings = { SDKROOT = "iphoneos";IPHONEOS_DEPLOYMENT_TARGET = "17.0";SWIFT_VERSION = "5.0";CLANG_ENABLE_MODULES = "YES";SWIFT_STRICT_CONCURRENCY = "minimal";ENABLE_USER_SCRIPT_SANDBOXING = "YES";PRODUCT_BUNDLE_IDENTIFIER = "com.sofar.monthly.local";PRODUCT_NAME = "$(TARGET_NAME)";TARGETED_DEVICE_FAMILY = "1,2";GENERATE_INFOPLIST_FILE = "YES";INFOPLIST_KEY_CFBundleDisplayName = "So Far";INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "완성한 월간 사진 캘린더와 영상을 사진 앱에 저장합니다.";INFOPLIST_KEY_UIApplicationSceneManifest_Generation = "YES";INFOPLIST_KEY_UILaunchScreen_Generation = "YES";CODE_SIGN_STYLE = "Automatic";MARKETING_VERSION = "0.1.0";CURRENT_PROJECT_VERSION = "1";SWIFT_OPTIMIZATION_LEVEL = "-Onone"; }; name = Debug; };
+00000000000000000000000F = { isa = XCBuildConfiguration; buildSettings = { SDKROOT = "iphoneos";IPHONEOS_DEPLOYMENT_TARGET = "17.0";SWIFT_VERSION = "5.0";CLANG_ENABLE_MODULES = "YES";SWIFT_STRICT_CONCURRENCY = "minimal";ENABLE_USER_SCRIPT_SANDBOXING = "YES";PRODUCT_BUNDLE_IDENTIFIER = "com.sofar.monthly.local";PRODUCT_NAME = "$(TARGET_NAME)";TARGETED_DEVICE_FAMILY = "1,2";GENERATE_INFOPLIST_FILE = "YES";INFOPLIST_KEY_CFBundleDisplayName = "So Far";INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "완성한 월간 사진 캘린더와 영상을 사진 앱에 저장합니다.";INFOPLIST_KEY_UIApplicationSceneManifest_Generation = "YES";INFOPLIST_KEY_UILaunchScreen_Generation = "YES";CODE_SIGN_STYLE = "Automatic";MARKETING_VERSION = "0.1.0";CURRENT_PROJECT_VERSION = "1";SWIFT_OPTIMIZATION_LEVEL = "-O"; }; name = Release; };
+}; rootObject = 000000000000000000000001; }
