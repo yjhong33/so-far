@@ -1,0 +1,83 @@
+name: Test and deploy
+
+# 모든 푸시와 PR에서 테스트·빌드를 실행하고,
+# Cloudflare 비밀값이 설정돼 있으면 Cloudflare Pages에 배포한다.
+#   main 브랜치  → 운영(Production)
+#   그 밖의 브랜치 → 미리보기(Preview) 주소
+# 설정 방법: docs/DEPLOY.md
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 7
+
+  deploy:
+    needs: test-build
+    # PR 이벤트는 같은 커밋의 push 실행이 배포하므로 건너뛴다(포크 PR에는 비밀값도 없다).
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      HAS_CF: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+      PROJECT: ${{ vars.CF_PAGES_PROJECT || 'so-far' }}
+    steps:
+      - name: Cloudflare 설정 확인
+        if: env.HAS_CF != 'true'
+        run: echo "::notice::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID 비밀값이 없어 배포를 건너뜁니다. docs/DEPLOY.md를 참고하세요."
+
+      - uses: actions/download-artifact@v4
+        if: env.HAS_CF == 'true'
+        with:
+          name: dist
+          path: dist
+
+      - name: Pages 프로젝트 준비(처음 한 번만 생성)
+        if: env.HAS_CF == 'true'
+        continue-on-error: true
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
+          command: pages project create ${{ env.PROJECT }} --production-branch=main
+
+      - name: Cloudflare Pages에 배포
+        id: deploy
+        if: env.HAS_CF == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
+          command: pages deploy dist --project-name=${{ env.PROJECT }} --branch=${{ github.ref_name }} --commit-hash=${{ github.sha }} --commit-dirty=true
+
+      - name: 배포 주소
+        if: env.HAS_CF == 'true'
+        run: |
+          echo "### 배포 완료" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 브랜치: \`${{ github.ref_name }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 주소: ${{ steps.deploy.outputs.deployment-url }}" >> "$GITHUB_STEP_SUMMARY"

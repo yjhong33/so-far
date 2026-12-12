@@ -26,7 +26,11 @@ python3 -m http.server 8000 --directory dist
 
 Claude 웹의 GitHub 연결은 코드 참고만 지원할 수 있습니다. 실제 커밋·푸시는 저장소 쓰기 권한이 있는 Claude Code 또는 코드 작업 환경에서 진행합니다.
 
-GitHub 업로드와 운영 앱 배포는 별개입니다. 이 저장소에 코드를 올려도 현재 앱에 자동 배포되지 않습니다. 운영 배포용 계정 정보나 토큰은 포함하지 않았습니다.
+## 배포
+
+GitHub Actions가 푸시마다 테스트·빌드하고, Cloudflare 비밀값이 등록돼 있으면 Cloudflare Pages에 배포합니다. `main`은 운영 주소, 다른 브랜치는 미리보기 주소로 올라갑니다. 처음 한 번 설정하는 방법과 기존 데이터 옮기기는 [docs/DEPLOY.md](docs/DEPLOY.md)를 보세요.
+
+기존 ChatGPT 호스팅 주소(`so-far-monthly.yongju5138.chatgpt.site`)는 이 저장소와 연결되어 있지 않아 자동으로 바뀌지 않습니다. 저장소에는 배포용 토큰이나 계정 정보를 넣지 않습니다.
 
 ## 구조
 
@@ -43,6 +47,8 @@ GitHub 업로드와 운영 앱 배포는 별개입니다. 이 저장소에 코�
 | `docs/design/so-far-redesign-v1.html` | 이번에 첨부한 원본 리디자인 명세 |
 | `tests/` | 날짜·메타데이터·브라우저·출력 파일 검증 |
 | `native/ios/` | 별도 iOS 실험 소스. 현재 웹앱 런타임과 연결되어 있지 않음 |
+| `.github/workflows/deploy.yml` | 테스트·빌드·Cloudflare Pages 배포 |
+| `docs/DEPLOY.md` | 배포 설정·데이터 이전·되돌리기 |
 | `VERIFICATION.md` | 실행한 검증과 미검증 사항 |
 | `UX-FLOW-REVIEW.md` | 사용성 검토와 개선 기록 |
 | `docs/SOURCE_SNAPSHOT.json` | 업로드한 앱 소스 기준 커밋·첨부 원본 해시 |

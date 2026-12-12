@@ -5,6 +5,7 @@
 - `README.md`: 실행 방법과 현재 앱 구조
 - `docs/design/so-far-redesign-v1.html`: 사용자가 새로 제공한 리디자인 명세와 참고 화면
 - `VERIFICATION.md`: 실제 검증 범위
+- `docs/DEPLOY.md`: Cloudflare Pages 배포 방법
 - `UX-FLOW-REVIEW.md`: 기존 사용 흐름과 의도
 
 첨부 HTML은 기준 자료이며 앱 코드에 통째로 덮어쓰는 파일이 아니다. 실제 수정은 기존 `src/app.js`의 data-action 이벤트, `src/app.css`, 렌더러 구조에 맞춘다. 첨부의 미리보기 BASE 주소를 인증 정보나 배포 설정으로 해석하지 않는다.
@@ -33,4 +34,7 @@
 
 ## 배포
 
-이 GitHub 저장소에는 현재 운영 호스팅의 인증 정보나 자동 배포 연결이 없다. GitHub 수정만으로 운영 사이트가 바뀌지 않는다. 실행 방법, 변경 사항, 실제 검증 범위와 남은 제약을 결과에 명확히 적는다.
+- `.github/workflows/deploy.yml`이 모든 푸시·PR에서 `npm ci`·`npm test`·`npm run build`를 실행하고, 저장소 비밀값 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`가 있으면 Cloudflare Pages에 배포한다. `main`은 운영, 다른 브랜치는 미리보기 주소. 설정과 주의점은 `docs/DEPLOY.md`.
+- 작업은 브랜치에서 하고 미리보기 주소로 확인한 뒤 PR로 `main`에 머지한다. `main`에 직접 푸시하지 않는다.
+- 기존 ChatGPT 호스팅(`so-far-monthly.yongju5138.chatgpt.site`)은 이 저장소와 연결되어 있지 않다. 그 주소는 여기서 바뀌지 않는다.
+- 비밀값을 코드·문서·로그에 쓰지 않는다. 배포 결과를 보고할 때는 실제 Actions 실행 결과와 배포 주소를 근거로 쓴다.
