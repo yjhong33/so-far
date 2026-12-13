@@ -1,3 +1,7 @@
+# Current verification — compact home typography (2026-12-13)
+
+Reduced the home heading to 20px/500, made photo selection a centered 248×48px maximum button with 15px/500 text and 12px corners, reduced supporting copy and month label emphasis, and removed the background pill behind the calendar hint. Minimum 44px touch sizing retained. Existing UI suite: 30 PASS (including 320×640, 393×852, 430×932); Node: 28 PASS. Screenshot visually inspected. No new functionality or carousel changes; physical iPhone appearance NOT RUN. Cache: `sofar-shell-20261213-compact-v1`.
+
 # Current verification — typography (2026-12-13)
 
 Wordmark/month: Cormorant Garamond (local Latin variable WOFF subset, medium). Korean UI, weekdays and dates: Pretendard Variable (local WOFF2). Both SIL OFL license files included. CSS and calendar renderer use the same families, and PNG/video await font loading. Browser FontFaceSet checks for Korean and Latin return true; screenshot inspected at 393×852 with no overflow or runtime errors. Node 28 tests and existing redesign 30 checks PASS. Physical iPhone font rendering NOT RUN. Cache: `sofar-shell-20261213-type-v1`. Layout and carousel behavior retained.
