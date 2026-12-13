@@ -1,0 +1,20 @@
+import {icon} from './icons.js';
+// View-only zoom. It never changes project size, crops or exported output.
+export function mountCalendarViewport(host,canvas,state,{isPhoto=()=>false,cancelDrag=()=>{}}={}){
+ const pointers=new Map(),listeners=[];let last=null,handling=false,releaseTimer;
+ const sample=()=>{const p=[...pointers.values()];return p.length>1?{x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2,d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}:p[0]?{...p[0],d:0}:null};
+ host.tabIndex=0;host.setAttribute('aria-label','달력. 두 손가락으로 확대하고 빈 곳을 끌어 이동할 수 있어요.');
+ const tools=document.createElement('div');tools.className='calendar-view-tools';tools.innerHTML=`<button type="button" hidden data-view="out" aria-label="달력 축소">−</button><button type="button" data-view="fit" aria-label="달력 화면에 맞추기">맞춤</button><button type="button" data-view="in" aria-label="달력 확대">${icon('zoom')}</button>`;host.append(tools);
+ function paint(){state.zoom=Math.max(1,Math.min(5,state.zoom));const mx=Math.max(0,(canvas.offsetWidth*state.zoom-host.clientWidth)/2),my=Math.max(0,(canvas.offsetHeight*state.zoom-host.clientHeight)/2);state.x=Math.max(-mx,Math.min(mx,state.x));state.y=Math.max(-my,Math.min(my,state.y));canvas.style.transform=`translate(${state.x}px,${state.y}px) scale(${state.zoom})`;host.dataset.zoom=String(state.zoom);tools.querySelector('[data-view=out]').disabled=state.zoom<=1;tools.querySelector('[data-view=fit]').hidden=state.zoom<=1;tools.querySelector('[data-view=in]').disabled=state.zoom>=5}
+ function zoomAt(zoom,point){const b=host.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2,ratio=Math.max(1,Math.min(5,zoom))/state.zoom;state.x=point.x-cx-(point.x-cx-state.x)*ratio;state.y=point.y-cy-(point.y-cy-state.y)*ratio;state.zoom*=ratio;paint()}
+ tools.onclick=e=>{const button=e.target.closest('[data-view]');if(!button)return;e.stopPropagation();if(button.dataset.view==='fit'){state.zoom=1;state.x=state.y=0;paint()}else{const b=host.getBoundingClientRect();zoomAt(state.zoom+(button.dataset.view==='in'?.5:-.5),{x:b.left+b.width/2,y:b.top+b.height/2})}};
+ function on(type,handler,options){host.addEventListener(type,handler,options);listeners.push(()=>host.removeEventListener(type,handler,options))}
+ on('pointerdown',e=>{if(e.target.closest('.calendar-view-tools')||e.button!==0)return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2||state.zoom>1&&!isPhoto(e.clientX,e.clientY)){handling=true;cancelDrag();canvas.dataset.dragged='true'}last=sample();if(handling){e.preventDefault();e.stopImmediatePropagation();host.setPointerCapture(e.pointerId)}},true);
+ on('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});const current=sample();if(handling&&last&&current){e.preventDefault();e.stopImmediatePropagation();if(current.d&&last.d)zoomAt(state.zoom*current.d/last.d,last);state.x+=current.x-last.x;state.y+=current.y-last.y;paint()}last=current},true);
+ const end=e=>{if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);last=sample();if(handling){e.stopImmediatePropagation();canvas.dataset.dragged='true';clearTimeout(releaseTimer);releaseTimer=setTimeout(()=>delete canvas.dataset.dragged,250);if(!pointers.size)handling=false}};
+ on('pointerup',end,true);on('pointercancel',end,true);on('lostpointercapture',end,true);
+ on('wheel',e=>{if(e.target.closest('.calendar-view-tools'))return;e.preventDefault();zoomAt(state.zoom*Math.exp(-e.deltaY*.003),{x:e.clientX,y:e.clientY})},{passive:false});
+ on('keydown',e=>{if(e.target.closest('button'))return;if(!['+','=','-','0'].includes(e.key))return;e.preventDefault();if(e.key==='0'){state.zoom=1;state.x=state.y=0;paint()}else{const b=host.getBoundingClientRect();zoomAt(state.zoom+(e.key==='-'?-.25:.25),{x:b.left+b.width/2,y:b.top+b.height/2})}});
+ const resize=new ResizeObserver(paint);resize.observe(host);paint();
+ return()=>{listeners.forEach(dispose=>dispose());resize.disconnect();clearTimeout(releaseTimer);tools.remove();pointers.clear()}
+}
