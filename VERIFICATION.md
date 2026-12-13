@@ -1,3 +1,7 @@
+# Current verification — supplied redesign v1 (2026-12-13)
+
+See [the redesign report](docs/REDESIGN_V1_REPORT.md) for current behavior and evidence. Node: 26 PASS. Current UI browser suite: 30 PASS. Actual output/rollback/backup: 6 PASS (tests/redesign-output.cjs). Physical iPhone Safari and standalone are NOT RUN. Earlier sections below record historical UI behavior; old mandatory guide and settings-sheet export selectors no longer describe the current main flow.
+
 # Current verification — save dock
 
 - `tests/save-dock.cjs`: 16 checks PASS. Separate dock actions at 320/393/430px, correct settings by file type, cancel without calendar mutation, real square PNG, actual browser download, video controls and 320×640 layout, H.264 1080×1920/30fps/150 frames/5s and full ffmpeg decode, calendar settings preserved and back to studio.

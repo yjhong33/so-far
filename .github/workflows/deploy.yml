@@ -81,3 +81,24 @@ jobs:
           echo "### 배포 완료" >> "$GITHUB_STEP_SUMMARY"
           echo "- 브랜치: \`${{ github.ref_name }}\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- 주소: ${{ steps.deploy.outputs.deployment-url }}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 공개 배포 파일 확인
+        if: env.HAS_CF == 'true'
+        env:
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          const base=process.env.DEPLOYMENT_URL;
+          if(!base)throw Error('Missing deployment URL');
+          for(let attempt=0;attempt<12;attempt++){
+            try{
+              for(const [path,marker] of [['/','sofar-app'],['/app.js','save-one'],['/sw.js','sofar-shell-20261213-redesign-v1'],['/manifest.webmanifest','standalone']]){
+                const response=await fetch(new URL(path,base),{signal:AbortSignal.timeout(15000)});
+                if(!response.ok||!(await response.text()).includes(marker))throw Error('Public file verification failed: '+path);
+              }
+              console.log('Anonymous HTTPS smoke PASS: HTML, redesigned bundle, new service worker, standalone manifest');
+              process.exit(0);
+            }catch(error){if(attempt===11)throw error;await new Promise(r=>setTimeout(r,2500));}
+          }
+          JS
