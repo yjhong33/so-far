@@ -155,3 +155,12 @@ button:active,.button:active{filter:brightness(.94)}
 @media(prefers-reduced-motion:reduce){.dock-tip{animation:none}button,.button,summary{transition:none}}
 /* The coachmark occupies its own row so ratio and save controls stay tappable. */
 .redesign-dock .dock-tip{position:relative;inset:auto;margin:0 0 12px}
+
+/* Explicit correction of the two user-marked home controls. */
+.home-library-button .home-library-mark{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:10px;background:#293744;color:#b6d1e6}
+.home-library-button .home-library-mark svg{width:23px;height:23px}
+.home-photo-start .file-button{width:min(100%,208px);height:44px;min-height:44px;background:#293747;color:#c5d9ec;border-radius:10px;font-size:14px;font-weight:500;box-shadow:inset 0 0 0 1px #b9d7f20a}
+.home-photo-start .photo-picker-trigger{height:44px;min-height:44px;font-size:14px;font-weight:500;padding:0 16px}
+.home-photo-start svg[data-icon=photo-solid]{width:19px;height:19px;color:#b9d1e8}
+.home-header .home-library-button{padding:7px}
+.home-library-mark{flex-shrink:0}
