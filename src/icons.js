@@ -1,0 +1,24 @@
+// One 24px grid, rounded terminals and a consistent optical stroke throughout.
+const paths={
+ home:'M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4Z',
+ plus:'M12 5v14M5 12h14',
+ photo:'M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3ZM4 16l5-5 4 4 3-3 4 4M15.5 8h.01',
+ album:'M8 3h10a3 3 0 0 1 3 3v10M6 7h9a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3ZM3 17l5-5 4 4 2-2 4 4',
+ shape:'M8 4h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4Z',
+ stamp:'M5 4h2l1 1 1-1h2l1 1 1-1h2l1 1 1-1h2v2l-1 1 1 1v2l-1 1 1 1v2l-1 1 1 1v2h-2l-1-1-1 1h-2l-1-1-1 1H9l-1-1-1 1H5v-2l1-1-1-1v-2l1-1-1-1V9l1-1-1-1Z',
+ cstamp:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 6v.1M16.2 7.8l-.1.1M18 12h-.1M16.2 16.2l-.1-.1M12 18v-.1M7.8 16.2l.1-.1M6 12h.1M7.8 7.8l.1.1',
+ bg:'M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3ZM4 17l5-6 4 5 3-3 4 4M15.5 8h.01',
+ text:'M7 5h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3ZM8 3v4M16 3v4M4 10h16M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01',
+ motion:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM10 8l6 4-6 4Z',
+ format:'M8 4H4v4M16 4h4v4M20 16v4h-4M8 20H4v-4',
+ undo:'m8 5-4 4 4 4M4 9h10a5 5 0 0 1 0 10h-2',redo:'m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h2',
+ download:'M12 4v11m-4-4 4 4 4-4M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2',
+ restore:'M12 16V5m-4 4 4-4 4 4M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2',
+ back:'m14 5-7 7 7 7',next:'m10 5 7 7-7 7',down:'m7 10 5 5 5-5',close:'m7 7 10 10M17 7 7 17',more:'M5 12h.01M12 12h.01M19 12h.01',
+ info:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 11v5M12 7.5h.01',
+ help:'M9.5 9a2.5 2.5 0 1 1 4 2c-1 .6-1.5 1-1.5 2.5M12 17h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z',
+ phone:'M9 3h6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3ZM10 6h4M11 18h2',
+ move:'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3',
+ settings:'M9 4.3 10 2h4l1 2.3 2 .9 2.4-.3 2 3.4-1.4 2v2.4l1.4 2-2 3.5-2.4-.3-2 .9L14 22h-4l-1-2.2-2-.9-2.4.3-2-3.5 1.4-2v-2.4l-1.4-2 2-3.4 2.4.3ZM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z'
+};
+export function icon(name){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]||paths.shape}"/></svg>`}

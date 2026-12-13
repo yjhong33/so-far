@@ -1,3 +1,7 @@
+# Current verification — reference-based controls (2026-12-13)
+
+Consistent 24px-grid rounded SVG icons; compact 48px save controls; a floating four-tool bar; grouped settings rows; restrained sheet/guide surfaces; dismissible toasts and a one-time nonmodal editor coachmark. Coachmark occupies its own row and never covers ratio/save controls. Closing it persists without mutating calendar data. Existing redesign suite: 30 PASS; reference controls: 7 PASS; Node: 28 PASS; continuous carousel DOM/mid-motion regression PASS. Screenshots inspected for home, settings and editor. New checks include settings/help/backup wiring, dismiss persistence, no errors and 320×640 / 393×852 / 430×932 editor fit. Physical iPhone Safari, actual OS share sheets and blur rendering on device remain NOT RUN. Cache: `sofar-shell-20261213-controls-v1`.
+
 # Current verification — compact home typography (2026-12-13)
 
 Reduced the home heading to 20px/500, made photo selection a centered 248×48px maximum button with 15px/500 text and 12px corners, reduced supporting copy and month label emphasis, and removed the background pill behind the calendar hint. Minimum 44px touch sizing retained. Existing UI suite: 30 PASS (including 320×640, 393×852, 430×932); Node: 28 PASS. Screenshot visually inspected. No new functionality or carousel changes; physical iPhone appearance NOT RUN. Cache: `sofar-shell-20261213-compact-v1`.
