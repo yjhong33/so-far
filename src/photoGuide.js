@@ -1,5 +1,5 @@
 export function isAppleTouchDevice(nav=navigator){return /iPhone|iPad|iPod/i.test(nav.userAgent)||/iPhone|iPad|iPod/i.test(nav.platform||'')||(nav.platform==='MacIntel'&&nav.maxTouchPoints>1)}
-export function installPhotoGuide(){
+export function installPhotoGuide({showBeforePicker=false}={}){
  let active=null,bypass=null;const triggers=new WeakMap();
  const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  function stopAuto(){if(active?.timer){clearTimeout(active.timer);active.timer=null}}
@@ -18,9 +18,9 @@ export function installPhotoGuide(){
   // Keep the preflight open until the user explicitly continues or cancels.
  }
  const $=selector=>document.querySelector(selector);
- function preparePickers(){if(!isAppleTouchDevice())return;for(const input of document.querySelectorAll('label.file-button input[type=file]')){if(!input.accept.includes('image')||!input.dataset.file)continue;const label=input.closest('label.file-button'),entry=document.createElement('span'),button=document.createElement('button');entry.className=label.className+' photo-picker-entry';button.type='button';button.className='photo-picker-trigger';button.textContent=label.textContent.trim();button.setAttribute('aria-label',input.getAttribute('aria-label')||button.textContent);input.removeAttribute('aria-label');input.hidden=true;input.style.display='none';input.tabIndex=-1;triggers.set(button,input);entry.append(button,input);label.replaceWith(entry)}}
+ function preparePickers(){if(!isAppleTouchDevice())return;for(const input of document.querySelectorAll('label.file-button input[type=file]')){if(!input.accept.includes('image')||!input.dataset.file)continue;const label=input.closest('label.file-button'),entry=document.createElement('span'),button=document.createElement('button');entry.className=label.className+' photo-picker-entry';button.type='button';button.className='photo-picker-trigger';button.textContent=label.textContent.trim();const svg=label.querySelector('svg');if(svg)button.prepend(svg.cloneNode(true));button.setAttribute('aria-label',input.getAttribute('aria-label')||button.textContent);input.removeAttribute('aria-label');input.hidden=true;input.style.display='none';input.tabIndex=-1;triggers.set(button,input);entry.append(button,input);label.replaceWith(entry)}}
  preparePickers();new MutationObserver(preparePickers).observe(document.body,{childList:true,subtree:true});
- document.addEventListener('click',e=>{const trigger=e.target.closest('.photo-picker-trigger');if(trigger&&triggers.has(trigger)){e.preventDefault();e.stopImmediatePropagation();const input=triggers.get(trigger);show(input);return}const help=e.target.closest('[data-photo-guide]');if(help){e.preventDefault();show();return}const input=e.target.closest('input[type=file]');if(!input||input===bypass||!input.accept.includes('image')||!input.dataset.file||!isAppleTouchDevice())return;e.preventDefault();e.stopImmediatePropagation();show(input)},true);
+ document.addEventListener('click',e=>{const trigger=e.target.closest('.photo-picker-trigger');if(trigger&&triggers.has(trigger)){e.preventDefault();e.stopImmediatePropagation();const input=triggers.get(trigger);if(showBeforePicker)show(input);else{bypass=input;try{input.click()}finally{bypass=null}}return}const help=e.target.closest('[data-photo-guide]');if(help){e.preventDefault();show();return}const input=e.target.closest('input[type=file]');if(!input||input===bypass||!input.accept.includes('image')||!input.dataset.file||!isAppleTouchDevice()||!showBeforePicker)return;e.preventDefault();e.stopImmediatePropagation();show(input)},true);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAuto()});
  return {show,close};
 }

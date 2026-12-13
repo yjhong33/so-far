@@ -2,7 +2,9 @@
 
 사진으로 한 달의 기억을 만드는 캘린더 앱입니다. 이 저장소에는 현재 배포 중인 웹앱 소스, 사용자가 제공한 리디자인 명세, 별도로 준비한 iOS 소스가 들어 있습니다.
 
-**사용 중인 앱:** https://so-far-monthly.yongju5138.chatgpt.site
+**사용 중인 앱:** https://so-far.pages.dev/
+
+2026-12-13: 제공한 리디자인 v1을 앱에 반영했습니다. [변경 및 검증 보고서](docs/REDESIGN_V1_REPORT.md)를 확인하세요.
 
 ## 실행하기
 
@@ -12,16 +14,16 @@ Node.js 20 이상과 Python 3을 준비합니다.
 npm ci
 npm test
 npm run build
-python3 -m http.server 8000 --directory dist
+python3 -m http.server 3001 --directory dist
 ```
 
-브라우저에서 http://localhost:8000 을 엽니다. 소스를 수정하면 `npm run build`를 다시 실행합니다. 설치한 웹앱 캐시가 남을 수 있으므로 UI 수정 시 `src/sw.js`의 캐시 버전도 갱신합니다.
+브라우저에서 http://localhost:3001 을 엽니다. 소스를 수정하면 `npm run build`를 다시 실행합니다. 설치한 웹앱 캐시가 남을 수 있으므로 UI 수정 시 `src/sw.js`의 캐시 버전도 갱신합니다.
 
 ## Claude에서 편집하기
 
 1. Claude의 GitHub 연결 또는 Claude Code에 이 저장소 접근 권한을 허용합니다.
 2. [CLAUDE.md](CLAUDE.md)를 먼저 읽고 작업합니다.
-3. 리디자인 작업은 [사용자가 제공한 HTML 명세](docs/design/so-far-redesign-v1.html)를 기준으로 검토합니다. 이 HTML은 원본 그대로 보관했으며, 이번 GitHub 업로드에서 앱에 적용한 것은 아닙니다.
+3. 리디자인 작업은 [사용자가 제공한 HTML 명세](docs/design/so-far-redesign-v1.html)를 기준으로 검토합니다. HTML은 원본 그대로 보관하고 실제 구현은 기존 앱의 이벤트·렌더러 구조에 맞췄습니다.
 4. 수정 후 빌드와 관련 테스트를 실행하고, 브랜치/PR 또는 커밋으로 변경을 공유합니다.
 
 Claude 웹의 GitHub 연결은 코드 참고만 지원할 수 있습니다. 실제 커밋·푸시는 저장소 쓰기 권한이 있는 Claude Code 또는 코드 작업 환경에서 진행합니다.
@@ -73,3 +75,14 @@ node tests/photo-viewer.cjs
 선택한 사진과 달력은 브라우저의 IndexedDB에 저장됩니다. 이 저장소는 사용자 사진·개인 달력 데이터·인증 정보를 포함하지 않습니다. 자동 계정 동기화나 공유 사진 데이터베이스는 없습니다.
 
 예시 사진의 출처는 `src/design-review/assets/ASSETS.md`를 참조하세요. 예시를 실제 사용자 보관함으로 표시하지 않습니다. 글꼴과 의존성의 라이선스를 유지하고, 별도 라이선스를 확인하지 않은 참고 이미지를 App Store 홍보 이미지로 사용하지 않습니다.
+
+## 리디자인 브라우저 검증
+
+Playwright와 Chromium, 출력 검증용 ffmpeg/ffprobe가 설치된 환경에서 빌드와 로컬 서버를 먼저 실행합니다.
+
+```bash
+node tests/redesign-v1.cjs
+node tests/redesign-output.cjs
+```
+
+`BASE_URL`(기본 localhost:3001)과 `CHROMIUM_PATH`를 지정할 수 있습니다. 기존 브라우저 테스트 중 이전 온보딩·저장 시트 선택자를 쓰는 파일은 과거 흐름용입니다. 현재 UI 검증은 위 두 파일이 기준이며 실제 아이폰 Safari 검증을 대체하지 않습니다.
