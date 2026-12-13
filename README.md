@@ -86,3 +86,14 @@ node tests/redesign-output.cjs
 ```
 
 `BASE_URL`(기본 localhost:3001)과 `CHROMIUM_PATH`를 지정할 수 있습니다. 기존 브라우저 테스트 중 이전 온보딩·저장 시트 선택자를 쓰는 파일은 과거 흐름용입니다. 현재 UI 검증은 위 두 파일이 기준이며 실제 아이폰 Safari 검증을 대체하지 않습니다.
+
+## 현재 편집 흐름 검증 (2026-12-13)
+
+```bash
+node tests/simple-editor.cjs
+node tests/redesign-v1.cjs
+node tests/redesign-output.cjs
+node tests/continuous-carousel.cjs
+```
+
+`simple-editor.cjs`는 기본 제공 예시만 별도의 브라우저 DB에 넣어 제스처·직접 편집·가이드·취소·출력을 확인합니다. `REVIEW_DIR`로 캡처 경로를 지정할 수 있습니다. 이전 `photo-viewer.cjs`, `control-reference.cjs` 등의 일부 화면 선택자는 과거의 중간 사진 보기·닫을 수 있는 도구 안내 흐름용입니다. 현재는 사진 탭→바로 편집, 달력 아래 상시 제스처 안내, 사진 선택 전 월별 보기 가이드가 기준입니다.

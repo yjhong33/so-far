@@ -1,5 +1,7 @@
 // One 24px grid, rounded terminals and a consistent optical stroke throughout.
 const paths={
+ zoom:'M10.5 3a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15ZM16 16l5 5M10.5 7v7M7 10.5h7',
+ square:'M4 4h16v16H4Z',circle:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z',
  home:'M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4Z',
  plus:'M12 5v14M5 12h14',
  photo:'M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3ZM4 16l5-5 4 4 3-3 4 4M15.5 8h.01',
