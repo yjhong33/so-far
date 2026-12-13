@@ -1,3 +1,4 @@
+import {monthlyBackground,monthlyDim} from './backgrounds.js';
 export const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 export const fullMonths=['January','February','March','April','May','June','July','August','September','October','November','December'];
 export const formats={'9:16':[1080,1920],'3:2':[1620,1080],'16:9':[1920,1080],'4:5':[1080,1350],'1:1':[1080,1080]};
@@ -5,7 +6,7 @@ export const shapes=[['square','사각'],['circle','원형'],['round','라운드
 export function days(y,m){return new Date(Date.UTC(y,m,0)).getUTCDate()}
 export function offset(y,m){return (new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7}
 export function dateParts(key){if(!/^\d{4}-\d{2}-\d{2}$/.test(key||''))return null;const [year,month,day]=key.split('-').map(Number);return year>=1900&&year<=2200&&month>=1&&month<=12&&day>=1&&day<=days(year,month)?{year,month,day}:null}
-export function createProject(y,m){return {id:crypto.randomUUID(),schema:1,year:y,month:m,title:months[m-1],ratio:'9:16',shape:'stamp',dim:.22,dates:true,weekdays:true,photos:[],placements:{},background:null,defaultBackground:'coast',motion:'one',duration:7,updatedAt:Date.now(),createdAt:Date.now()}}
+export function createProject(y,m){return {id:crypto.randomUUID(),schema:1,year:y,month:m,title:months[m-1],ratio:'9:16',shape:'stamp',dim:monthlyDim(m),dates:true,weekdays:true,photos:[],placements:{},background:null,defaultBackground:monthlyBackground(m),motion:'one',duration:7,updatedAt:Date.now(),createdAt:Date.now()}}
 export function geometry(p,W,H){const landscape=W>H,rows=Math.ceil((offset(p.year,p.month)+days(p.year,p.month))/7),gridWidth=(landscape?.76:.92)*W,cell=gridWidth/7,rowH=(landscape?.95:1.67)*cell,titleH=(landscape?.036:.13)*W,gap=(landscape?.023:.10)*W,weekdayH=(landscape?.026:.065)*W,gridGap=(landscape?.008:.07)*W,B=titleH+gap+weekdayH+gridGap+rows*rowH,scale=Math.min(1,(landscape?.82:.88)*H/B),top=landscape?(H-B*scale)/2:.055*H,x0=(W-gridWidth)/2;
  const slots=Array.from({length:days(p.year,p.month)},(_,i)=>{const index=offset(p.year,p.month)+i,col=index%7,row=Math.floor(index/7),x=x0+col*cell,y=titleH+gap+weekdayH+gridGap+row*rowH,w=(landscape?.90:.82)*cell;return {day:i+1,x:x+(cell-w)/2,y:y+(landscape?0:.38*cell),w,h:landscape?w*.75:w,dateX:x+(landscape?.04:.5)*cell,dateY:y+(landscape?.18:.20)*cell,col,row}});
  return {landscape,rows,cell,rowH,titleH,gap,weekdayH,gridGap,B,scale,top,x0,slots}}

@@ -1,3 +1,7 @@
+# Current verification — monthly backgrounds (2026-12-13)
+
+12 distinct seasonal WebP backgrounds (288KB total), persistent month preset for new calendars, legacy coast/custom/plain retained. Carousel preloads and reuses rendered cards with a 380ms position/scale/opacity transition; rapid navigation is queued and reduced motion is honored. Node: 28 PASS; current redesign UI: 30 PASS; monthly browser checks: 7 PASS (12 assets decode, actual card animation, rapid navigation, swipe, reduced motion, editor/PNG, no runtime errors). Physical iPhone smoothness remains NOT RUN. Cache: `sofar-shell-20261213-monthly-v1`.
+
 # Current verification — supplied redesign v1 (2026-12-13)
 
 See [the redesign report](docs/REDESIGN_V1_REPORT.md) for current behavior and evidence. Node: 26 PASS. Current UI browser suite: 30 PASS. Actual output/rollback/backup: 6 PASS (tests/redesign-output.cjs). Physical iPhone Safari and standalone are NOT RUN. Earlier sections below record historical UI behavior; old mandatory guide and settings-sheet export selectors no longer describe the current main flow.
