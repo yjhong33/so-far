@@ -21,7 +21,7 @@ function sourceLabel(p){return `${p.year}년 ${p.month}월`}
 function monthAlbums(){const groups=new Map();for(const record of [...projects].sort((a,b)=>b.updatedAt-a.updatedAt)){const key=`${record.year}-${String(record.month).padStart(2,'0')}`;if(!groups.has(key))groups.set(key,{key,year:record.year,month:record.month,records:[],photos:new Map()});const group=groups.get(key);group.records.push(record);for(const a of record.photos)group.photos.set(a.assetId,a)}return [...groups.values()].sort((a,b)=>b.key.localeCompare(a.key))}
 function recentProject(){return projects[0]}
 const currentMonthIndex=monthIndex(selection.year,selection.month);let earliestMonth=currentMonthIndex-24,latestMonth=currentMonthIndex+1,pendingImport=null;
-function homeMarkup(){const recent=recentProject(),index=monthIndex(selection.year,selection.month),previous=index>earliestMonth?indexedMonth(index-1):null,next=index<latestMonth?indexedMonth(index+1):null;return `<header class="home-header"><button class="icon-button" data-action="go" data-page="records" aria-label="저장한 달력">${icon('photo')}</button><span class="brand">So Far</span><button data-action="go" data-page="settings" class="icon-button" aria-label="설정">${icon('settings')}</button></header><main class="month-home"><div class="month-home-copy"><h1>어느 달을 남길까요?</h1><p class="muted">좌우로 넘겨 달을 고르세요. 이번 달이 먼저 보여요.</p></div><div class="month-carousel" tabindex="0" role="group" aria-label="달 고르기. 좌우 방향키로 달을 바꿀 수 있습니다.">${previous?`<div class="month-side previous" data-month-art="${monthKey(previous.year,previous.month)}"></div>`:''}<div class="month-card"><div data-month-art="${monthKey(selection.year,selection.month)}"></div><button class="home-month-jump" data-action="pick-month" aria-label="연도와 달 선택"></button><span class="month-fill-chip">사진을 고르면 이 달력이 채워져요</span></div>${next?`<div class="month-side next" data-month-art="${monthKey(next.year,next.month)}"></div>`:''}<button class="month-arrow previous" data-action="month-shift" data-delta="-1" aria-label="이전 달" ${!previous?'disabled':''}>‹</button><button class="month-arrow next" data-action="month-shift" data-delta="1" aria-label="다음 달" ${!next?'disabled':''}>›</button></div><button class="month-selection-label" data-action="pick-month">${selection.year}년 ${selection.month}월${index===currentMonthIndex?'<span> · 이번 달</span>':''}</button></main><footer class="home-photo-start">${recent?`<button class="home-resume" data-action="open" data-id="${recent.id}"><canvas data-thumbnail="${recent.id}"></canvas><span><strong>${recent.month}월 달력 이어서 편집</strong><small>사진 ${recent.photos.length}장 · ${new Date(recent.updatedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 저장</small></span></button>`:''}${pendingImport?'<button class="secondary" data-action="retry-import">사진 넣기 다시 시도</button>':''}${picker(`${icon('photo')}<span>${selection.month}월 사진 고르기</span>`,`aria-label="${selection.month}월 사진 고르기" data-entry="home"`)}<p>찍은 날짜대로 자동 배치 · 사진은 이 기기에만 보관돼요</p></footer>`}
+function homeMarkup(){const recent=recentProject(),index=monthIndex(selection.year,selection.month),previous=index>earliestMonth?indexedMonth(index-1):null,next=index<latestMonth?indexedMonth(index+1):null;return `<header class="home-header"><button class="icon-button" data-action="go" data-page="records" aria-label="저장한 달력">${icon('photo')}</button><span class="brand">So Far</span><button data-action="go" data-page="settings" class="icon-button" aria-label="설정">${icon('settings')}</button></header><main class="month-home"><div class="month-home-copy"><h1>어느 달을 남길까요?</h1><p class="muted">좌우로 넘겨 달을 고르세요. 이번 달이 먼저 보여요.</p></div><div class="month-carousel" tabindex="0" role="group" aria-label="달 고르기. 좌우 방향키로 달을 바꿀 수 있습니다.">${previous?`<div class="month-side previous"><div data-month-art="${monthKey(previous.year,previous.month)}"></div></div>`:''}<div class="month-card"><div data-month-art="${monthKey(selection.year,selection.month)}"></div><button class="home-month-jump" data-action="pick-month" aria-label="연도와 달 선택"></button><span class="month-fill-chip">사진을 고르면 이 달력이 채워져요</span></div>${next?`<div class="month-side next"><div data-month-art="${monthKey(next.year,next.month)}"></div></div>`:''}<button class="month-arrow previous" data-action="month-shift" data-delta="-1" aria-label="이전 달" ${!previous?'disabled':''}>‹</button><button class="month-arrow next" data-action="month-shift" data-delta="1" aria-label="다음 달" ${!next?'disabled':''}>›</button></div><button class="month-selection-label" data-action="pick-month">${selection.year}년 ${selection.month}월${index===currentMonthIndex?'<span> · 이번 달</span>':''}</button></main><footer class="home-photo-start">${recent?`<button class="home-resume" data-action="open" data-id="${recent.id}"><canvas data-thumbnail="${recent.id}"></canvas><span><strong>${recent.month}월 달력 이어서 편집</strong><small>사진 ${recent.photos.length}장 · ${new Date(recent.updatedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 저장</small></span></button>`:''}${pendingImport?'<button class="secondary" data-action="retry-import">사진 넣기 다시 시도</button>':''}${picker(`${icon('photo')}<span>${selection.month}월 사진 고르기</span>`,`aria-label="${selection.month}월 사진 고르기" data-entry="home"`)}<p>찍은 날짜대로 자동 배치 · 사진은 이 기기에만 보관돼요</p></footer>`}
 let photoGuideController=null;let introStep=0,introReturn='home';
 function rootMarkup(){if(page==='intro')return onboardingMarkup(introStep);if(page==='home')return homeMarkup();
  if(page==='create')return `${header('달 선택')}<main class="scroll"><div class="year-picker"><button data-action="year" data-delta="-1" aria-label="이전 연도">‹</button><h2>${selection.year}</h2><button data-action="year" data-delta="1" aria-label="다음 연도">›</button></div><p class="muted">기록하고 싶은 달을 선택하세요.</p><div class="month-grid">${months.map((m,i)=>`<button data-action="month" data-month="${i+1}" aria-pressed="${selection.month===i+1}">${i+1}월</button>`).join('')}</div></main><footer class="bottom"><button class="primary" data-action="confirm-month">이 달 선택</button></footer>`;
@@ -185,23 +185,48 @@ function startSavePreview(){stopSavePreview();const identity=sheet,host=$('#save
 
 function studioHeader(){return `<header class="studio-header"><button data-action="back" data-fallback="home" class="icon-button" aria-label="뒤로">‹</button><h1>${sourceLabel(project)}<small>사진 ${project.photos.length}장 · ${unsaved?'저장되지 않음':'자동 저장됨'}</small></h1><div class="history-controls"><button data-action="undo" class="icon-button" aria-label="실행 취소" ${!past.length?'disabled':''}>${icon('undo')}</button><button data-action="redo" class="icon-button" aria-label="다시 실행" ${!future.length?'disabled':''}>${icon('redo')}</button></div></header>`}
 let monthMoveRunning=false,monthTargetIndex=null;
+function updateHomeMonthCopy(){
+ const index=monthIndex(selection.year,selection.month),label=$('.month-selection-label');
+ label.innerHTML=`${selection.year}년 ${selection.month}월${index===currentMonthIndex?'<span> · 이번 달</span>':''}`;
+ const cta=$('.home-photo-start .photo-picker-trigger')||$('.home-photo-start label.file-button'),text=`${selection.month}월 사진 고르기`;
+ if(cta){for(const node of [...cta.childNodes])if(node.nodeType===Node.TEXT_NODE)node.remove();let caption=cta.querySelector('span');if(!caption){caption=document.createElement('span');cta.append(caption)}caption.textContent=text;cta.setAttribute('aria-label',text)}
+ const input=$('.home-photo-start [data-file=photos]');if(input)input.setAttribute('aria-label',text);
+ $('.month-arrow.previous').disabled=index<=earliestMonth;$('.month-arrow.next').disabled=index>=latestMonth;
+}
 async function shiftHomeMonth(delta){
  const current=monthIndex(selection.year,selection.month);
  monthTargetIndex=Math.max(earliestMonth,Math.min(latestMonth,(monthMoveRunning?monthTargetIndex:current)+delta));
  if(monthMoveRunning||monthTargetIndex===current)return;
  monthMoveRunning=true;document.body.dataset.monthMoving='true';
  try{while(page==='home'&&monthTargetIndex!==monthIndex(selection.year,selection.month)){
-  const target=monthTargetIndex,oldIndex=monthIndex(selection.year,selection.month),routeEpoch=epoch;
-  await Promise.all([target-1,target,target+1].filter(i=>i>=earliestMonth&&i<=latestMonth).map(i=>{const m=indexedMonth(i);return prepareMonthArt(m.year,m.month)}));
+  const oldIndex=monthIndex(selection.year,selection.month),direction=Math.sign(monthTargetIndex-oldIndex),target=oldIndex+direction,routeEpoch=epoch;
+  const slots=[target-1,target,target+1].filter(i=>i>=earliestMonth&&i<=latestMonth),art=await Promise.all(slots.map(i=>{const m=indexedMonth(i);return prepareMonthArt(m.year,m.month)}));
   if(page!=='home'||epoch!==routeEpoch)break;
-  const previous=new Map([...document.querySelectorAll('.month-carousel [data-month-art]')].map(host=>[host.dataset.monthArt,{box:host.parentElement.getBoundingClientRect(),opacity:getComputedStyle(host.parentElement).opacity}]));
-  selection=indexedMonth(target);render();
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,animations=[];
-  if(!reduced)for(const host of document.querySelectorAll('.month-carousel [data-month-art]')){
-   const card=host.parentElement,box=card.getBoundingClientRect(),old=previous.get(host.dataset.monthArt),dx=old?old.box.x+old.box.width/2-box.x-box.width/2:(target>oldIndex?1:-1)*box.width*.8,dy=old?old.box.y+old.box.height/2-box.y-box.height/2:0;
-   animations.push(card.animate([{translate:`${dx}px ${dy}px`,scale:old?old.box.width/box.width:'.9',opacity:old?.opacity||0},{translate:'0px 0px',scale:1,opacity:getComputedStyle(card).opacity}],{duration:380,easing:'cubic-bezier(.22,.8,.22,1)'}).finished.catch(()=>{}));
+  const stage=$('.month-carousel'),stageBox=stage.getBoundingClientRect(),previous=new Map();
+  for(const host of stage.querySelectorAll('[data-month-art]')){const card=host.parentElement;previous.set(host.dataset.monthArt,{card,box:card.getBoundingClientRect(),opacity:getComputedStyle(card).opacity})}
+  const oldCenter=stage.querySelector('.month-card'),decorations=[...oldCenter.children].filter(n=>!n.hasAttribute('data-month-art')),remaining=new Set(),animations=[];
+  selection=indexedMonth(target);
+  for(let j=0;j<slots.length;j++){
+   const index=slots[j],m=indexedMonth(index),key=monthKey(m.year,m.month),old=previous.get(key),card=old?.card||document.createElement('div');remaining.add(card);
+   if(!old){const host=document.createElement('div');host.dataset.monthArt=key;const canvas=art[j].cloneNode();canvas.getContext('2d').drawImage(art[j],0,0);host.append(canvas);card.append(host);stage.prepend(card)}
+   card.className=index===target?'month-card':`month-side ${index<target?'previous':'next'}`;
+   if(index===target)card.append(...decorations);
+  }
+  // Keep outgoing cards alive until they have slid beyond the clipped viewport.
+  for(const {card,box}of previous.values())if(!remaining.has(card)){
+   card.className='month-departing';Object.assign(card.style,{position:'absolute',left:`${box.x-stageBox.x}px`,top:`${box.y-stageBox.y}px`,width:`${box.width}px`,height:`${box.height}px`,opacity:'.4',pointerEvents:'none'});
+  }
+  updateHomeMonthCopy();
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduced){
+   for(const card of remaining){
+    const key=card.querySelector('[data-month-art]').dataset.monthArt,old=previous.get(key),box=card.getBoundingClientRect(),dx=old?old.box.x+old.box.width/2-box.x-box.width/2:direction*(box.width+40),dy=old?old.box.y+old.box.height/2-box.y-box.height/2:0;
+    animations.push(card.animate([{translate:`${dx}px ${dy}px`,scale:old?old.box.width/box.width:.8,opacity:old?.opacity||.4},{translate:'0px 0px',scale:1,opacity:getComputedStyle(card).opacity}],{duration:440,easing:'cubic-bezier(.22,.75,.2,1)'}).finished.catch(()=>{}));
+   }
+   for(const {card,box}of previous.values())if(!remaining.has(card))animations.push(card.animate([{translate:'0px 0px'},{translate:`${-direction*(box.width+40)}px 0px`}],{duration:440,easing:'cubic-bezier(.22,.75,.2,1)'}).finished.catch(()=>{}));
   }
   await Promise.all(animations);
+  for(const {card}of previous.values())if(!remaining.has(card))card.remove();
  }}catch(error){toast(errorMessage(error))}finally{monthMoveRunning=false;monthTargetIndex=null;delete document.body.dataset.monthMoving}
 }
 function bindMonthCarousel(){const stage=$('.month-carousel');if(!stage)return;let start=null;stage.onpointerdown=e=>{if(e.target.closest('button'))return;start={x:e.clientX,y:e.clientY,id:e.pointerId};stage.setPointerCapture(e.pointerId)};stage.onpointerup=e=>{const p=start;start=null;if(!p||p.id!==e.pointerId||Math.abs(e.clientY-p.y)>65)return;const dx=e.clientX-p.x;if(Math.abs(dx)>50)shiftHomeMonth(dx<0?1:-1)};stage.onpointercancel=()=>start=null;stage.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();shiftHomeMonth(e.key==='ArrowLeft'?-1:1)}}}
