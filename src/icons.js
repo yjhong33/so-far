@@ -21,4 +21,8 @@ const paths={
  move:'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3',
  settings:'M9 4.3 10 2h4l1 2.3 2 .9 2.4-.3 2 3.4-1.4 2v2.4l1.4 2-2 3.5-2.4-.3-2 .9L14 22h-4l-1-2.2-2-.9-2.4.3-2-3.5 1.4-2v-2.4l-1.4-2 2-3.4 2.4.3ZM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z'
 };
-export function icon(name){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]||paths.shape}"/></svg>`}
+export function icon(name){
+ if(name==='album-solid')return `<svg data-icon="album-solid" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="15" height="15" rx="3.5" fill="currentColor" opacity=".4"/><path fill="currentColor" fill-rule="evenodd" d="M5.5 7h9a3.5 3.5 0 0 1 3.5 3.5v8a3.5 3.5 0 0 1-3.5 3.5h-9A3.5 3.5 0 0 1 2 18.5v-8A3.5 3.5 0 0 1 5.5 7ZM4.5 18.5h11L12 14l-3 3-2-2ZM14 11.5a1.25 1.25 0 1 0-2.5 0 1.25 1.25 0 0 0 2.5 0Z"/></svg>`;
+ if(name==='photo-solid')return `<svg data-icon="photo-solid" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M6.5 4h11A3.5 3.5 0 0 1 21 7.5v9a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5v-9A3.5 3.5 0 0 1 6.5 4ZM6 17h12l-4-5-3 3-2-2ZM17 8.5a1.5 1.5 0 1 0-3 0 1.5 1.5 0 0 0 3 0Z"/></svg>`;
+ return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]||paths.shape}"/></svg>`
+}
