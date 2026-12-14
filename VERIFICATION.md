@@ -1,3 +1,15 @@
+# Current verification — swipe photo rail and full-screen introduction (2026-12-14)
+
+The marked auto-placement action is a filled/bordered 44px button. All unplaced photos slide horizontally; upward dragging still assigns a date. The final shortcut opens the full library. Sliding preserves saved records and edit/Cancel retains the list position.
+
+Three new full-screen onboarding stories follow the supplied composition: short copy above real calendar examples, distinct backgrounds, bottom dots and a full-width 44–48px Next/Start. Startup v3 appears once even for prior v2 users; completion, skip, Settings replay, swipe, keyboard and reduced motion work without modifying calendars.
+
+First review: 38 unit tests; nine dedicated real browser/CDP checks; 30 app flow, 17 touch editor, 11 compact-flow and eight calendar-home regressions pass. Second review: matching before/after marked controls, all new intro pages, intro before/after and 320×568 captures directly inspected. [Mapping, screenshots and scope](docs/reviews/swipe-intro.md).
+
+Physical iPhone/Safari/Photos remain unverified. Exact deployment marker: `sofar-shell-20261214-swipe-intro-v1`.
+
+---
+
 # Current verification — original quality and constant cadence (2026-12-14)
 
 Exports render original blobs instead of 768px JPEG previews. PNG dimensions double (3240×2160 landscape / 2160×3840 portrait); video prefers the same high resolution with pixel-scaled quality bitrate and a supported HD fallback. Originals/records/backups remain intact. PNG encoding is lossless; H264 is not, and a larger output cannot restore detail missing from low-resolution sources.

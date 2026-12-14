@@ -1,7 +1,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
 (async()=>{
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']}),page=await browser.newPage({viewport:{width:393,height:852}}),errors=[],checks=[];
- page.on('pageerror',e=>errors.push(e.message));await page.clock.setFixedTime(new Date('2026-12-13T12:00:00Z'));await page.addInitScript(()=>localStorage.setItem('sofar.intro.v2','done'));await page.goto('http://127.0.0.1:3001');await page.locator('.month-card canvas').waitFor();
+ page.on('pageerror',e=>errors.push(e.message));await page.clock.setFixedTime(new Date('2026-12-13T12:00:00Z'));await page.addInitScript(()=>localStorage.setItem('sofar.intro.v3','done'));await page.goto('http://127.0.0.1:3001');await page.locator('.month-card canvas').waitFor();
  const checksums=await page.evaluate(async()=>Promise.all(Array.from({length:12},async(_,i)=>{const response=await fetch(`/month-${String(i+1).padStart(2,'0')}.webp`);if(!response.ok)throw Error('Missing preset');const blob=await response.blob(),bitmap=await createImageBitmap(blob);if(bitmap.width<300||bitmap.height<300)throw Error('Invalid preset');bitmap.close();return [...new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))].join(',')})));
  assert.equal(new Set(checksums).size,12);checks.push('All 12 seasonal assets decode and are distinct');
  await page.screenshot({path:__dirname+'/monthly-backgrounds-december.png'});
