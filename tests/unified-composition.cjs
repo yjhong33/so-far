@@ -1,5 +1,5 @@
 // Real application and shared-renderer review using only bundled example media.
-const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{seed}=require('./usability-fixture.cjs');
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{seed,openFirstRecord}=require('./usability-fixture.cjs');
 const output=process.env.REVIEW_DIR||'/workspace/artifacts/unified-review';
 (async()=>{
  fs.mkdirSync(output,{recursive:true});const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']}),checks=[];
@@ -7,7 +7,7 @@ const output=process.env.REVIEW_DIR||'/workspace/artifacts/unified-review';
   const root=phase==='before'?'/tmp/sofar-uniform-before':process.cwd(),base=phase==='before'?'http://127.0.0.1:3002':'http://127.0.0.1:3001';
   await require('esbuild').build({stdin:{contents:"export * from './src/core.js';export * from './src/render.js';",resolveDir:root},bundle:true,format:'esm',outfile:path.join(root,'dist/review.js')});
   const context=await browser.newContext({viewport:{width:393,height:700},hasTouch:true,serviceWorkers:'block'}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await seed(page,base);
-  await page.evaluate(async()=>{const p=structuredClone(window.__sofar.project);p.shape='stamp';p.placements[2].crop={ratio:'3:4',shape:'stamp',zoom:1.5,dx:0,dy:0};const db=await new Promise(r=>{const q=indexedDB.open('so-far-monthly',2);q.onsuccess=()=>r(q.result)});await new Promise(r=>{const t=db.transaction('projects','readwrite');t.objectStore('projects').put(p);t.oncomplete=r});db.close()});await page.reload();await page.locator('.home-resume').click();await page.waitForFunction(()=>!!document.querySelector('[data-scene]')?.onclick);
+  await page.evaluate(async()=>{const p=structuredClone(window.__sofar.project);p.shape='stamp';p.placements[2].crop={ratio:'3:4',shape:'stamp',zoom:1.5,dx:0,dy:0};const db=await new Promise(r=>{const q=indexedDB.open('so-far-monthly',2);q.onsuccess=()=>r(q.result)});await new Promise(r=>{const t=db.transaction('projects','readwrite');t.objectStore('projects').put(p);t.oncomplete=r});db.close()});await page.reload();await openFirstRecord(page);await page.waitForFunction(()=>!!document.querySelector('[data-scene]')?.onclick);
   await page.evaluate(async()=>{const{geometry}=await import('/review.js'),c=document.querySelector('[data-scene]'),b=c.getBoundingClientRect(),l=geometry(window.__sofar.project,c.width,c.height),s=l.slots.find(s=>s.day===2);c.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:b.x+(c.width*(1-l.scale)/2+(s.x+s.w/2)*l.scale)/c.width*b.width,clientY:b.y+(l.top+(s.y+s.h/2)*l.scale)/c.height*b.height}))});await page.locator('#crop-pad canvas').waitFor();await page.screenshot({path:path.join(output,`${phase}-editor.png`)});
   if(phase==='after'){
    assert.equal(await page.locator('[data-crop-ratios],.crop-corner,.shape-choices').count(),0);assert.ok(await page.locator('#crop-pad canvas').evaluate(c=>c.width===c.height));

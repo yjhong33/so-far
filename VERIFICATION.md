@@ -1,3 +1,15 @@
+# Current verification — calendar-first home (2026-12-14)
+
+Home has no separate Resume row or monthly photo CTA. Tap the calendar to choose photos for the selected month; edit existing calendars through the library icon. One readable fill instruction is below the card, with repetitive subtitle/footer removed. Year/month selection, continuous swipe, guide opt-out and existing records remain.
+
+First review: eight dedicated browser checks cover actual chooser/import, selected month/date, swipe suppression, keyboard entry, guide focus/opt-out, old record preservation and no scroll at three phone sizes. Existing 11 compact-flow, 17 touch, 30 flow, four high-density, four composition, marked controls, carousel and six real output/backup checks pass. All 37 unit tests and build pass.
+
+Second review: actual same-state before/after captures and 320×568 screenshot directly inspected after behavior verification. [Request mapping and screenshots](docs/reviews/calendar-first-home.md).
+
+Physical iPhone/PWA/Safari and actual Apple picker/sharing remain unverified. Exact deployment marker: `sofar-shell-20261214-calendar-first-v1`.
+
+---
+
 # Current verification — compact screen flow and date actions (2026-12-14)
 
 Maps every marked/requested item in [the review](docs/reviews/compact-flow.md): fit onboarding and compact Next; restrained Resume card; guide opt-out with re-enable; 3:2 first/default for new calendars; explicit capture-date auto placement; date taps work while pinched and retain the chosen day through the full library. No explicit zoom UI was reintroduced.
