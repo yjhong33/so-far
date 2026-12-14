@@ -1,3 +1,13 @@
+# Current verification — 30% reference appearance speed (2026-12-14)
+
+Appearance is now 30% of the original 100% reference, replacing the prior 70% setting. Spacing and transitions remain fixed across photo counts; duration follows the photo count and the final 1.5s hold. Preview/onboarding/export share timing; saved data and output quality remain intact.
+
+First review: 38 unit tests and six actual output/backup/rollback checks pass. The one-photo MP4 fully decodes at 2160×3840, 30fps, 62 frames / 2.066667s. Second review: directly inspected equal-time prior/new renderer frames and generated an animated comparison. [Evidence](docs/reviews/speed-30.md). Physical iPhone/Safari is unverified.
+
+Exact deployment marker: `sofar-shell-20261214-video-speed-30-v1`.
+
+---
+
 # Current verification — 70% photo appearance speed (2026-12-14)
 
 The shared photo appearance rate is now 70% of the previously deployed speed. Constant intervals across photo counts remain; actual sequence length expands and the final 1.5s hold stays fixed. Preview/onboarding/export use the same timing; source quality, encoding configuration and saved records are unchanged.

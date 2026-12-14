@@ -93,7 +93,7 @@ jobs:
           if(!base)throw Error('Missing deployment URL');
           for(let attempt=0;attempt<12;attempt++){
             try{
-              for(const [path,marker] of [['/','sofar-app'],['/app.js','save-one'],['/sw.js','sofar-shell-20261214-video-speed-70-v1'],['/manifest.webmanifest','standalone']]){
+              for(const [path,marker] of [['/','sofar-app'],['/app.js','save-one'],['/sw.js','sofar-shell-20261214-video-speed-30-v1'],['/manifest.webmanifest','standalone']]){
                 const response=await fetch(new URL(path,base),{signal:AbortSignal.timeout(15000)});
                 if(!response.ok||!(await response.text()).includes(marker))throw Error('Public file verification failed: '+path);
               }
