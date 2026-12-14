@@ -1,3 +1,11 @@
+# Current verification — 15% reference appearance speed (2026-12-14)
+
+Appearance is now half of the previous 30% setting (15% of the original reference). Spacing ~0.642s, transition ~1.111s, final hold 1.5s. 31 photos now take ~21.9s (was ~11.7s). 38 unit tests and the real browser output test pass; the one-photo MP4 decodes at 2160×3840, 30fps, 79 frames / 2.633s. [Evidence](docs/reviews/speed-15.md)
+
+Exact deployment marker: `sofar-shell-20261214-video-speed-15-v1`.
+
+---
+
 # Current verification — 30% reference appearance speed (2026-12-14)
 
 Appearance is now 30% of the original 100% reference, replacing the prior 70% setting. Spacing and transitions remain fixed across photo counts; duration follows the photo count and the final 1.5s hold. Preview/onboarding/export share timing; saved data and output quality remain intact.
