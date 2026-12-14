@@ -33,9 +33,14 @@ export function photoTile(image,original,w,h){
  if(c.shape==='cstamp'){const R=fw/2;for(let i=0;i<32;i++){const angle=2*Math.PI*i/32;hole(x+R+R*Math.cos(angle),y+R+R*Math.sin(angle),.012*fw)}}
  return canvas
 }
-async function drawSceneUnqueued(p,canvas,time=Infinity,loader=loadMedia){const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height,l=geometry(p,W,H);ctx.imageSmoothingQuality='high';ctx.clearRect(0,0,W,H);ctx.fillStyle='#263c4b';ctx.fillRect(0,0,W,H);
+// Fill + scenery or photo background. Exports cache this as one output-sized layer so a large
+// original is not redrawn every video frame (heavy on iPhone).
+async function paintBackground(ctx,p,W,H,loader){ctx.fillStyle='#263c4b';ctx.fillRect(0,0,W,H);
  if(!p.background&&p.defaultBackground!=='plain'){const image=await defaultScenery(p),s=Math.max(W/image.naturalWidth,H/image.naturalHeight)*Math.max(1,Math.min(5,Number(p.backgroundCrop?.zoom)||1));ctx.drawImage(image,(W-image.naturalWidth*s)/2+(p.backgroundCrop?.x||0)*(image.naturalWidth*s-W)/2,(H-image.naturalHeight*s)/2+(p.backgroundCrop?.y||0)*(image.naturalHeight*s-H)/2,image.naturalWidth*s,image.naturalHeight*s)}
  if(p.background){const bg=await loader(p.background);let image=bg.image;if(bg.video)image=bg.video;const sw=image.videoWidth||image.naturalWidth||image.width,sh=image.videoHeight||image.naturalHeight||image.height,s=Math.max(W/sw,H/sh)*Math.max(1,Math.min(5,Number(p.backgroundCrop?.zoom)||1));ctx.drawImage(image,(W-sw*s)/2+(p.backgroundCrop?.x||0)*(sw*s-W)/2,(H-sh*s)/2+(p.backgroundCrop?.y||0)*(sh*s-H)/2,sw*s,sh*s)}
+}
+async function drawSceneUnqueued(p,canvas,time=Infinity,loader=loadMedia){const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height,l=geometry(p,W,H);ctx.imageSmoothingQuality='high';ctx.clearRect(0,0,W,H);
+ const layer=loader.backgroundLayer?.(W,H);if(layer)ctx.drawImage(layer,0,0);else await paintBackground(ctx,p,W,H,loader);
  ctx.fillStyle=`rgba(0,0,0,${p.dim})`;ctx.fillRect(0,0,W,H);ctx.save();ctx.translate(W*(1-l.scale)/2,l.top);ctx.scale(l.scale,l.scale);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.font=`500 ${(l.landscape?.028:.12)*W}px ${l.landscape?'SoFarUI,Arial,sans-serif':'SoFarSerif,Georgia,serif'}`;label(l.landscape?(p.title===months[p.month-1]?fullMonths[p.month-1]:p.title).toUpperCase():p.title,W/2,l.titleH*.8);
  if(p.weekdays){ctx.font=`500 ${(l.landscape?.014:.026)*W}px SoFarUI,Arial,sans-serif`;const names=l.landscape?['MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY','SUNDAY']:['MON','TUE','WED','THU','FRI','SAT','SUN'];names.forEach((s,i)=>label(s,l.x0+(i+.5)*l.cell,l.titleH+l.gap+l.weekdayH*.65))}
  function label(text,x,y,shadow=false){ctx.save();if(shadow){ctx.shadowColor='#0008';ctx.shadowBlur=.0018*W;ctx.shadowOffsetY=.0008*W}ctx.fillText(text,x,y);ctx.restore()}
@@ -62,6 +67,9 @@ export async function createExportSession(p,{cancelled=()=>false}={}){
  };
  loader.tileCache=cache;
  try{await Promise.all([document.fonts.load('500 20px SoFarSerif'),document.fonts.load('400 20px SoFarUI')]);if(!p.background&&p.defaultBackground!=='plain')await defaultScenery(p);check()}catch(e){background?.release();throw e}
- return {render:(canvas,time=Infinity)=>{check();return drawScene(p,canvas,time,loader)},close:()=>{closed=true;background?.release();background=null;cache.clear()}};
+ let layer=null,staticBackground=!p.background;
+ if(p.background){const bg=await loader(p.background);staticBackground=!bg.video}
+ loader.backgroundLayer=(W,H)=>layer&&layer.width===W&&layer.height===H?layer:null;
+ return {render:async(canvas,time=Infinity)=>{check();if(staticBackground&&!loader.backgroundLayer(canvas.width,canvas.height)){const next=document.createElement('canvas');next.width=canvas.width;next.height=canvas.height;const c=next.getContext('2d');c.imageSmoothingQuality='high';await paintBackground(c,p,next.width,next.height,loader);check();layer=next;background?.release();background=null}return drawScene(p,canvas,time,loader)},close:()=>{closed=true;background?.release();background=null;layer=null;cache.clear()}};
 }
 export async function renderExportImage(p,width,height,options){const session=await createExportSession(p,options);try{const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;await session.render(canvas);return canvas}finally{session.close()}}
