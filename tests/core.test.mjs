@@ -35,3 +35,16 @@ test('enlarged photos keep column gaps and clear the next row dates in 4–6 wee
   for(const s of l.slots){assert.ok(s.w<l.cell);assert.ok(s.h<l.rowH);const next=l.slots.find(n=>n.day===s.day+7);if(next&&!l.landscape)assert.ok(s.y+s.h<next.dateY-.02*l.cell)}
  }
 });
+
+
+test('each calendar uses one ratio and shape despite mixed legacy crops, without mutating them',async()=>{
+ const {calendarCrop,calendarPhotoRatio}=await import('../src/core.js');
+ for(const [format,[W,H]]of Object.entries(formats))for(const shape of ['square','round','stamp','circle','cstamp']){
+  const p={...createProject(2026,11),ratio:format,shape},layout=geometry(p,W,H),ratio=calendarPhotoRatio(p);
+  for(const old of [null,{ratio:'3:4',shape:'circle',zoom:2,dx:.1,dy:-.2},{ratio:'free',freeRatio:2.8,shape:'stamp',zoom:3,dx:.2,dy:.1}]){
+   const before=structuredClone(old),c=calendarCrop(p,old);assert.deepEqual(old,before);assert.equal(c.ratio,ratio);assert.equal(c.shape,shape);if(old)assert.equal(c.zoom,old.zoom);
+   for(const slot of layout.slots)assert.ok(Math.abs(slot.w/slot.h-cropRatio(c))<1e-10);
+   const safe=clampCrop(c,4032,3024);assert.equal(safe.ratio,ratio);assert.equal(safe.shape,shape);
+  }
+ }
+});
