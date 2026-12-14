@@ -1,3 +1,11 @@
+# Current verification — export background drawn once per session (2026-12-14)
+
+Report: video saving fails on the owner's phone. Not reproducible in Chromium (production video save with/without a 12MP photo background succeeds in ~2s). Likely cause (unverified on iPhone): since the photo-background fix, every video frame redrew the full-size original background. Exports now paint the static background (fill + scenery/photo) once into an output-sized layer and copy it per frame; the original bitmap is released after. Video backgrounds are still drawn per frame. Image export, which uses the same path, is pixel-identical to before (same hash); video differences are within encoder run-to-run variation. Unit, output and background-export tests pass.
+
+Exact deployment marker: `sofar-shell-20261214-video-bg-layer`.
+
+---
+
 # Current verification — 19.8% reference appearance speed (2026-12-14)
 
 Photo appearance is 1.2× the previous 16.5% setting: 19.8% of the original reference. Interval ~0.486s (was 0.584s), transition ~0.842s (was 1.010s), final hold 1.5s. 1 photo 2.34s, 12 photos 7.69s, 31 photos 16.93s (was 20.02s).
