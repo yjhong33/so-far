@@ -436,7 +436,7 @@ body[data-page=photos] #app>.bottom>.primary{min-height:44px;height:44px;padding
 .intro-tag{position:absolute;z-index:2;padding:4px 10px;border-radius:999px;background:#f2ece224;border:1px solid #f2ece259;color:#f2ece2;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap}
 .intro-tag.square{left:67%;top:-5%}.intro-tag.round{left:63%;top:64%}
 /* 3 · Play it: the only animated story */
-.intro-story.intro-v4 .art-2{display:flex;justify-content:center;align-items:flex-start;padding-bottom:calc(var(--footer-h) - 14px)}
+.intro-story.intro-v4 .art-2{display:flex;justify-content:center;align-items:flex-start;padding-bottom:calc(var(--footer-h) + 24px)}
 .intro-story.intro-v4 .intro-reels{position:relative;height:100%;max-height:560px;width:auto;aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#263c4b;box-shadow:0 30px 70px #0000008c,0 0 0 1px #ffffff1f}
 .intro-v4 .reels-progress{position:absolute;left:12px;right:12px;top:10px;height:3px;border-radius:2px;background:#ffffff4d;overflow:hidden}
 .intro-v4 .reels-progress-fill{display:block;width:100%;height:100%;background:#fff;transform-origin:0 50%;transform:scaleX(0)}
