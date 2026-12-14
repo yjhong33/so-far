@@ -1,8 +1,13 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {days,offset,dateParts,createProject,geometry,formats,defaultCrop,clampCrop,cropRatio,appearance,assign,exifDate} from '../src/core.js';
+import test from 'node:test';import assert from 'node:assert/strict';import {days,offset,dateParts,createProject,geometry,formats,defaultCrop,clampCrop,cropRatio,appearance,animationTiming,videoTiming,PHOTO_INTERVAL,PHOTO_TRANSITION,assign,exifDate} from '../src/core.js';
 test('Gregorian dates, leap years and strict missing-date handling',()=>{assert.equal(days(2024,2),29);assert.equal(days(2100,2),28);assert.equal(offset(2026,10),3);assert.equal(offset(2026,11),6);assert.equal(dateParts('2026-02-30'),null);assert.equal(dateParts('2026-1-1'),null);assert.equal(dateParts('2026-10-01').day,1)});
 test('all dates fit 5 formats including six-week November',()=>{for(const[W,H]of Object.values(formats))for(const month of [2,10,11]){const p=createProject(2026,month),l=geometry(p,W,H);assert.equal(l.slots.length,days(2026,month));for(const r of l.slots){const x=W*(1-l.scale)/2+r.x*l.scale,y=l.top+r.y*l.scale;assert.ok(x>=0&&y>=0&&x+r.w*l.scale<=W+.001&&y+r.h*l.scale<=H+.001)}}});
 test('crop clamps source coverage and preserves original value',()=>{for(const shape of ['square','circle','round','stamp','cstamp'])for(const ratio of ['1:1','3:4','4:3']){const original={zoom:4,dx:999,dy:-999,shape,ratio},c=clampCrop(original,300,200),r=cropRatio(c),cover=Math.max(r/300,1/200)*c.zoom;assert.equal(original.dx,999);assert.ok(Math.abs(c.dx)<=(300*cover-r)/(2*r)+1e-9);assert.ok(Math.abs(c.dy)<=(200*cover-1)/2+1e-9);if(['circle','cstamp'].includes(shape))assert.equal(r,1)}});
-test('all motion effects hold every photo in final 1.5 seconds',()=>{for(const duration of [5,10,15,30])for(const count of [1,31])for(const effect of ['one','fade','all'])for(let i=0;i<count;i++)assert.equal(appearance(duration-1.5,i,count,duration,effect).alpha,1)});
+test('fixed cadence ends with a complete 1.5s hold for every photo count and effect',()=>{
+ for(const count of [0,1,2,12,31])for(const effect of ['one','fade','all']){
+  const timing=animationTiming(count,effect);assert.equal(timing.frames/30,timing.duration);assert.ok(timing.duration-timing.end>=1.5-1e-10);
+  for(let i=0;i<count;i++)assert.equal(appearance(timing.end+.000001,i,count,999,effect).alpha,1);
+ }
+});
 test('representative changes preserve other photos on the same day',()=>{const p=createProject(2026,10);p.photos=[{assetId:'a',day:1},{assetId:'b',day:1}];p.placements={1:{assetId:'a',crop:null}};assign(p,'a',2);assert.equal(p.placements[1].assetId,'b');assert.equal(p.placements[2].assetId,'a');assert.equal(p.photos.length,2);assign(p,'a',0);assert.equal(p.photos[0].day,null);assert.equal(p.placements[2],undefined)});
 test('malformed EXIF cannot throw or invent a date',()=>{for(const bytes of [[],[255,216],[255,216,255,225,255,255]])assert.equal(exifDate(new Uint8Array(bytes).buffer),null)});
 
@@ -22,12 +27,14 @@ test('free placement invalid target is atomic and survives JSON roundtrip',async
 test('free crop ratios stay bounded and preserve source coverage',()=>{for(const ratio of [.35,.8,1.7,2.8]){const source={zoom:2,dx:999,dy:-999,shape:'square',ratio:'free',freeRatio:ratio},c=clampCrop(source,1200,800),r=cropRatio(c),cover=Math.max(r/1200,1/800)*c.zoom;assert.equal(r,ratio);assert.ok(Math.abs(c.dx)<=(1200*cover-r)/(2*r)+1e-9);assert.ok(Math.abs(c.dy)<=(800*cover-1)/2+1e-9);assert.equal(source.dx,999)}});
 
 
-test('appearance advances every transition exactly 1.5 times faster',()=>{
- for(const effect of ['one','fade','all'])for(const count of [1,31])for(let index=0;index<count;index++){
-  const start=effect==='all'?0:index*5.2/Math.max(1,count-1);
-  assert.ok(Math.abs(appearance((start+.15)/1.5,index,count,7,effect).alpha-.5)<1e-12);
-  assert.equal(appearance((start+.3)/1.5+.000001,index,count,7,effect).alpha,1);
+test('photo intervals stay fixed across counts and legacy durations, 1.2× faster than prior full-month pace',()=>{
+ assert.ok(Math.abs(PHOTO_INTERVAL*1.2-(5.2/30/1.5))<1e-12);
+ assert.ok(Math.abs(PHOTO_TRANSITION*1.2-.3/1.5)<1e-12);
+ for(const effect of ['one','fade','all'])for(const count of [1,2,12,31])for(const duration of [5,7,30])for(let i=0;i<count;i++){
+  const start=effect==='all'?0:i*PHOTO_INTERVAL;
+  assert.ok(Math.abs(appearance(start+PHOTO_TRANSITION/2,i,count,duration,effect).alpha-.5)<1e-10);
  }
+ const p=createProject(2026,12);p.placements={1:{assetId:'a'},3:{assetId:'b'}};p.photos=Array.from({length:100},()=>({}));assert.equal(videoTiming(p).frames,animationTiming(2).frames);p.duration=30;assert.equal(videoTiming(p).frames,animationTiming(2).frames);
 });
 test('enlarged photos keep column gaps and clear the next row dates in 4–6 week months',()=>{
  for(const year of [2024,2026,2027])for(let month=1;month<=12;month++)for(const[W,H]of Object.values(formats)){

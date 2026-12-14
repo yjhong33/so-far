@@ -20,7 +20,7 @@ export const STAMP_PHOTO_INSET=.035;
 export function photoTile(image,original,w,h){
  const c=clampCrop(original,image.naturalWidth||image.width,image.naturalHeight||image.height),canvas=document.createElement('canvas');
  canvas.width=Math.max(1,Math.round(w));canvas.height=Math.max(1,Math.round(h));w=canvas.width;h=canvas.height;
- const ctx=canvas.getContext('2d'),ratio=cropRatio(c),fw=Math.min(w,h*ratio),fh=fw/ratio,x=(w-fw)/2,y=(h-fh)/2,
+ const ctx=canvas.getContext('2d');ctx.imageSmoothingQuality='high';const ratio=cropRatio(c),fw=Math.min(w,h*ratio),fh=fw/ratio,x=(w-fw)/2,y=(h-fh)/2,
  paper=c.shape==='stamp'||c.shape==='cstamp',inset=paper?STAMP_PHOTO_INSET:0,px=x+fw*inset,py=y+fh*inset,pw=fw*(1-2*inset),ph=fh*(1-2*inset),
  sw=image.naturalWidth||image.width,sh=image.naturalHeight||image.height,cover=Math.max(pw/sw,ph/sh)*c.zoom,iw=sw*cover,ih=sh*cover;
  ctx.save();basePath(ctx,c.shape,x,y,fw,fh);
@@ -33,15 +33,35 @@ export function photoTile(image,original,w,h){
  if(c.shape==='cstamp'){const R=fw/2;for(let i=0;i<32;i++){const angle=2*Math.PI*i/32;hole(x+R+R*Math.cos(angle),y+R+R*Math.sin(angle),.012*fw)}}
  return canvas
 }
-async function drawSceneUnqueued(p,canvas,time=Infinity,loader=loadMedia){const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height,l=geometry(p,W,H);ctx.clearRect(0,0,W,H);ctx.fillStyle='#263c4b';ctx.fillRect(0,0,W,H);
+async function drawSceneUnqueued(p,canvas,time=Infinity,loader=loadMedia){const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height,l=geometry(p,W,H);ctx.imageSmoothingQuality='high';ctx.clearRect(0,0,W,H);ctx.fillStyle='#263c4b';ctx.fillRect(0,0,W,H);
  if(!p.background&&p.defaultBackground!=='plain'){const image=await defaultScenery(p),s=Math.max(W/image.naturalWidth,H/image.naturalHeight)*Math.max(1,Math.min(5,Number(p.backgroundCrop?.zoom)||1));ctx.drawImage(image,(W-image.naturalWidth*s)/2+(p.backgroundCrop?.x||0)*(image.naturalWidth*s-W)/2,(H-image.naturalHeight*s)/2+(p.backgroundCrop?.y||0)*(image.naturalHeight*s-H)/2,image.naturalWidth*s,image.naturalHeight*s)}
  if(p.background){const bg=await loader(p.background);let image=bg.image;if(bg.video)image=bg.video;const sw=image.videoWidth||image.naturalWidth,sh=image.videoHeight||image.naturalHeight,s=Math.max(W/sw,H/sh)*Math.max(1,Math.min(5,Number(p.backgroundCrop?.zoom)||1));ctx.drawImage(image,(W-sw*s)/2+(p.backgroundCrop?.x||0)*(sw*s-W)/2,(H-sh*s)/2+(p.backgroundCrop?.y||0)*(sh*s-H)/2,sw*s,sh*s)}
  ctx.fillStyle=`rgba(0,0,0,${p.dim})`;ctx.fillRect(0,0,W,H);ctx.save();ctx.translate(W*(1-l.scale)/2,l.top);ctx.scale(l.scale,l.scale);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.font=`500 ${(l.landscape?.028:.12)*W}px ${l.landscape?'SoFarUI,Arial,sans-serif':'SoFarSerif,Georgia,serif'}`;label(l.landscape?(p.title===months[p.month-1]?fullMonths[p.month-1]:p.title).toUpperCase():p.title,W/2,l.titleH*.8);
  if(p.weekdays){ctx.font=`500 ${(l.landscape?.014:.026)*W}px SoFarUI,Arial,sans-serif`;const names=l.landscape?['MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY','SUNDAY']:['MON','TUE','WED','THU','FRI','SAT','SUN'];names.forEach((s,i)=>label(s,l.x0+(i+.5)*l.cell,l.titleH+l.gap+l.weekdayH*.65))}
  function label(text,x,y,shadow=false){ctx.save();if(shadow){ctx.shadowColor='#0008';ctx.shadowBlur=.0018*W;ctx.shadowOffsetY=.0008*W}ctx.fillText(text,x,y);ctx.restore()}
  const sorted=Object.keys(p.placements).map(Number).sort((a,b)=>a-b);
- for(const slot of l.slots){const placement=p.placements[slot.day];if(p.dates&&(!l.landscape||!placement)){ctx.textAlign=l.landscape?'left':'center';ctx.font=`400 ${(l.landscape?.014:.027)*W}px SoFarUI,Arial,sans-serif`;ctx.fillStyle='#fff';label(String(slot.day),slot.dateX,slot.dateY,true)}if(!placement)continue;const source=await loader(placement.assetId);if(!source.image)continue;const crop=calendarCrop(p,placement.crop,l.landscape),key=JSON.stringify([placement.assetId,crop,Math.round(slot.w),Math.round(slot.h)]);let tile=tiles.get(key);if(!tile){tile=photoTile(source.image,crop,slot.w,slot.h);if(tiles.size>160)tiles.clear();tiles.set(key,tile)}const motion=appearance(time,sorted.indexOf(slot.day),sorted.length,p.duration,p.motion);ctx.globalAlpha=motion.alpha;const sw=slot.w*motion.scale,sh=slot.h*motion.scale;ctx.drawImage(tile,slot.x+(slot.w-sw)/2,slot.y+(slot.h-sh)/2,sw,sh);ctx.globalAlpha=1}
+ for(const slot of l.slots){const placement=p.placements[slot.day];if(p.dates&&(!l.landscape||!placement)){ctx.textAlign=l.landscape?'left':'center';ctx.font=`400 ${(l.landscape?.014:.027)*W}px SoFarUI,Arial,sans-serif`;ctx.fillStyle='#fff';label(String(slot.day),slot.dateX,slot.dateY,true)}if(!placement)continue;const motion=appearance(time,sorted.indexOf(slot.day),sorted.length,p.duration,p.motion);if(motion.alpha===0)continue;const crop=calendarCrop(p,placement.crop,l.landscape),key=JSON.stringify([placement.assetId,crop,Math.round(slot.w),Math.round(slot.h)]),cache=loader.tileCache||tiles;let tile=cache.get(key);if(!tile){const source=await loader(placement.assetId);if(!source.image)continue;try{tile=photoTile(source.image,crop,slot.w,slot.h)}finally{source.release?.()}if(cache.size>160)cache.clear();cache.set(key,tile)}ctx.globalAlpha=motion.alpha;const sw=slot.w*motion.scale,sh=slot.h*motion.scale;ctx.drawImage(tile,slot.x+(slot.w-sw)/2,slot.y+(slot.h-sh)/2,sw,sh);ctx.globalAlpha=1}
  ctx.restore();return l}
 let renderQueue=Promise.resolve();
 export function drawScene(p,canvas,time=Infinity,loader=loadMedia){const job=renderQueue.then(()=>drawSceneUnqueued(p,canvas,time,loader));renderQueue=job.catch(()=>{});return job}
 export async function sceneCanvas(p,W,H,time=Infinity,loader=loadMedia){await Promise.all([document.fonts.load('500 20px SoFarSerif'),document.fonts.load('400 20px SoFarUI')]);await prepareMedia(p,loader);const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;await drawScene(p,canvas,time,loader);return canvas}
+
+// Export sessions never use compressed thumbnails. Decode one photo at a time,
+// cache only output-sized tiles, and release originals when their pixels are drawn.
+export async function createExportSession(p,{cancelled=()=>false}={}){
+ let background=null,closed=false;const cache=new Map();
+ const check=()=>{if(closed||cancelled())throw new DOMException('출력을 취소했습니다.','AbortError')};
+ const loader=async id=>{
+  check();if(id===p.background&&background)return {...background,release:undefined};
+  const a=await getAsset(id);if(!a)throw Error('원본 사진을 찾을 수 없습니다. 사진을 다시 선택해 주세요.');
+  if(a.kind==='video')return loadMedia(id);
+  const blob=a.blob||a.preview;let image;
+  try{image=await createImageBitmap(blob)}catch{image=await imageBlob(blob)}
+  const release=()=>image.close?.();try{check()}catch(e){release();throw e}
+  const source={a,image,release};if(id===p.background){background=source;return {...source,release:undefined}}return source;
+ };
+ loader.tileCache=cache;
+ try{await Promise.all([document.fonts.load('500 20px SoFarSerif'),document.fonts.load('400 20px SoFarUI')]);if(!p.background&&p.defaultBackground!=='plain')await defaultScenery(p);check()}catch(e){background?.release();throw e}
+ return {render:(canvas,time=Infinity)=>{check();return drawScene(p,canvas,time,loader)},close:()=>{closed=true;background?.release();background=null;cache.clear()}};
+}
+export async function renderExportImage(p,width,height,options){const session=await createExportSession(p,options);try{const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;await session.render(canvas);return canvas}finally{session.close()}}

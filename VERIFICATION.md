@@ -1,3 +1,15 @@
+# Current verification — original quality and constant cadence (2026-12-14)
+
+Exports render original blobs instead of 768px JPEG previews. PNG dimensions double (3240×2160 landscape / 2160×3840 portrait); video prefers the same high resolution with pixel-scaled quality bitrate and a supported HD fallback. Originals/records/backups remain intact. PNG encoding is lossless; H264 is not, and a larger output cannot restore detail missing from low-resolution sources.
+
+Photo cadence is fixed at a further 1.2× speedup relative to the previous full-month sequence: ~0.0963s spacing, ~0.1667s transition, final 1.5s hold. Length depends on visible photo count, with actual files of 1.67s/2.73s/4.57s for 1/12/31 photos. Preview, onboarding and exports share timing. Fixed length choices are removed; legacy duration values remain stored.
+
+First review: 38 unit checks; real original-pixel PNG comparison (zero changed channels on PNG round trip); three fully decoded multi-count high-resolution MP4s; original-byte preservation, cancellation and shared background/photo session checks. Existing 30 app-flow, 17 touch, 11 compact-flow, four composition and six portrait output/backup checks pass. Second review: directly inspected before/after output detail and actual decoded video frames after behavior verification. [Evidence and limits](docs/reviews/original-quality.md).
+
+Physical iPhone/Safari, hardware 4K availability and native share recompression remain unverified. Exact deployment marker: `sofar-shell-20261214-original-quality-v1`.
+
+---
+
 # Current verification — calendar-first home (2026-12-14)
 
 Home has no separate Resume row or monthly photo CTA. Tap the calendar to choose photos for the selected month; edit existing calendars through the library icon. One readable fill instruction is below the card, with repetitive subtitle/footer removed. Year/month selection, continuous swipe, guide opt-out and existing records remain.
