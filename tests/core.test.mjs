@@ -27,9 +27,9 @@ test('free placement invalid target is atomic and survives JSON roundtrip',async
 test('free crop ratios stay bounded and preserve source coverage',()=>{for(const ratio of [.35,.8,1.7,2.8]){const source={zoom:2,dx:999,dy:-999,shape:'square',ratio:'free',freeRatio:ratio},c=clampCrop(source,1200,800),r=cropRatio(c),cover=Math.max(r/1200,1/800)*c.zoom;assert.equal(r,ratio);assert.ok(Math.abs(c.dx)<=(1200*cover-r)/(2*r)+1e-9);assert.ok(Math.abs(c.dy)<=(800*cover-1)/2+1e-9);assert.equal(source.dx,999)}});
 
 
-test('photo intervals stay fixed across counts and legacy durations, 1.2× faster than prior full-month pace',()=>{
- assert.ok(Math.abs(PHOTO_INTERVAL*1.2-(5.2/30/1.5))<1e-12);
- assert.ok(Math.abs(PHOTO_TRANSITION*1.2-.3/1.5)<1e-12);
+test('photo intervals stay fixed across counts and legacy durations, 70% of the previously shipped pace',()=>{
+ assert.ok(Math.abs(PHOTO_INTERVAL*.7-(5.2/30/1.5/1.2))<1e-12);
+ assert.ok(Math.abs(PHOTO_TRANSITION*.7-.3/1.5/1.2)<1e-12);
  for(const effect of ['one','fade','all'])for(const count of [1,2,12,31])for(const duration of [5,7,30])for(let i=0;i<count;i++){
   const start=effect==='all'?0:i*PHOTO_INTERVAL;
   assert.ok(Math.abs(appearance(start+PHOTO_TRANSITION/2,i,count,duration,effect).alpha-.5)<1e-10);
