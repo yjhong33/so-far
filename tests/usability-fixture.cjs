@@ -1,7 +1,7 @@
 // Only bundled example assets, in an isolated browser context. No personal photos.
-exports.seed=async page=>{
+exports.seed=async(page,base='http://127.0.0.1:3001')=>{
  await page.addInitScript(()=>localStorage.setItem('sofar.intro.v2','done'));
- await page.goto('http://127.0.0.1:3001');
+ await page.goto(base);
  await page.evaluate(async()=>{
   const make=async(id,path)=>{const blob=await(await fetch(path)).blob(),image=await createImageBitmap(blob),asset={id,owner:'qa-editor',kind:'image',blob,preview:blob,width:image.width,height:image.height};image.close();return asset};
   const assets=await Promise.all([make('qa-photo','/intro-photos.png'),make('qa-unplaced','/month-03.webp'),make('qa-background','/month-06.webp')]);
