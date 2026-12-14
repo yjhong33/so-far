@@ -189,8 +189,8 @@ button:active,.button:active{filter:brightness(.94)}
 #crop-pad canvas{width:100%;height:100%;object-fit:contain}
 
 
-.crop-zoom-row{display:flex;align-items:center;gap:9px;min-height:44px;flex-shrink:0;font-size:12px;color:#aab5c3}
-.crop-zoom-row input{flex:1;min-width:0;accent-color:#a8c3dc}
+
+
 .crop-zoom-row button{min-width:52px;padding:8px 3px;font-size:11px}
 .crop-control-row{display:flex;align-items:center;gap:9px;flex-shrink:0}
 .crop-control-row>span{font-size:11px;width:28px;flex-shrink:0;color:#9ca7b5}
@@ -245,3 +245,7 @@ button:active,.button:active{filter:brightness(.94)}
 .editor-ratios{grid-template-columns:repeat(4,minmax(0,1fr))}
 
 .shape-options button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px}.shape-options canvas{width:48px;height:auto;margin:0}
+
+/* Photo gestures are the controls; the sheet only needs the photo and secondary actions. */
+.sheet-crop{height:auto;max-height:94svh}
+.sheet-crop #crop-pad{width:min(100%,420px,calc(60svh * var(--crop-ratio,1)))}
