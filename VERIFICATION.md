@@ -1,3 +1,11 @@
+# Current verification — 19.8% reference appearance speed (2026-12-14)
+
+Photo appearance is 1.2× the previous 16.5% setting: 19.8% of the original reference. Interval ~0.486s (was 0.584s), transition ~0.842s (was 1.010s), final hold 1.5s. 1 photo 2.34s, 12 photos 7.69s, 31 photos 16.93s (was 20.02s).
+
+Exact deployment marker: `sofar-shell-20261214-speed-198`.
+
+---
+
 # Current verification — saved image/video keep the chosen photo background (2026-12-14)
 
 Bug: a photo chosen as background showed in the editor but was missing from saved PNG/MP4 (only the solid fill). Exports decode originals as `ImageBitmap`, which has `width/height` but no `naturalWidth`, so the background was drawn at NaN size. `drawScene` now falls back to `image.width/height`. New `tests/background-export.cjs` fails on the old code and passes now (PNG and MP4 last frame show the photo background, differ from plain and previous). Unit tests and `tests/redesign-output.cjs` pass. Physical iPhone unverified.

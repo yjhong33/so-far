@@ -17,9 +17,9 @@ export function geometry(p,W,H){const landscape=W>H,rows=Math.ceil((offset(p.yea
 export function defaultCrop(shape='square',ratio='1:1'){return {zoom:1,dx:0,dy:0,shape,ratio}}
 export function cropRatio(c){return ['circle','cstamp'].includes(c.shape)?1:(c.ratio==='free'?Math.max(.35,Math.min(2.8,Number(c.freeRatio)||1)):({'1:1':1,'3:4':.75,'4:3':4/3}[c.ratio]||1))}
 export function clampCrop(c,sw,sh){const r=cropRatio(c),z=Math.max(1,Math.min(5,Number.isFinite(c.zoom)?c.zoom:1)),cover=Math.max(r/sw,1/sh)*z,mx=Math.max(0,(sw*cover-r)/(2*r)),my=Math.max(0,(sh*cover-1)/2);return {...c,zoom:z,dx:Math.max(-mx,Math.min(mx,Number.isFinite(c.dx)?c.dx:0)),dy:Math.max(-my,Math.min(my,Number.isFinite(c.dy)?c.dy:0))}}
-// Fixed cadence 10% faster than the previous 15% setting: 16.5% of the original 100% reference.
+// Fixed cadence 1.2x the previous 16.5% setting: 19.8% of the original 100% reference.
 // Legacy project.duration remains in backups but no longer stretches photo intervals.
-export const PHOTO_APPEARANCE_RATE=1.5*1.2*.165;
+export const PHOTO_APPEARANCE_RATE=1.5*1.2*.198;
 export const PHOTO_INTERVAL=5.2/30/PHOTO_APPEARANCE_RATE;
 export const PHOTO_TRANSITION=.3/PHOTO_APPEARANCE_RATE;
 export const FINAL_HOLD=1.5;
