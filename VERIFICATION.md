@@ -1,3 +1,11 @@
+# Current verification — onboarding palette (2026-12-14)
+
+Owner feedback: the first intro story (light beige page, dark-blue December calendar) was too high-contrast and tiring to look at. Each story's backdrop is now its own calendar art, blurred and dimmed (story 1: December dusk blue, story 2: November warm brown, story 3: the existing coast photo), with a soft top/bottom scrim for text. All stories use light text and the same cream CTA. Layout, copy, motion, swipe and the "예시" label are unchanged. Unit tests 38/38, swipe-intro and redesign-output pass; captured at 390×844 and 320×568 (docs/reviews/intro-palette-before-after.jpg). iPhone/Safari not verified.
+
+Exact deployment marker: `sofar-shell-20261214-intro-palette`.
+
+---
+
 # Current verification — onboarding entrance motion (2026-12-14)
 
 Each onboarding story now plays a short one-time entrance: title/subtitle rise, the calendar/stamp cards/reel tilt or rise into their original resting positions, the active page dot stretches. No loops; the reel remains the only playing example. Reduced motion disables all of it (checked computed styles). End states equal the previous layout (-5° calendar, ±10° stamp cards). Monetization decision recorded in docs/MONETIZATION.md (no ads; one-time Pro later; no payment UI until a real provider exists).
