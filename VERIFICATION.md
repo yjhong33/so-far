@@ -1,3 +1,13 @@
+# Current verification — 70% photo appearance speed (2026-12-14)
+
+The shared photo appearance rate is now 70% of the previously deployed speed. Constant intervals across photo counts remain; actual sequence length expands and the final 1.5s hold stays fixed. Preview/onboarding/export use the same timing; source quality, encoding configuration and saved records are unchanged.
+
+First review: 38 unit tests and six real output/backup/rollback checks pass. The one-photo MP4 fully decodes at 2160×3840/30fps/53 frames/1.766667s. Second review: inspected actual prior/new renderer frames at equal elapsed times and generated an animated comparison. [Evidence](docs/reviews/speed-70.md). Physical iPhone/Safari remains unverified.
+
+Exact deployment marker: `sofar-shell-20261214-video-speed-70-v1`.
+
+---
+
 # Current verification — swipe photo rail and full-screen introduction (2026-12-14)
 
 The marked auto-placement action is a filled/bordered 44px button. All unplaced photos slide horizontally; upward dragging still assigns a date. The final shortcut opens the full library. Sliding preserves saved records and edit/Cancel retains the list position.
