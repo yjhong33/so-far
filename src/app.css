@@ -391,3 +391,20 @@ body[data-page=photos] #app>.bottom>.primary{min-height:44px;height:44px;padding
 .intro-story .intro-footer{flex-direction:column;align-items:stretch;justify-content:flex-end;gap:0}
 .intro-story .intro-pagination{width:100%}
 @media(min-height:621px){.intro-story .intro-main{padding-top:30px}}
+/* Onboarding entrance motion: plays once per story (each step re-renders), never loops. */
+@keyframes intro-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes intro-wide-in{from{opacity:0;transform:translateY(22px) rotate(-9deg) scale(.94)}to{opacity:1;transform:rotate(-5deg)}}
+@keyframes intro-card-left{from{opacity:0;transform:translate(-28px,18px) rotate(-17deg)}to{opacity:1;transform:rotate(-10deg)}}
+@keyframes intro-card-right{from{opacity:0;transform:translate(28px,24px) rotate(17deg)}to{opacity:1;transform:rotate(10deg)}}
+@keyframes intro-reel-in{from{opacity:0;transform:translateY(26px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes intro-fade{from{opacity:0}to{opacity:1}}
+.intro-story .intro-copy h1{animation:intro-rise .5s cubic-bezier(.2,.8,.2,1) both}
+.intro-story .intro-copy p{animation:intro-rise .5s .08s cubic-bezier(.2,.8,.2,1) both}
+.intro-story .intro-wide-calendar{animation:intro-wide-in .7s .12s cubic-bezier(.2,.8,.2,1) both}
+.intro-story .intro-stamp-card.first{animation:intro-card-left .65s .12s cubic-bezier(.2,.8,.2,1) both}
+.intro-story .intro-stamp-card.second{animation:intro-card-right .65s .24s cubic-bezier(.2,.8,.2,1) both}
+.intro-story .intro-reels{animation:intro-reel-in .6s .12s cubic-bezier(.2,.8,.2,1) both}
+.intro-story .example-label{animation:intro-fade .4s .5s both}
+.intro-story .intro-pagination span{transition:opacity .25s,width .25s cubic-bezier(.2,.8,.2,1)}
+.intro-story .intro-pagination [aria-current=step] span{width:18px;border-radius:3px}
+@media(prefers-reduced-motion:reduce){.intro-story .intro-copy h1,.intro-story .intro-copy p,.intro-story .intro-wide-calendar,.intro-story .intro-stamp-card.first,.intro-story .intro-stamp-card.second,.intro-story .intro-reels,.intro-story .example-label{animation:none}.intro-story .intro-pagination span{transition:none}}
