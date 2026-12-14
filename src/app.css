@@ -343,3 +343,51 @@ body[data-page=photos] #app>.bottom>.primary{min-height:44px;height:44px;padding
 .month-help{font-size:15px;line-height:1.55;color:#d1dbe4;text-align:center;margin:2px 0 0;padding:0 8px}
 .home-import-retry{flex-shrink:0;max-width:260px;align-self:center}
 @media(max-height:620px){.home-direct{padding-top:10px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}.month-help{font-size:14px}}
+
+/* Photo rail: a clear action above a touch-first, horizontally moving list. */
+.auto-place-button,.unplaced-tray .tray-auto{background:#2b3c49;border:1px solid #91afc34d;border-radius:9px;color:#d6e5ef;font-size:12px;font-weight:500;min-height:44px;padding:8px 11px;white-space:nowrap;flex-shrink:0}
+.auto-place-button:hover{background:#354c5d}.auto-place-button:active{background:#456176}.auto-place-button:focus-visible{outline:2px solid #bdd6e9;outline-offset:2px}
+.unplaced-tray>div:first-child{margin-bottom:7px;min-height:44px;gap:8px;color:#bcc4cc}
+.unplaced-thumbnails{justify-content:flex-start;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;gap:8px;padding:2px 0;touch-action:none}
+.unplaced-thumbnails::-webkit-scrollbar{display:none}
+.unplaced-thumbnails button{flex:0 0 56px;width:56px;min-width:56px;height:56px;border-radius:9px;touch-action:none;user-select:none}
+.unplaced-thumbnails:focus-visible{outline:2px solid #bdd6e9;outline-offset:3px;border-radius:9px}
+
+/* Three full-screen product stories: short copy, real calendar artwork, one CTA. */
+.intro-story{position:relative;display:flex;flex-direction:column;flex:1;min-height:0;height:100%;overflow:hidden;isolation:isolate;background:#e7e1d7;color:#293c43}
+.intro-story .intro-header{height:60px;min-height:60px;padding:8px 24px;flex-shrink:0;z-index:1}
+.intro-story .brand{font-size:30px;color:inherit}.intro-story .intro-header .text-button{font-size:12px;color:inherit;opacity:.72;min-height:44px;padding:8px 0 8px 16px}
+.intro-story .intro-main{display:flex;flex-direction:column;justify-content:flex-start;align-items:center;flex:1;min-height:0;padding:14px 0 0;gap:18px;overflow:hidden;z-index:1;outline:none}
+.intro-story .intro-copy{text-align:center;flex-shrink:0;padding:0 20px;margin:0}
+.intro-story .intro-copy h1{font-size:clamp(27px,7.5vw,38px);font-weight:600;line-height:1.32;letter-spacing:-1.4px;margin:0 0 14px;color:inherit}
+.intro-story .intro-copy p{font-size:14px;line-height:1.7;margin:0;opacity:.8;color:inherit;letter-spacing:-.3px}
+.intro-story .intro-art{position:relative;display:flex;align-items:center;justify-content:center;flex:1;min-height:0;max-height:none;width:100%;height:auto;aspect-ratio:auto;margin:0;padding:12px 22px 18px;overflow:hidden}
+.intro-story .intro-art canvas{display:block;width:100%;height:100%;object-fit:contain;border-radius:10px;pointer-events:none}
+.intro-wide-calendar{width:100%;max-width:530px;aspect-ratio:3/2;transform:rotate(-5deg);box-shadow:0 16px 34px #293c4328;border-radius:10px;overflow:hidden}
+.intro-story .example-label{position:absolute;right:24px;bottom:2px;font-size:10px;opacity:.6;color:inherit}
+.intro-story .intro-footer{position:relative;flex-shrink:0;padding:0 24px calc(20px + env(safe-area-inset-bottom));z-index:1}
+.intro-story .intro-pagination{height:36px;display:flex;justify-content:center;gap:0;margin:0 0 4px}
+.intro-story .intro-pagination button{width:28px;height:36px;min-height:36px;padding:9px;display:grid;place-items:center;color:inherit}
+.intro-story .intro-pagination span{height:6px;width:6px;border-radius:50%;background:currentColor;opacity:.25;transition:opacity .2s}
+.intro-story .intro-pagination [aria-current=step] span{opacity:1;width:6px}
+.intro-story .intro-buttons{display:block;width:100%;margin:0}
+.intro-story .intro-buttons .primary{display:block;width:100%;max-width:none;min-height:48px;height:48px;margin:0;padding:10px 20px;border-radius:24px;font-size:15px;font-weight:600;color:#f6f3ea;background:#293c43;box-shadow:none;border:0}
+.story-1{background:#354f60;color:#f5f0e6}
+.intro-story .intro-stamp-pair{position:relative;display:block;height:100%;max-height:390px;width:min(100%,340px);min-height:0}
+.intro-story .intro-stamp-card{position:absolute;top:3%;width:49%;height:88%;max-height:none;padding:0;border:0;border-radius:10px;background:none;box-shadow:0 12px 24px #0003;aspect-ratio:9/16;overflow:hidden}
+.intro-story .intro-stamp-card.first{left:4%;transform:rotate(-10deg);z-index:1}.intro-story .intro-stamp-card.second{right:3%;top:10%;transform:rotate(10deg)}
+.intro-story .intro-stamp-card [data-intro-calendar]{width:100%;height:100%}
+.story-1 .intro-buttons .primary{background:#f5f0e6;color:#293c43}
+.story-2{background:#173c3b;color:#faf4e9}
+.story-2::before{content:'';position:absolute;inset:0;background:linear-gradient(#0b282bb8,#0b282b44 55%,#0b282bb0),url('/default-coast.png') center/cover;z-index:-1}
+.intro-story .intro-reels{position:relative;height:100%;max-height:400px;min-height:0;width:auto;aspect-ratio:9/16;padding:0;background:none;border:0;border-radius:10px;overflow:hidden;box-shadow:0 12px 32px #0004}
+.intro-story .intro-reels [data-intro-calendar]{height:100%;width:100%}
+.intro-story .intro-reels-playback{position:absolute;bottom:10px;left:12px;right:12px;display:block;padding:0;background:none}
+.intro-story .reels-progress{display:block;height:2px;border-radius:2px;background:#ffffff50;overflow:hidden;width:100%}.intro-story .reels-progress-fill{height:100%;display:block;background:#fff}
+.story-2 .intro-buttons .primary{background:#f5f0e6;color:#173c3b}
+@media(max-height:620px){.intro-story .intro-header{height:50px;min-height:50px}.intro-story .intro-main{padding-top:4px;gap:8px}.intro-story .intro-copy h1{font-size:27px;line-height:1.25;margin-bottom:8px}.intro-story .intro-copy p{font-size:12px;line-height:1.55}.intro-story .intro-art{padding:10px 24px 12px}.intro-story .intro-footer{padding-bottom:calc(12px + env(safe-area-inset-bottom))}.intro-story .intro-pagination{height:32px;margin-bottom:2px}.intro-story .intro-buttons .primary{height:44px;min-height:44px}}
+.intro-story .intro-pagination{height:44px}.intro-story .intro-pagination button{width:44px;height:44px;min-height:44px}
+.intro-story .intro-stamp-card{width:auto;aspect-ratio:9/16}
+.intro-story .intro-footer{flex-direction:column;align-items:stretch;justify-content:flex-end;gap:0}
+.intro-story .intro-pagination{width:100%}
+@media(min-height:621px){.intro-story .intro-main{padding-top:30px}}

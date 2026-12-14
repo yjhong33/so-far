@@ -2,7 +2,7 @@ exports.goHome=async page=>{for(let i=0;i<5;i++){const before=await page.evaluat
 exports.openFirstRecord=async page=>{await exports.goHome(page);await page.getByRole('button',{name:'저장한 달력',exact:true}).click();await page.locator('.record-card>button').first().click();await page.waitForFunction(()=>!!document.querySelector('[data-scene]')?.onclick)};
 // Only bundled example assets, in an isolated browser context. No personal photos.
 exports.seed=async(page,base='http://127.0.0.1:3001')=>{
- await page.addInitScript(()=>localStorage.setItem('sofar.intro.v2','done'));
+ await page.addInitScript(()=>localStorage.setItem('sofar.intro.v3','done'));
  await page.goto(base);
  await page.evaluate(async()=>{
   const make=async(id,path)=>{const blob=await(await fetch(path)).blob(),image=await createImageBitmap(blob),asset={id,owner:'qa-editor',kind:'image',blob,preview:blob,width:image.width,height:image.height};image.close();return asset};

@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']}),page=await browser.newPage({viewport:{width:393,height:852},acceptDownloads:true}),checks=[],errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.clock.setFixedTime(new Date('2026-12-13T12:00:00Z'));
- await page.addInitScript(()=>localStorage.setItem('sofar.intro.v2','done'));
+ await page.addInitScript(()=>localStorage.setItem('sofar.intro.v3','done'));
  await page.goto(process.env.BASE_URL||'http://127.0.0.1:3001');
  const buffer=fs.readFileSync(__dirname+'/fixtures/jan-early.jpg');buffer.write('2026:12:02',buffer.indexOf('2026:01:01'),'ascii');
  await page.evaluate(()=>{const original=IDBObjectStore.prototype.put;window.failOnce=true;IDBObjectStore.prototype.put=function(...args){if(this.name==='projects'&&window.failOnce){window.failOnce=false;throw new Error('Injected storage failure')}return original.apply(this,args)}});
