@@ -15,6 +15,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await page.getByRole('button',{name:'사진 넣기 다시 시도',exact:true}).click();
  await page.waitForFunction('window.__sofar.page==="studio"&&!window.__sofar.busy');
  assert.equal(await page.evaluate('window.__sofar.project.photos.length'),1);checks.push('Retry imports once without duplicate photos');
+ assert.equal(await page.evaluate('window.__sofar.project.ratio'),'3:2');await page.locator('[data-action=editor-ratio][data-ratio="9:16"]').click();await page.waitForFunction('window.__sofar.project.ratio==="9:16"');
  const downloadPromise=page.waitForEvent('download',{timeout:180000});
  await page.locator('[data-action=save-one][data-kind=video]').click();
  const download=await downloadPromise,video=__dirname+'/redesign-output.mp4';await download.saveAs(video);

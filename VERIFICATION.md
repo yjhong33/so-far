@@ -1,3 +1,17 @@
+# Current verification — compact screen flow and date actions (2026-12-14)
+
+Maps every marked/requested item in [the review](docs/reviews/compact-flow.md): fit onboarding and compact Next; restrained Resume card; guide opt-out with re-enable; 3:2 first/default for new calendars; explicit capture-date auto placement; date taps work while pinched and retain the chosen day through the full library. No explicit zoom UI was reintroduced.
+
+The shell has no page scroll/zoom gesture. Lists use pages, not clipped off-screen entries: 39 photos and 13 records are fully traversed at 320×568; settings actions remain accessible. Short fitting dialogs stay unpaged. Existing calendar ratio, manual placement, representative/crop, original photo bytes and backup formats remain intact.
+
+First review: 37 unit tests, 11 new browser flow checks, 17 touch regressions, 30 end-to-end checks, four high-density checks, four shared-frame checks and carousel continuity pass. Fresh default PNG is 1620×1080. Explicit portrait H264 still fully decodes at 1080×1920/30fps/210 frames/seven seconds. Backup download/restore and failure rollback pass.
+
+Second review: directly compared actual intro/home/guide before/after images and date-selection/library/record screens. Inspected three viewport sizes and controls/illustration bounds; adjusted repeated labels and mixed-ratio album alignment. See screenshots in the linked review.
+
+Not verified: physical iPhone/PWA/Safari, native OS picker/sharing, keyboard/accessibility text sizing. Browser emulation is not physical-device evidence. Deployment proof is the merged commit's Pages upload and anonymous HTTPS checks for the new exact SW marker `sofar-shell-20261214-compact-flow-v1`.
+
+---
+
 # Current verification — crisp typography and pinch-only controls (2026-12-14)
 
 Removed background zoom/reset and calendar zoom/fit controls, in addition to already absent photo edit/viewer zoom UI. Brightness remains. Four production surfaces are explicitly checked; gestures and keyboard alternatives remain.

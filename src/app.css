@@ -249,3 +249,100 @@ button:active,.button:active{filter:brightness(.94)}
 /* Photo gestures are the controls; the sheet only needs the photo and secondary actions. */
 .sheet-crop{height:auto;max-height:94svh}
 .sheet-crop #crop-pad{width:min(100%,420px,calc(60svh * var(--crop-ratio,1)))}
+
+/* One screen: local canvas gestures, never page zoom or a scrolling application shell. */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none}
+[hidden]{display:none!important}
+#app,.scroll,.sheet-content{overflow:hidden;min-height:0}
+.scroll{position:relative}
+.screen-page-body{overflow:hidden;min-height:0;display:flow-root}
+.screen-pages,.collection-pages{height:44px;display:flex;align-items:center;justify-content:center;gap:18px;flex-shrink:0;color:#aeb7c2;font-size:12px}
+.screen-pages button,.collection-pages button{width:44px;height:44px;padding:11px}
+.collection-pages svg{width:20px;height:20px}
+.collection-screen{display:flex;flex-direction:column;gap:8px}
+.collection-screen .record-grid,.collection-screen .photo-grid{flex-shrink:0}
+.collection-screen .collection-pages{margin-top:auto}
+.library-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#aeb7c2;font-size:12px}
+.library-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 7px}
+.library-grid button{min-width:0;padding:0;text-align:center}
+.library-grid img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:7px}
+.library-grid span{display:block;min-height:22px;font-size:11px;color:#b2bac4;padding-top:3px}
+.settings-page h2{margin:12px 0 7px;font-size:13px}
+.settings-page .settings-row{min-height:44px;padding-top:8px;padding-bottom:8px}
+.settings-page .settings-footnote{font-size:11px;line-height:1.5;margin:8px 0}
+.settings-page .version{margin:12px 0;font-size:10px}
+.instructions li{margin:12px 0}
+/* Intro art is the flexible area; neither photos nor actions fall above/below the screen. */
+.intro-header{height:56px;flex-shrink:0}
+.intro-main{display:grid;grid-template-rows:minmax(0,1fr) auto;flex:1;min-height:0;overflow:hidden;gap:12px;padding:6px 24px 10px;align-items:center;justify-items:center}
+.intro-main .redesign-intro-art{height:100%;max-height:100%;min-height:0;width:min(100%,310px);gap:7px}
+.intro-copy{width:100%;flex-shrink:0;text-align:center}
+.intro-copy .intro-eyebrow{font-size:10px!important;margin:5px 0;line-height:1.3}
+.intro-copy h1{font-size:23px;line-height:1.28;margin:7px 0}
+.intro-copy>p{font-size:12px;line-height:1.55;margin:6px 0}
+.intro-auto-strip{gap:8px;flex-shrink:0}
+.intro-auto-strip figure>span{width:40px}
+.intro-auto-strip figcaption{font-size:10px}
+.intro-sort-symbol{font-size:18px;line-height:20px;flex-shrink:0}
+.intro-real-calendar{height:auto;flex:1;min-height:0;width:auto;aspect-ratio:9/16;align-self:center}
+.intro-stamp-pair{height:calc(100% - 32px)}
+.intro-stamp-card{top:22px;height:82%}
+.intro-stamp-card.second{top:34px}
+.intro-share-chip{padding:5px 9px;font-size:11px}
+.intro-footer{display:flex;justify-content:space-between;align-items:center;flex-shrink:0;border:0;padding:8px 24px calc(10px + env(safe-area-inset-bottom));gap:12px}
+.intro-pagination{display:flex;margin:0}
+.intro-buttons{display:block;width:auto}
+.intro-buttons>.primary{width:auto;min-width:104px;height:44px;min-height:44px;display:flex;align-items:center;gap:12px;padding:8px 17px;border-radius:999px;background:#2a3b49;color:#deebf6;font-size:14px;font-weight:500}
+.intro-buttons svg{width:18px;height:18px}
+/* Preview matches the new 3:2 calendar default. */
+.month-carousel{--card-w:min(84cqw,480px);--card-h:min(calc(var(--card-w)/1.5),calc(100cqh - 16px))}
+.month-card{width:calc(var(--card-h)*1.5)}
+.month-side{width:calc(var(--card-h)*1.2)}
+.month-side.previous{right:calc(50% + var(--card-h)*.75 - 7px)}
+.month-side.next{left:calc(50% + var(--card-h)*.75 - 7px)}
+.month-fill-chip{font-size:10px;bottom:12px;padding:4px 8px}
+.home-resume{max-width:312px;width:100%;margin:0 auto 10px;min-height:60px;padding:9px 12px;gap:10px;background:#20262d;border:1px solid #ffffff08;border-radius:12px}
+.home-resume canvas{width:50px;height:38px;object-fit:contain;flex-shrink:0;border-radius:4px;background:#13171b}
+.home-resume>span{flex:1;min-width:0}
+.home-resume strong{font-size:13px;font-weight:500;line-height:1.4}
+.home-resume small{font-size:10px;margin-top:3px;color:#9daab8}
+.home-resume>svg{width:17px;height:17px;color:#8b9aaa;flex-shrink:0}
+.unplaced-tray .tray-auto{font-size:10px;min-height:32px;padding:4px 3px;white-space:nowrap}
+.unplaced-tray>div:first-child{margin-bottom:3px;min-height:32px}
+.sheet-day{height:auto;max-height:92svh}
+.sheet-day .sheet-content{display:flex;flex-direction:column;gap:8px}
+.sheet-day .day-prompt{font-size:14px;margin:2px 0 8px}
+.sheet-day .day-photos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-height:none;overflow:hidden;gap:7px;flex-shrink:0}
+.sheet-day .day-photos img{width:100%;aspect-ratio:1;object-fit:cover}
+/* Guidance can be dismissed permanently, and remains available in Settings. */
+.photo-guide{padding:14px}
+.photo-guide-card{max-height:calc(100svh - 28px);overflow:hidden;padding:18px 16px 12px}
+.photo-guide-card .guide-eyebrow{margin:0 0 6px;font-size:11px}
+.photo-guide-card h2{font-size:18px;margin:5px 0}
+.photo-guide-card #photo-guide-description{font-size:12px;line-height:1.6;margin:8px 0}
+.photo-guide-card .guide-demo{width:min(100%,280px);height:clamp(96px,24svh,190px);margin:10px auto 4px}
+.photo-guide-card .guide-demo svg{height:100%;width:100%;object-fit:contain}
+.guide-demo-captions{font-size:11px;margin:2px 0}
+.photo-guide-card .guide-version-note{font-size:10px;margin:8px 0;line-height:1.5}
+.photo-guide-card .guide-continue{min-height:44px;height:44px;margin-top:9px;font-size:14px;border-radius:12px}
+.guide-options{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:3px}
+.guide-options .guide-replay{width:auto;min-height:44px;margin:0;padding:8px 0;font-size:11px;color:#aeb8c5}
+.guide-hide{display:flex;align-items:center;gap:7px;min-height:44px;font-size:11px;color:#c1c9d3;white-space:nowrap;cursor:pointer}
+.guide-hide input{width:18px;height:18px;accent-color:#9ab5cd;margin:0}
+.guide-auto-note{display:none}
+@media(max-height:620px){.intro-main{gap:8px;padding-top:2px}.intro-copy h1{font-size:21px}.intro-copy>p{font-size:11px}.intro-auto-strip figure>span{width:32px}.intro-auto-strip figcaption{font-size:9px}.intro-footer{padding-top:5px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}.settings-page{padding-top:6px;padding-bottom:8px}.month-home-copy p{font-size:11px}.home-photo-start{padding-top:3px}.home-resume{min-height:54px;margin-bottom:7px;padding:7px 10px}}
+@supports(-webkit-touch-callout:none){input,select,textarea{font-size:16px!important}}
+
+.intro-pagination button,.intro-pagination button[aria-current=step]{background:none;box-shadow:none;padding:0}
+.collection-screen{padding:10px 16px 12px;gap:6px}
+.collection-screen>.file-button{min-height:44px;height:44px;padding:8px;margin:0;flex-shrink:0}
+body[data-page=photos] #app>.bottom{padding:8px 16px calc(8px + env(safe-area-inset-bottom))}
+body[data-page=photos] #app>.bottom>.primary{min-height:44px;height:44px;padding:8px}
+
+.record-card .record-art{aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:9px;background:#101419}
+.record-card .record-art canvas{width:100%;height:100%;max-height:100%;object-fit:contain;border-radius:0}
+.screen-pages svg{width:20px;height:20px;display:block}
+
+.record-options summary{position:relative;background:none;padding:14px;border-radius:0}
+.record-options summary:before{content:'';position:absolute;inset:8px;background:#172029cc;border-radius:8px}
+.record-options summary svg{position:relative;width:16px;height:16px}
