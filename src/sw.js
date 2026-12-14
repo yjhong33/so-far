@@ -1,4 +1,4 @@
-const CACHE='sofar-shell-20261214-onboarding-v4';
+const CACHE='sofar-shell-20261214-onboarding-v4-1';
 const FILES=['/','/index.html','/app.js','/app.css','/font.otf','/display-font.woff','/ui-font.woff2','/default-coast.png','/intro-photos.png','/manifest.webmanifest','/icon-192.png','/icon-512.png',...Array.from({length:12},(_,i)=>`/month-${String(i+1).padStart(2,'0')}.webp`)];
 self.addEventListener('install',event=>{event.waitUntil((async()=>{const cache=await caches.open(CACHE);for(const path of FILES){const response=await fetch(new Request(path,{cache:'reload',credentials:'same-origin'}));if(!response.ok||new URL(response.url).origin!==self.location.origin)throw Error('앱을 캐시에 저장할 수 없습니다.');if(path==='/'||path==='/index.html'){const html=await response.clone().text();if(!html.includes('name="sofar-app"'))throw Error('인증 화면을 앱으로 저장하지 않습니다.')}await cache.put(path,response)}await self.skipWaiting()})())});
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('sofar-shell-')&&key!==CACHE)await caches.delete(key);await self.clients.claim()})()));

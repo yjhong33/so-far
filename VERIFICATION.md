@@ -2,7 +2,9 @@
 
 Onboarding redesigned as three full-bleed stories: Just pick (photos drop onto their capture dates, arrows placed from the real calendar geometry), Stamp it (real photoTile stamps), Play it (only animated story, real reel at the current pace; static with reduced motion). One CTA per story, final "내 첫 달력 만들기", every artwork marked 예시. Completion key unchanged (`sofar.intro.v3`). Unit tests, build and `tests/swipe-intro.cjs` (9 checks, three phone sizes) pass. Physical iPhone/Safari unverified. [Evidence](docs/reviews/onboarding-v4.md)
 
-Exact deployment marker: `sofar-shell-20261214-onboarding-v4`.
+Follow-up: the reel frame on story 3 no longer runs under the page dots (bottom spacing above the footer).
+
+Exact deployment marker: `sofar-shell-20261214-onboarding-v4-1`.
 
 ---
 
