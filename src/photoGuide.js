@@ -6,7 +6,7 @@ export function installPhotoGuide({showBeforePicker=true}={}){
  const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  function stopAuto(){if(active?.timer){clearTimeout(active.timer);active.timer=null}}
  function close(openPicker=false){const state=active;if(!state||state.closing)return;state.closing=true;stopAuto();state.root.classList.add('leaving');state.root.inert=true;state.root.setAttribute('aria-hidden','true');state.root.querySelectorAll('button').forEach(b=>b.disabled=true);for(const [el,wasInert]of state.inert)el.inert=wasInert;document.body.style.overflow=state.overflow;
-  const focusTarget=state.input?.isConnected?(state.input.closest('.photo-picker-entry')?.querySelector('button')||state.input):state.previousFocus;if(focusTarget?.isConnected)focusTarget.focus({preventScroll:true});
+  const focusTarget=state.input?.isConnected?(state.input.closest('.photo-picker-entry')?.querySelector('button')||(state.input.previousElementSibling?.matches('button')?state.input.previousElementSibling:state.previousFocus)):state.previousFocus;if(focusTarget?.isConnected)focusTarget.focus({preventScroll:true});
   // A native file dialog requires this same user click. Never await the fade,
   // use a timer to open a picker, or attempt to draw over the system picker.
   if(openPicker&&state.input?.isConnected){const input=state.input;bypass=input;try{input.click()}finally{bypass=null}}
