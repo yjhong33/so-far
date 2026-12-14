@@ -391,3 +391,55 @@ body[data-page=photos] #app>.bottom>.primary{min-height:44px;height:44px;padding
 .intro-story .intro-footer{flex-direction:column;align-items:stretch;justify-content:flex-end;gap:0}
 .intro-story .intro-pagination{width:100%}
 @media(min-height:621px){.intro-story .intro-main{padding-top:30px}}
+/* Onboarding v4: Pick -> Stamp -> Play. Full-bleed stories, display title, one CTA. */
+.intro-story.intro-v4{--paper:#f2ece2;--ink:#1f242b;--accent-warm:#b5472a;--footer-h:calc(112px + env(safe-area-inset-bottom));background:var(--paper);color:var(--ink)}
+.intro-story.intro-v4.story-1{--paper:#1d2a44;color:#f2ece2}
+.intro-story.intro-v4.story-2{--paper:#141a22;color:#fff}
+.intro-v4 .intro-backdrop{position:absolute;inset:-48px;background:url('/default-coast.png') center/cover;filter:blur(22px) saturate(1.1);opacity:.85;z-index:0;pointer-events:none}
+.intro-v4 .intro-backdrop::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0c1016b8,#0c101673 40%,#0c1016b3)}
+.intro-story.intro-v4 .intro-header{height:52px;min-height:52px;padding:4px 8px 0;justify-content:flex-end;z-index:4}
+.intro-story.intro-v4 .intro-header .text-button{font-size:14px;opacity:.7;min-height:44px;min-width:64px;padding:8px 12px;color:inherit}
+.intro-story.intro-v4 .intro-main{position:relative;padding:clamp(8px,3.4svh,36px) 0 0;gap:clamp(14px,3.2svh,30px);z-index:1}
+.intro-story.intro-v4 .intro-copy{position:relative;z-index:3;padding:0 20px}
+.intro-story.intro-v4 .intro-copy h1{font-family:SoFarSerif,Georgia,serif;font-weight:400;font-size:clamp(40px,min(15vw,7.4svh),62px);line-height:1;letter-spacing:-.015em;margin:0 0 clamp(8px,1.9svh,16px);color:inherit}
+.intro-story.intro-v4 .intro-copy p{font-size:clamp(14px,4.1vw,16px);line-height:1.55;font-weight:500;letter-spacing:-.01em;opacity:.74}
+.intro-story.intro-v4 .intro-art{display:block;position:relative;flex:1;min-height:0;width:100%;padding:0;overflow:visible}
+.intro-story.intro-v4 .example-label{position:absolute;right:16px;bottom:calc(var(--footer-h) + 6px);z-index:4;padding:3px 8px;border-radius:999px;background:#00000061;color:#ffffffdb;font-size:11px;line-height:14px;opacity:1}
+.intro-story.intro-v4 .intro-footer{position:absolute;left:0;right:0;bottom:0;z-index:3;display:block;padding:26px 20px calc(clamp(14px,2.8svh,24px) + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--paper) 0,var(--paper) 62%,color-mix(in srgb,var(--paper) 0%,transparent))}
+.intro-story.intro-v4.story-2 .intro-footer{background:linear-gradient(to top,#0c1016eb 0,#0c101699 50%,#0c101600)}
+.intro-story.intro-v4 .intro-pagination{height:36px;margin:0 0 8px;justify-content:center}
+.intro-story.intro-v4 .intro-pagination button{width:28px;height:36px;min-height:36px}
+.intro-story.intro-v4 .intro-pagination span{width:6px;height:6px;border-radius:3px;opacity:.28;transition:width .2s,opacity .2s}
+.intro-story.intro-v4 .intro-pagination [aria-current=step] span{width:22px;opacity:1}
+.intro-story.intro-v4 .intro-buttons .primary{height:52px;min-height:52px;border-radius:26px;font-size:16px;font-weight:700;letter-spacing:-.01em;background:var(--ink);color:#f2ece2}
+.intro-story.intro-v4.story-1 .intro-buttons .primary{background:#f2ece2;color:#1d2a44}
+.intro-story.intro-v4.story-2 .intro-buttons .primary{background:var(--accent-warm);color:#fff}
+.intro-v4 .intro-card canvas,.intro-v4 .intro-reels canvas{display:block;width:100%;height:100%;border-radius:0}
+/* 1 · Just pick: photos with capture dates drop onto their days */
+.intro-pick-scene{position:relative;width:100%;max-width:430px;height:100%;margin:0 auto}
+.intro-picks{position:relative;z-index:2;display:flex;justify-content:space-between;padding:0 6%}
+.intro-pick{position:relative;margin:0;width:clamp(44px,min(16.5vw,8.4svh),68px);aspect-ratio:1;box-sizing:border-box;padding:3px;border-radius:8px;background:#fff;box-shadow:0 8px 18px #3c281438;transform:rotate(var(--tilt))}
+.intro-pick .intro-photo{display:block;width:100%;height:100%;border-radius:5px;background-repeat:no-repeat}
+.intro-pick figcaption{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%) rotate(calc(var(--tilt) * -1));padding:2px 7px;border-radius:999px;background:var(--ink);color:#f2ece2;font-size:11px;line-height:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.intro-pick-scene .intro-card{position:relative;z-index:0;width:min(77%,320px);aspect-ratio:9/16;margin:clamp(20px,3.4svh,30px) auto 0;border-radius:14px;overflow:hidden;background:#263c4b;box-shadow:0 24px 60px #3c28144a}
+.intro-links{position:absolute;inset:0;z-index:1;width:100%;height:100%;overflow:visible;pointer-events:none;opacity:0;transition:opacity .25s}.intro-links.ready{opacity:1}
+.intro-link-lines{fill:none;stroke:var(--accent-warm);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:5 4}
+.intro-link-heads{fill:var(--accent-warm)}
+.intro-link-rings{fill:none;stroke:var(--accent-warm);stroke-width:1.5}
+/* 2 · Stamp it: real stamp tiles from photoTile() */
+.intro-stamp-scene{position:relative;width:min(100%,420px,calc((100svh - 250px) * .78));aspect-ratio:390/540;margin:clamp(6px,2svh,20px) auto 0}
+.intro-stamp-scene .intro-card{position:absolute;left:6%;top:3%;width:64%;aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#263c4b;transform:rotate(-5deg);box-shadow:0 30px 60px #00000073}
+.intro-big-stamp{position:absolute;aspect-ratio:1;filter:drop-shadow(0 14px 18px #00000080)}
+.intro-big-stamp.square{left:50%;top:0;width:42%;transform:rotate(7deg)}
+.intro-big-stamp.round{left:55%;top:36%;width:36%;transform:rotate(-8deg)}
+.intro-big-stamp canvas{display:block;width:100%;height:100%}
+.intro-tag{position:absolute;z-index:2;padding:4px 10px;border-radius:999px;background:#f2ece224;border:1px solid #f2ece259;color:#f2ece2;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap}
+.intro-tag.square{left:67%;top:-5%}.intro-tag.round{left:63%;top:64%}
+/* 3 · Play it: the only animated story */
+.intro-story.intro-v4 .art-2{display:flex;justify-content:center;align-items:flex-start;padding-bottom:calc(var(--footer-h) - 14px)}
+.intro-story.intro-v4 .intro-reels{position:relative;height:100%;max-height:560px;width:auto;aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#263c4b;box-shadow:0 30px 70px #0000008c,0 0 0 1px #ffffff1f}
+.intro-v4 .reels-progress{position:absolute;left:12px;right:12px;top:10px;height:3px;border-radius:2px;background:#ffffff4d;overflow:hidden}
+.intro-v4 .reels-progress-fill{display:block;width:100%;height:100%;background:#fff;transform-origin:0 50%;transform:scaleX(0)}
+.intro-reel-chip{position:absolute;left:10px;bottom:10px;display:flex;align-items:center;gap:5px;padding:3px 9px 3px 7px;border-radius:999px;background:#00000059;color:#fff;font-size:11px;line-height:15px;font-weight:600}
+.intro-reel-chip svg{width:10px;height:10px;fill:#fff}
+.intro-story.intro-v4.story-2 .example-label{right:16px}
