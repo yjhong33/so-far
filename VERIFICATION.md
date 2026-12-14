@@ -1,3 +1,16 @@
+# Current verification — one photo frame per calendar (2026-12-14)
+
+The previous enlargement allowed mixed aspect ratios and shapes, weakening the reference composition. Every photo now uses the calendar frame: square for portrait/square output, 4:3 for landscape, or one square/circular frame when a circular style is selected globally. Individual edit ratio/free-corner/shape switches are removed; editing adjusts source position and zoom without stretching. Legacy crop metadata and original files are preserved.
+
+- First review: 31 unit tests; Chromium touch regression 17 checks; full flow 30 checks; 4 dedicated composition checks across five formats; continuous carousel check. Mixed legacy ratios render pixel-identically to a normalized shared grid; reading does not mutate old data. Global style selection previews/cancels/applies explicitly. Four output format targets fit 320px at 44px minimum.
+- Actual H264 fully decoded at 1080×1920, 30fps, 210 frames/seven seconds. Appearance remains 1.5× faster and final grid is settled at 3.667s. PNG/source bytes/backups/rollback verified.
+- Second review: real before/after screenshots from separate old/new local apps; directly inspected portrait/landscape/square, sparse 3 photos, dense 31 photos and six-week month. Column gaps and landscape top spacing were refined after initial visual review. Editor fits 320×568, 393×700, 430×800.
+- [Design judgment, evidence and images](docs/reviews/unified-composition.md).
+- Not verified: physical iPhone/Safari/native picker/OS share panel; real user comprehension, return usage or retention. Design review is not evidence of retention.
+- Deployment proof is the merged commit's Actions Pages upload and anonymous HTTPS smoke, including the exact new service-worker marker.
+
+---
+
 # Current verification — larger photos, refined stamps, faster appearance (2026-12-14)
 
 User requests covered: larger photos in both orientations; refined stamp editing; 1.5× faster video photo appearance.
