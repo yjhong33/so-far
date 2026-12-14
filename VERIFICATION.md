@@ -1,3 +1,15 @@
+# Current verification — larger photos, refined stamps, faster appearance (2026-12-14)
+
+User requests covered: larger photos in both orientations; refined stamp editing; 1.5× faster video photo appearance.
+
+- First review: 30 unit tests pass, including all months in 2024/2026/2027, five formats and exact 1.5× transition timing. Renderer pixel checks confirm both stamp paper rims and photo centers. At 3.667s the seven-second scene matches its final still exactly.
+- Chromium touch regression: 18 checks pass for pinch/pan/crop, date drag, picker guide, background gestures, source preservation and PNG output. Actual H264 fully decodes at 1080×1920, 30fps, 210 frames, seven seconds; backup/rollback checks pass.
+- Second review: directly inspected before/after filled portrait/landscape calendars and stamp editing. Initial 19px overflow at 320×568 was corrected; all controls and footnote now fit. Header labels retain one line and minimum 44px touch areas. See [review](docs/reviews/stamps-larger-photos.md).
+- Not verified: physical iPhone/Safari, native Photos picker and OS share/save on an actual phone.
+- Deployment proof: GitHub Actions for the merged commit verifies Pages upload and anonymous HTTPS HTML, bundle, exact new service-worker marker, manifest and all 12 backgrounds.
+
+---
+
 # Current verification — pinch-only photo viewing (2026-12-14)
 
 Removed the photo viewer zoom button and its label/toggle wiring. The original entry is now named 원본 보기. First review: 18 integrated browser checks PASS, including no zoom button, real CDP pinch in/out, pan, unchanged project data and original bytes; Node 28 PASS. Second review: inspected real screenshots against an isolated build of the previous deployed revision f1d2a55, with the original image fully loaded. [Before/after and review record](docs/reviews/2026-12-14-viewer-pinch.md). Physical iPhone remains NOT RUN. Cache: `sofar-shell-20261214-pinch-only-v1`.

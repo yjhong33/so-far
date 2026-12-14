@@ -20,3 +20,18 @@ test('free placement keeps capture date, source companion and moved crop',async(
 test('free placement onto occupied day retains all photos and selects moved photo',async()=>{const {movePhoto}=await import('../src/core.js');const p=createProject(2026,12);p.photos=[{assetId:'a',day:1},{assetId:'b',day:3}];p.placements={1:{assetId:'a',crop:{zoom:3}},3:{assetId:'b',crop:{zoom:2}}};movePhoto(p,'a',3);assert.equal(p.photos.length,2);assert.equal(p.photos.filter(a=>a.day===3).length,2);assert.equal(p.placements[3].assetId,'a');assert.equal(p.placements[3].crop.zoom,3);assert.equal(p.placements[1],undefined);const saved=structuredClone(p);assert.equal(movePhoto(p,'a',3).changed,false);assert.deepEqual(p,saved)});
 test('free placement invalid target is atomic and survives JSON roundtrip',async()=>{const {movePhoto}=await import('../src/core.js');const p=createProject(2026,2);p.photos=[{assetId:'a',dateKey:'2025-01-31',day:2}];p.placements={2:{assetId:'a',crop:null}};const before=structuredClone(p);assert.throws(()=>movePhoto(p,'a',29));assert.throws(()=>movePhoto(p,'missing',1));assert.deepEqual(p,before);movePhoto(p,'a',28);assert.equal(JSON.parse(JSON.stringify(p)).photos[0].day,28);assert.equal(p.photos[0].dateKey,'2025-01-31')});
 test('free crop ratios stay bounded and preserve source coverage',()=>{for(const ratio of [.35,.8,1.7,2.8]){const source={zoom:2,dx:999,dy:-999,shape:'square',ratio:'free',freeRatio:ratio},c=clampCrop(source,1200,800),r=cropRatio(c),cover=Math.max(r/1200,1/800)*c.zoom;assert.equal(r,ratio);assert.ok(Math.abs(c.dx)<=(1200*cover-r)/(2*r)+1e-9);assert.ok(Math.abs(c.dy)<=(800*cover-1)/2+1e-9);assert.equal(source.dx,999)}});
+
+
+test('appearance advances every transition exactly 1.5 times faster',()=>{
+ for(const effect of ['one','fade','all'])for(const count of [1,31])for(let index=0;index<count;index++){
+  const start=effect==='all'?0:index*5.2/Math.max(1,count-1);
+  assert.ok(Math.abs(appearance((start+.15)/1.5,index,count,7,effect).alpha-.5)<1e-12);
+  assert.equal(appearance((start+.3)/1.5+.000001,index,count,7,effect).alpha,1);
+ }
+});
+test('enlarged photos keep column gaps and clear the next row dates in 4–6 week months',()=>{
+ for(const year of [2024,2026,2027])for(let month=1;month<=12;month++)for(const[W,H]of Object.values(formats)){
+  const l=geometry(createProject(year,month),W,H);
+  for(const s of l.slots){assert.ok(s.w<l.cell);assert.ok(s.h<l.rowH);const next=l.slots.find(n=>n.day===s.day+7);if(next&&!l.landscape)assert.ok(s.y+s.h<next.dateY-.02*l.cell)}
+ }
+});
