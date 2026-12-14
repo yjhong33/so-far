@@ -15,10 +15,24 @@ export function clearCache(){for(const v of media.values())if(v.video){v.video.p
 export async function makePhoto(file,background=false){if(file.size>50*1024*1024)throw Error('사진은 50MB 이하로 선택해 주세요.');const image=await imageBlob(file),limit=background?3072:768,s=Math.min(1,limit/Math.max(image.naturalWidth,image.naturalHeight)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*s));canvas.height=Math.max(1,Math.round(image.naturalHeight*s));canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);const preview=await canvasBlob(canvas,'image/jpeg',.88);return {id:crypto.randomUUID(),kind:'image',blob:file,preview,width:canvas.width,height:canvas.height,createdAt:Date.now()}}
 export function canvasBlob(canvas,type='image/png',quality){return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('이미지를 만들지 못했습니다.')),type,quality))}
 function basePath(ctx,shape,x,y,w,h){ctx.beginPath();if(shape==='circle'||shape==='cstamp')ctx.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2);else if(shape==='round')ctx.roundRect(x,y,w,h,.12*Math.min(w,h));else ctx.rect(x,y,w,h);ctx.clip()}
-export function photoTile(image,original,w,h){const c=clampCrop(original,image.naturalWidth||image.width,image.naturalHeight||image.height),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(w));canvas.height=Math.max(1,Math.round(h));w=canvas.width;h=canvas.height;const ctx=canvas.getContext('2d'),ratio=cropRatio(c),fw=Math.min(w,h*ratio),fh=fw/ratio,x=(w-fw)/2,y=(h-fh)/2,sw=image.naturalWidth||image.width,sh=image.naturalHeight||image.height,cover=Math.max(fw/sw,fh/sh)*c.zoom,iw=sw*cover,ih=sh*cover;basePath(ctx,c.shape,x,y,fw,fh);ctx.drawImage(image,x+(fw-iw)/2+c.dx*fw,y+(fh-ih)/2+c.dy*fh,iw,ih);ctx.globalCompositeOperation='destination-out';function hole(cx,cy,r){ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill()}
- if(c.shape==='stamp')for(let e=0;e<4;e++){const L=e%2?fh:fw,n=Math.max(3,Math.round(L/(.14*Math.min(fw,fh)))),pitch=L/n,r=Math.min(.28*pitch,.045*Math.min(fw,fh));for(let i=0;i<n;i++){const p=(i+.5)*pitch;hole(e===0||e===2?x+p:e===1?x+fw:x,e===1||e===3?y+p:e===2?y+fh:y,r)}}
- if(c.shape==='cstamp'){const R=fw/2;for(let i=0;i<24;i++){const angle=2*Math.PI*i/24;hole(x+R+R*Math.cos(angle),y+R+R*Math.sin(angle),.05*R)}}
- return canvas}
+// Inset on both axes by the same proportion: crop aspect and position stay intact.
+export const STAMP_PHOTO_INSET=.035;
+export function photoTile(image,original,w,h){
+ const c=clampCrop(original,image.naturalWidth||image.width,image.naturalHeight||image.height),canvas=document.createElement('canvas');
+ canvas.width=Math.max(1,Math.round(w));canvas.height=Math.max(1,Math.round(h));w=canvas.width;h=canvas.height;
+ const ctx=canvas.getContext('2d'),ratio=cropRatio(c),fw=Math.min(w,h*ratio),fh=fw/ratio,x=(w-fw)/2,y=(h-fh)/2,
+ paper=c.shape==='stamp'||c.shape==='cstamp',inset=paper?STAMP_PHOTO_INSET:0,px=x+fw*inset,py=y+fh*inset,pw=fw*(1-2*inset),ph=fh*(1-2*inset),
+ sw=image.naturalWidth||image.width,sh=image.naturalHeight||image.height,cover=Math.max(pw/sw,ph/sh)*c.zoom,iw=sw*cover,ih=sh*cover;
+ ctx.save();basePath(ctx,c.shape,x,y,fw,fh);
+ if(paper){ctx.fillStyle='#f5f2ea';ctx.fillRect(x,y,fw,fh);ctx.save();basePath(ctx,c.shape==='cstamp'?'circle':'square',px,py,pw,ph)}
+ ctx.drawImage(image,px+(pw-iw)/2+c.dx*pw,py+(ph-ih)/2+c.dy*ph,iw,ih);
+ if(paper)ctx.restore();ctx.restore();
+ ctx.globalCompositeOperation='destination-out';
+ function hole(cx,cy,r){ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill()}
+ if(c.shape==='stamp')for(let e=0;e<4;e++){const L=e%2?fh:fw,n=Math.max(3,Math.round(L/(.085*Math.min(fw,fh)))),pitch=L/n,r=.012*Math.min(fw,fh);for(let i=0;i<n;i++){const p=(i+.5)*pitch;hole(e===0||e===2?x+p:e===1?x+fw:x,e===1||e===3?y+p:e===2?y+fh:y,r)}}
+ if(c.shape==='cstamp'){const R=fw/2;for(let i=0;i<32;i++){const angle=2*Math.PI*i/32;hole(x+R+R*Math.cos(angle),y+R+R*Math.sin(angle),.012*fw)}}
+ return canvas
+}
 async function drawSceneUnqueued(p,canvas,time=Infinity,loader=loadMedia){const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height,l=geometry(p,W,H);ctx.clearRect(0,0,W,H);ctx.fillStyle='#263c4b';ctx.fillRect(0,0,W,H);
  if(!p.background&&p.defaultBackground!=='plain'){const image=await defaultScenery(p),s=Math.max(W/image.naturalWidth,H/image.naturalHeight)*Math.max(1,Math.min(5,Number(p.backgroundCrop?.zoom)||1));ctx.drawImage(image,(W-image.naturalWidth*s)/2+(p.backgroundCrop?.x||0)*(image.naturalWidth*s-W)/2,(H-image.naturalHeight*s)/2+(p.backgroundCrop?.y||0)*(image.naturalHeight*s-H)/2,image.naturalWidth*s,image.naturalHeight*s)}
  if(p.background){const bg=await loader(p.background);let image=bg.image;if(bg.video)image=bg.video;const sw=image.videoWidth||image.naturalWidth,sh=image.videoHeight||image.naturalHeight,s=Math.max(W/sw,H/sh)*Math.max(1,Math.min(5,Number(p.backgroundCrop?.zoom)||1));ctx.drawImage(image,(W-sw*s)/2+(p.backgroundCrop?.x||0)*(sw*s-W)/2,(H-sh*s)/2+(p.backgroundCrop?.y||0)*(sh*s-H)/2,sw*s,sh*s)}

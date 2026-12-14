@@ -229,3 +229,11 @@ button:active,.button:active{filter:brightness(.94)}
 .calendar-view-tools [data-view=out]{display:none}
 .canvas-gesture-hint{font-size:11px;line-height:1.6;margin:6px 6px 2px}
 @media(max-height:720px){.canvas-gesture-hint{font-size:10.5px;margin:5px 4px 1px}}
+
+/* A quiet editing mat, with the real paper frame supplied by the export renderer. */
+.crop-preview-surface{padding:12px;flex-shrink:0;background:#191c20;border:1px solid #ffffff08;border-radius:14px}
+.sheet-crop #crop-pad{background:transparent;overflow:visible;border-radius:0;margin:0 auto}
+#crop-pad canvas{filter:drop-shadow(0 3px 5px #0004)}
+.crop-corner{right:-10px;bottom:-10px;filter:none}
+.crop-corner:after{right:7px;bottom:7px;width:11px;height:11px;border-right:1.5px solid #c4cbd2;border-bottom:1.5px solid #c4cbd2;border-radius:0 0 2px 0;filter:none}
+@media(max-height:600px){.crop-preview-surface{padding:8px}.sheet-crop #crop-pad{width:min(100%,280px,calc(30svh * var(--crop-ratio,1)))}.sheet-crop .sheet-content{gap:4px}}
