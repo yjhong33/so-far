@@ -1,3 +1,14 @@
+# Current verification — direct photo gestures (2026-12-14)
+
+Removed the marked photo edit zoom slider and position reset, their handlers and slider updates. Also removed redundant gesture/ratio/source explanations in that editor. The sheet sizes to its contents and emphasizes the photo. Pinch in/out and direct pan remain the primary controls; arrow keys and +/- offer a keyboard alternative without another visible control. Picker guidance before native multi-selection remains unchanged.
+
+- First review: 31 unit checks, 17 real Chromium touch checks and 4 shared-frame checks pass. Touch pinch in/out changes actual crop pixels, Apply stores zoom, Cancel after a keyboard adjustment preserves the saved record, source bytes remain unchanged and actual PNG output retains 1080×1920. Removed controls/copy are asserted absent.
+- Second review: directly inspected matching before/after landscape stamp editing and a 320×568 crop sheet. No zoom/reset row remains; labels are one line, touch targets at least 44px and editor contents fit all three tested phone sizes.
+- Physical iPhone/Safari gestures and OS picker/sharing remain untested. No new video renderer changes were made.
+- [Screenshots and review](docs/reviews/direct-photo-gestures.md). Deployment proof is the merged commit's successful Pages upload and anonymous HTTPS smoke with the exact new SW marker.
+
+---
+
 # Current verification — one photo frame per calendar (2026-12-14)
 
 The previous enlargement allowed mixed aspect ratios and shapes, weakening the reference composition. Every photo now uses the calendar frame: square for portrait/square output, 4:3 for landscape, or one square/circular frame when a circular style is selected globally. Individual edit ratio/free-corner/shape switches are removed; editing adjusts source position and zoom without stretching. Legacy crop metadata and original files are preserved.
