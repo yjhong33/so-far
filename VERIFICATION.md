@@ -1,3 +1,11 @@
+# Current verification — share sends only the photo/video file (2026-12-14)
+
+Photo and video sharing now calls `navigator.share({files:[file]})` without `title`, so share targets (Messages, KakaoTalk, etc.) no longer receive an extra "So Far" text message. Backup sharing is unchanged. Unit tests, build and a browser check of the share payload pass; physical iPhone share sheet unverified.
+
+Exact deployment marker: `sofar-shell-20261214-share-file-only`.
+
+---
+
 # Current verification — previous onboarding restored, 16.5% appearance speed (2026-12-14)
 
 Onboarding v4 (Pick · Stamp · Play) was reverted to the prior three-story onboarding at the owner's request. Photo appearance is 10% faster than the 15% setting: 16.5% of the original reference (interval ~0.584s, transition ~1.010s, hold 1.5s; 31 photos ~20.0s). [Evidence](docs/reviews/speed-165.md)
