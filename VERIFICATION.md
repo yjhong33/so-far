@@ -1,3 +1,17 @@
+# Current verification — crisp typography and pinch-only controls (2026-12-14)
+
+Removed background zoom/reset and calendar zoom/fit controls, in addition to already absent photo edit/viewer zoom UI. Brightness remains. Four production surfaces are explicitly checked; gestures and keyboard alternatives remain.
+
+The background preview upscaled 300×200 pixels to 359×239 CSS pixels on DPR 3. It now renders 1080×720 for that same example. Other preview paths use display/DPR-aware resolution; calendar pinch schedules a higher-resolution repaint while preserving its view and project. Buffers are capped at 8MP; monthly cached previews at eight.
+
+First review: 33 unit tests; four DPR-3 browser checks, 17 touch checks, 30 flow checks, four shared-frame checks, continuous carousel and full real H264/backup/rollback output checks pass. Original photo bytes and exact export size/ratio remain.
+
+Second review: directly inspected matching before/after background captures, 320×568/DPR 3 background and pinched high-resolution calendar. Removed controls are absent, title/dates are visibly sharper, headers/touch targets fit. [Evidence](docs/reviews/crisp-pinch.md).
+
+Not verified: physical iPhone/Safari, sustained memory pressure and native OS picker/sharing. Maximum zoom is bounded by the stated raster budget. Deployment proof is the merged commit's Pages upload and anonymous HTTPS smoke for exact SW marker `sofar-shell-20261214-crisp-pinch-v1`.
+
+---
+
 # Current verification — direct photo gestures (2026-12-14)
 
 Removed the marked photo edit zoom slider and position reset, their handlers and slider updates. Also removed redundant gesture/ratio/source explanations in that editor. The sheet sizes to its contents and emphasizes the photo. Pinch in/out and direct pan remain the primary controls; arrow keys and +/- offer a keyboard alternative without another visible control. Picker guidance before native multi-selection remains unchanged.

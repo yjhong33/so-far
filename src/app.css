@@ -171,9 +171,9 @@ button:active,.button:active{filter:brightness(.94)}
 .sheet-head h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}
 .canvas-stage{position:relative;touch-action:none;isolation:isolate}
 .canvas-stage [data-scene]{transform-origin:center;flex-shrink:0;border-radius:7px}
-.calendar-view-tools{position:absolute;right:8px;top:6px;z-index:4;display:flex;align-items:center;background:#22272dcc;border-radius:13px;border:1px solid #ffffff0b;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.calendar-view-tools button{width:44px;min-width:44px;height:44px;min-height:44px;padding:4px;font-size:20px;border-radius:12px;color:#d8e1eb}
-.calendar-view-tools [data-view=fit]{font-size:11px;color:#b4c8dc}
+
+
+
 .canvas-gesture-hint{flex-shrink:0;text-align:center;font-size:10px;color:#a4acb8;margin:6px 8px 2px;line-height:1.5}
 .unplaced-tray{flex-shrink:0;padding:5px 16px 7px}
 .unplaced-tray>div:first-child{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:11px;color:#b5c9dd;margin-bottom:5px}
@@ -191,7 +191,7 @@ button:active,.button:active{filter:brightness(.94)}
 
 
 
-.crop-zoom-row button{min-width:52px;padding:8px 3px;font-size:11px}
+
 .crop-control-row{display:flex;align-items:center;gap:9px;flex-shrink:0}
 .crop-control-row>span{font-size:11px;width:28px;flex-shrink:0;color:#9ca7b5}
 .crop-options{display:flex;gap:4px;flex:1;min-width:0;background:#252932;padding:3px;border-radius:12px}
@@ -215,18 +215,18 @@ button:active,.button:active{filter:brightness(.94)}
 .sheet-background .background-presets img,.sheet-background .plain-background{height:28px;border-radius:7px}
 .sheet-background .range-label{display:flex;align-items:center;gap:12px;font-size:12px;min-height:44px}
 .sheet-background .range-label input{flex:1;min-width:0}
-.background-reset{align-self:center;font-size:11px;min-height:44px;padding:8px}
+
 .sheet-photo-viewer .sheet-content{overflow:hidden}
-@media(max-height:720px){.calendar-view-tools button{width:44px;height:44px}.sheet-crop #crop-pad{width:min(100%,300px,calc(32svh * var(--crop-ratio,1)))}.sheet-crop .sheet-content{gap:5px}.canvas-gesture-hint{font-size:9px;margin:4px 4px 0}.sheet-background #background-preview{min-height:140px;max-height:42svh}#background-preview canvas{max-height:42svh}}
+@media(max-height:720px){.sheet-crop #crop-pad{width:min(100%,300px,calc(32svh * var(--crop-ratio,1)))}.sheet-crop .sheet-content{gap:5px}.canvas-gesture-hint{font-size:9px;margin:4px 4px 0}.sheet-background #background-preview{min-height:140px;max-height:42svh}#background-preview canvas{max-height:42svh}}
 .sheet-crop .sheet-content,.sheet-background .sheet-content{display:flex;flex:1;flex-direction:column;min-height:0}
 
 .shape-choices button{flex-direction:column;gap:2px;padding:3px 1px}
 .shape-choices svg{width:18px;height:18px}
 .shape-choices small{font-size:9px;color:inherit;line-height:1.2;white-space:nowrap}
 .crop-ratio-fixed{font-size:11px;color:#a9b5c5;text-align:center;margin:0;min-height:22px;flex-shrink:0}
-.crop-zoom-row button{min-width:66px;white-space:nowrap}
-.calendar-view-tools svg{width:20px;height:20px;display:block;margin:auto}
-.calendar-view-tools [data-view=out]{display:none}
+
+
+
 .canvas-gesture-hint{font-size:11px;line-height:1.6;margin:6px 6px 2px}
 @media(max-height:720px){.canvas-gesture-hint{font-size:10.5px;margin:5px 4px 1px}}
 
