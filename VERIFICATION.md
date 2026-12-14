@@ -1,3 +1,11 @@
+# Current verification — saved image/video keep the chosen photo background (2026-12-14)
+
+Bug: a photo chosen as background showed in the editor but was missing from saved PNG/MP4 (only the solid fill). Exports decode originals as `ImageBitmap`, which has `width/height` but no `naturalWidth`, so the background was drawn at NaN size. `drawScene` now falls back to `image.width/height`. New `tests/background-export.cjs` fails on the old code and passes now (PNG and MP4 last frame show the photo background, differ from plain and previous). Unit tests and `tests/redesign-output.cjs` pass. Physical iPhone unverified.
+
+Exact deployment marker: `sofar-shell-20261214-export-photo-bg`.
+
+---
+
 # Current verification — share sends only the photo/video file (2026-12-14)
 
 Photo and video sharing now calls `navigator.share({files:[file]})` without `title`, so share targets (Messages, KakaoTalk, etc.) no longer receive an extra "So Far" text message. Backup sharing is unchanged. Unit tests, build and a browser check of the share payload pass; physical iPhone share sheet unverified.
