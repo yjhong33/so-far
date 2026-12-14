@@ -8,7 +8,7 @@ First review: 37 unit tests, 11 new browser flow checks, 17 touch regressions, 3
 
 Second review: directly compared actual intro/home/guide before/after images and date-selection/library/record screens. Inspected three viewport sizes and controls/illustration bounds; adjusted repeated labels and mixed-ratio album alignment. See screenshots in the linked review.
 
-Not verified: physical iPhone/PWA/Safari, native OS picker/sharing, keyboard/accessibility text sizing. Browser emulation is not physical-device evidence. Deployment proof is the merged commit's Pages upload and anonymous HTTPS checks for the new exact SW marker `sofar-shell-20261214-compact-flow-v1`.
+Not verified: physical iPhone/PWA/Safari, native OS picker/sharing, keyboard/accessibility text sizing. Browser emulation is not physical-device evidence. Deployment proof is the merged commit's Pages upload and anonymous HTTPS checks for the new exact SW marker `sofar-shell-20261214-compact-flow-v2`.
 
 ---
 

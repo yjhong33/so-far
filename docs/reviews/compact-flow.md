@@ -37,3 +37,5 @@
 - `npm test`, `npm run build`, `git diff --check`, tests/compact-flow.cjs, simple-editor.cjs, redesign-v1.cjs, crisp-pinch.cjs, unified-composition.cjs, continuous-carousel.cjs, redesign-output.cjs.
 
 미검증: 실제 iPhone 홈 화면 PWA, Safari의 기본 사진첩 및 OS 공유, 키보드/접근성 글자 확대 등 실기 조건. 브라우저 터치 에뮬레이션을 실기 통과로 표시하지 않는다. 날짜가 없는 파일은 자동으로 날짜를 만들어 넣지 않는다.
+
+최종 터치 점검: 미배치 사진의 ‘날짜별 자동 배치’는 보이는 글씨를 키우지 않고 터치 높이를 44px로 확보했다. 같은 11개 흐름 검증을 다시 통과했으며 320×568에서도 스크롤/내용 잘림이 없음을 확인했다.

@@ -307,7 +307,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none
 .home-resume strong{font-size:13px;font-weight:500;line-height:1.4}
 .home-resume small{font-size:10px;margin-top:3px;color:#9daab8}
 .home-resume>svg{width:17px;height:17px;color:#8b9aaa;flex-shrink:0}
-.unplaced-tray .tray-auto{font-size:10px;min-height:32px;padding:4px 3px;white-space:nowrap}
+.unplaced-tray .tray-auto{font-size:10px;min-height:44px;padding:4px 3px;white-space:nowrap}
 .unplaced-tray>div:first-child{margin-bottom:3px;min-height:32px}
 .sheet-day{height:auto;max-height:92svh}
 .sheet-day .sheet-content{display:flex;flex-direction:column;gap:8px}
