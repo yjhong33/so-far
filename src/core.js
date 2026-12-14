@@ -6,7 +6,7 @@ export const shapes=[['square','사각'],['circle','원형'],['round','라운드
 export function days(y,m){return new Date(Date.UTC(y,m,0)).getUTCDate()}
 export function offset(y,m){return (new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7}
 export function dateParts(key){if(!/^\d{4}-\d{2}-\d{2}$/.test(key||''))return null;const [year,month,day]=key.split('-').map(Number);return year>=1900&&year<=2200&&month>=1&&month<=12&&day>=1&&day<=days(year,month)?{year,month,day}:null}
-export function createProject(y,m){return {id:crypto.randomUUID(),schema:1,year:y,month:m,title:months[m-1],ratio:'9:16',shape:'square',dim:monthlyDim(m),dates:true,weekdays:true,photos:[],placements:{},background:null,defaultBackground:monthlyBackground(m),motion:'one',duration:7,updatedAt:Date.now(),createdAt:Date.now()}}
+export function createProject(y,m){return {id:crypto.randomUUID(),schema:1,year:y,month:m,title:months[m-1],ratio:'3:2',shape:'square',dim:monthlyDim(m),dates:true,weekdays:true,photos:[],placements:{},background:null,defaultBackground:monthlyBackground(m),motion:'one',duration:7,updatedAt:Date.now(),createdAt:Date.now()}}
 export function isRoundPhoto(p){return ['circle','cstamp'].includes(p.shape)}
 export function calendarPhotoRatio(p,landscape=formats[p.ratio]?.[0]>formats[p.ratio]?.[1]){return landscape&&!isRoundPhoto(p)?'4:3':'1:1'}
 export function calendarCrop(p,crop,landscape){return {...defaultCrop(p.shape),...crop,shape:p.shape,ratio:calendarPhotoRatio(p,landscape)}}
@@ -91,4 +91,9 @@ export function planPhotoFill(existing,assets,{year,month,mode,preferredId}={}){
  let placed=0;
  for(const a of assets){const date=dateParts(a.dateKey),day=mode==='auto'&&date?.year===year&&date.month===month?date.day:null;p.photos.push({assetId:a.id,dateKey:a.dateKey||null,day});if(day){placed++;if(!p.placements[day])p.placements[day]={assetId:a.id,crop:null}}}
  p.placementMode=mode;p.updatedAt=Date.now();return {projects:[p],assets:assets.map(a=>({...a,owner:p.id})),records:[{id:p.id,key:`${year}-${String(month).padStart(2,'0')}`,added:assets.length,undated:assets.length-placed,isNew:!previous}],placed,needsDay:assets.length-placed};
+}
+
+// Only unassigned photos with a trustworthy capture date in this calendar.
+export function autoPlaceByCapture(p){
+ let placed=0;for(const ref of p.photos){if(ref.day)continue;const date=dateParts(ref.dateKey);if(date?.year!==p.year||date?.month!==p.month)continue;assign(p,ref.assetId,date.day);placed++}return placed;
 }
