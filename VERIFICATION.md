@@ -1,3 +1,11 @@
+# Current verification — previous onboarding restored, 16.5% appearance speed (2026-12-14)
+
+Onboarding v4 (Pick · Stamp · Play) was reverted to the prior three-story onboarding at the owner's request. Photo appearance is 10% faster than the 15% setting: 16.5% of the original reference (interval ~0.584s, transition ~1.010s, hold 1.5s; 31 photos ~20.0s). [Evidence](docs/reviews/speed-165.md)
+
+Exact deployment marker: `sofar-shell-20261214-intro-v3-speed-165`.
+
+---
+
 # Current verification — onboarding v4: Pick · Stamp · Play (2026-12-14)
 
 Onboarding redesigned as three full-bleed stories: Just pick (photos drop onto their capture dates, arrows placed from the real calendar geometry), Stamp it (real photoTile stamps), Play it (only animated story, real reel at the current pace; static with reduced motion). One CTA per story, final "내 첫 달력 만들기", every artwork marked 예시. Completion key unchanged (`sofar.intro.v3`). Unit tests, build and `tests/swipe-intro.cjs` (9 checks, three phone sizes) pass. Physical iPhone/Safari unverified. [Evidence](docs/reviews/onboarding-v4.md)
