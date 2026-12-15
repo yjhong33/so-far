@@ -1,3 +1,15 @@
+# Current verification — tray capture dates and quieter auto-place (2026-12-15)
+
+Owner feedback: show the capture date on photos; the "날짜별 자동 배치" button looked too AI-like. Applied the shared spacing references (8/16 spacing, left alignment, 44+ touch targets, one obvious main action).
+- Each unplaced photo shows its capture date under the thumbnail ("12월 5일", another year "25.12.5", or "날짜 없음"), also in its accessible name; the photo library grid shows the capture date for unplaced photos.
+- The filled, outlined "날짜별 자동 배치" button became a quiet text action "찍은 날에 넣기 N장", shown only when some unplaced photo was taken in this month (otherwise hidden instead of a dead button). Save buttons remain the only filled actions.
+- Tray spacing: 8px rhythm, header row 44px, left-aligned with the dock's 16px edge.
+Unit 39/39; swipe-intro and compact-flow updated for the new button (quiet style; hidden when nothing is eligible) and pass; drag-trash, recent-delete, text-color, redesign-output, background-export, calendar-home, marked-controls, redesign-v1, simple-editor pass. Captures at 390×844 and 320×568 (docs/reviews/tray-dates.jpg). iPhone/Safari not verified.
+
+Exact deployment marker: `sofar-shell-20261215-tray-dates`.
+
+---
+
 # Current verification — motion pass (2026-12-15)
 
 One motion system (ease-out cubic-bezier(.2,.8,.2,1), 160/260/340ms, nothing loops):
