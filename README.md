@@ -50,7 +50,8 @@ GitHub Actions가 푸시마다 테스트·빌드하고, Cloudflare 비밀값이 
 | `src/design-review/` | 과거 디자인 검토용 예시 프로토타입. 실제 보관함과 분리 |
 | `docs/design/so-far-redesign-v1.html` | 이번에 첨부한 원본 리디자인 명세 |
 | `tests/` | 날짜·메타데이터·브라우저·출력 파일 검증 |
-| `native/ios/` | 별도 iOS 실험 소스. 현재 웹앱 런타임과 연결되어 있지 않음 |
+| `ios/`, `native/lookback-photos/` | 아이폰 앱(Capacitor 셸 + PhotoKit 날짜별 사진 고르기). 설치: `docs/IOS_APP.md` |
+| `native/ios/` | 이전 SwiftUI 실험 소스. 현재 앱과 별개 |
 | `.github/workflows/deploy.yml` | 테스트·빌드·Cloudflare Pages 배포 |
 | `docs/DEPLOY.md` | 배포 설정·데이터 이전·되돌리기 |
 | `VERIFICATION.md` | 실행한 검증과 미검증 사항 |

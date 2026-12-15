@@ -1,0 +1,12 @@
+{
+  "name": "lookback-photos",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lookback iOS bridge: reads the photo library by capture date (PhotoKit) and opens the share sheet. Local only; nothing leaves the device.",
+  "main": "index.js",
+  "capacitor": {
+    "ios": {
+      "src": "ios"
+    }
+  }
+}
