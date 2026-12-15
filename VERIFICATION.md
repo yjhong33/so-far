@@ -1,3 +1,15 @@
+# Current verification — large calendar view: zoom only, no rotation (2026-12-15)
+
+Owner feedback: do not turn the calendar; just enlarge it.
+- The enlarged view is always upright. Landscape calendars (3:2, 16:9) open zoomed in (min(2, stage height ÷ fitted height)) centred on the day being picked; portrait ratios open fitted. Pinch out to see the whole month, pinch in up to 4×, one finger pans when zoomed. Hint: "두 손가락으로 벌리면 더 크게, 오므리면 전체가 보여요". The "휴대폰을 옆으로 돌려서 보세요" line and all rotation code are removed.
+- Enlarged canvas density raised (up to 4× CSS pixels) so 2× zoom stays sharp on a 3× iPhone screen. Entrance animations aligned at .24s.
+tests/day-picker.cjs: not rotated (computed matrix), starts ≥1.5× around the current day, stage on the 16px line, pinch-out (wheel) returns to 1×, then date taps at 1×. Unit 44/44; all 15 browser tests pass.
+NOT RUN: iPhone/WKWebView pinch feel, Xcode build.
+
+Exact deployment marker: `sofar-shell-20261215-daypick-zoom-upright`.
+
+---
+
 # Current verification — tap the calendar preview to see it large (2026-12-15)
 
 Owner feedback: the small preview makes it hard to tell which photo went where; tapping it should show it large.
