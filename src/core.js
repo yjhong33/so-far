@@ -82,6 +82,8 @@ export function planMonthlyImport(existing,assets,{selectedKeys,unknownMonth,pre
 }
 
 // Capture metadata is immutable here; only the calendar assignment changes.
+// Remove a photo from a calendar. If it was a day's representative, another photo of that day takes its place.
+export function removePhoto(p,assetId){if(!p.photos.some(a=>a.assetId===assetId))return false;p.photos=p.photos.filter(a=>a.assetId!==assetId);for(const [day,placement] of Object.entries(p.placements))if(placement.assetId===assetId){delete p.placements[day];const next=p.photos.find(a=>a.day===Number(day));if(next)p.placements[day]={assetId:next.assetId,crop:next.crop?structuredClone(next.crop):null}}return true}
 export function movePhoto(p,assetId,day,{makeRepresentative=true}={}){
  planBatchDates(p,[assetId],{startDay:day}); // validate before any mutation
  const photo=p.photos.find(a=>a.assetId===assetId),from=photo.day||null;

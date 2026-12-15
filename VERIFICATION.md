@@ -1,3 +1,13 @@
+# Current verification — drag-to-trash delete (2026-12-15)
+
+- Editor photos: when a photo (on the calendar or in the unplaced tray) is dragged, a trash target slides up at the bottom; it highlights when the finger is over it and the drag card reads "놓으면 사진을 삭제해요". Dropping removes the photo from the calendar (another photo of that day becomes the representative); undo restores it. Dropping elsewhere keeps the existing move behavior.
+- Calendars: on home "최근 편집" and the saved list, long-press (~0.4s) a card to pick it up; the trash appears; dropping on it asks for confirmation, then deletes. A quick tap still opens; a swipe before the long-press still scrolls; release away from the trash does nothing. The ⋯ menus keep "달력 삭제" as a non-drag alternative.
+- New tests: drag-trash (Chromium emulated touch + mouse at 390×844 and 320×568), unit removePhoto. Unit 39/39; recent-delete, text-color, redesign-output, background-export, swipe-intro, calendar-home, compact-flow, marked-controls, redesign-v1 pass. touch-drag and free-placement fail identically on the previous main (stale entry flows; not touched). Physical iPhone/Safari not verified (long-press + drag on iOS needs a real-device check).
+
+Exact deployment marker: `sofar-shell-20261215-drag-trash`.
+
+---
+
 # Current verification — calendar text color (2026-12-15)
 
 The month display sheet (월 표시) has a "글자 색" row: 8 presets (화이트, 크림, 블러시, 세이지, 스카이, 골드, 차콜, 네이비) and a custom color picker. The color applies to the month title, weekdays and dates in the preview, thumbnails, image and video exports (same renderer). Dark colors get a light date shadow instead of the dark one. Stored as optional `textColor` (#rrggbb) on the project; projects and backups without it render white exactly as before, so existing records and old backups are unchanged. New test text-color (320×568, 390×844: pick, live preview, saved, persisted after reload); unit 38/38 and recent-delete, redesign-output, background-export, swipe-intro, calendar-home, compact-flow, marked-controls, redesign-v1 pass. iPhone/Safari (including its native color picker) not verified.

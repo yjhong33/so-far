@@ -55,3 +55,7 @@ test('each calendar uses one ratio and shape despite mixed legacy crops, without
   }
  }
 });
+
+test('removePhoto drops the photo and promotes another photo of the same day',async()=>{const {removePhoto}=await import('../src/core.js');const p={photos:[{assetId:'a',day:3},{assetId:'b',day:3},{assetId:'c',day:5}],placements:{3:{assetId:'a',crop:{x:1}},5:{assetId:'c',crop:null}}};
+ assert.equal(removePhoto(p,'a'),true);assert.deepEqual(p.photos.map(x=>x.assetId),['b','c']);assert.deepEqual(p.placements[3],{assetId:'b',crop:null});
+ assert.equal(removePhoto(p,'c'),true);assert.equal(p.placements[5],undefined);assert.equal(removePhoto(p,'zzz'),false)});
