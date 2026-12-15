@@ -1,3 +1,18 @@
+# Current verification — layout rules, ratio tool, video preview (2026-12-15)
+
+Owner rules: spacing only 8/16/24 (8 inside a group, 24 between groups), one left line, buttons 48+ with 8 between, one dominant action (Hick's law), quieter auto-place button, preview after making a video.
+- Editor: the permanent 3-way ratio row and the duplicate 세로/가로 toggle in the month sheet were removed; ratio is one tool "비율 3:2" in the toolbar that opens a sheet with four rows (shape + use, e.g. "세로 · 릴스, 스토리"); tapping a row applies and closes (no extra 완료).
+- Save actions: "사진 저장" is the single filled main action (flex), "영상 만들기" is an outlined secondary sized to its label (390: 225 vs 125px; 320: icon hidden so the main action stays dominant); 8px between, both 48px.
+- Auto-place: no longer a separate button; it is the first tile of the photo strip (dashed outline, calendar icon, "3장 넣기"), aria-label "찍은 날에 넣기 3장", transparent background.
+- Video: "영상 만들기" now opens "영상 미리 보기" — the finished MP4 plays muted, looped, inline; below it the main "영상 저장·공유" and a text action "파일로 저장" (48px each, 8 apart). Image saving still shares in one tap.
+- Spacing (measured 390×844): canvas hint → tray 24, tray title → strip 8, tray → toolbar 24, toolbar → save 8, dock bottom 16; all content starts at x=16. At heights ≤620 the between-group gap is 16 and tools are 48px.
+- Home: month label moved directly under the title (48px tap target, left-aligned), calendar group 24 below, help text "달력을 누르면 사진을 고를 수 있어요" (14px) 8 below the calendar, 최근 편집 24 below; list items 8 apart.
+New tests/layout-rules.cjs checks these spacings, left line, button sizes, ratio sheet, tile, and the video preview at 390×844 and 320×568. Unit 39/39; layout-rules, drag-trash, recent-delete, text-color, redesign-output, background-export, swipe-intro, calendar-home, compact-flow, marked-controls, redesign-v1, simple-editor, monthly-backgrounds, continuous-carousel pass (redesign-output, redesign-v1, background-export, calendar-home, compact-flow updated for the ratio sheet, preview sheet and new help text). Physical iPhone/Safari video autoplay NOT RUN.
+
+Exact deployment marker: `sofar-shell-20261215-layout-rules`.
+
+---
+
 # Current verification — tray capture dates and quieter auto-place (2026-12-15)
 
 Owner feedback: show the capture date on photos; the "날짜별 자동 배치" button looked too AI-like. Applied the shared spacing references (8/16 spacing, left alignment, 44+ touch targets, one obvious main action).
