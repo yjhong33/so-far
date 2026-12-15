@@ -1,3 +1,11 @@
+# Current verification — calendar text color (2026-12-15)
+
+The month display sheet (월 표시) has a "글자 색" row: 8 presets (화이트, 크림, 블러시, 세이지, 스카이, 골드, 차콜, 네이비) and a custom color picker. The color applies to the month title, weekdays and dates in the preview, thumbnails, image and video exports (same renderer). Dark colors get a light date shadow instead of the dark one. Stored as optional `textColor` (#rrggbb) on the project; projects and backups without it render white exactly as before, so existing records and old backups are unchanged. New test text-color (320×568, 390×844: pick, live preview, saved, persisted after reload); unit 38/38 and recent-delete, redesign-output, background-export, swipe-intro, calendar-home, compact-flow, marked-controls, redesign-v1 pass. iPhone/Safari (including its native color picker) not verified.
+
+Exact deployment marker: `sofar-shell-20261215-text-color`.
+
+---
+
 # Current verification — Lookback name, recent edits, calendar delete (2026-12-15)
 
 Owner feedback: (1) no way to delete a calendar after adding photos, (2) the home library icon was not recognized, (3) rename the app to Lookback.

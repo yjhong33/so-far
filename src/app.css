@@ -444,3 +444,14 @@ body[data-page=photos] #app>.bottom>.primary{min-height:44px;height:44px;padding
 .studio-more summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .studio-more>div{position:absolute;right:0;top:46px;z-index:20;min-width:170px;padding:4px;border-radius:15px;background:#2a2b31;border:1px solid #ffffff14;box-shadow:0 10px 30px #0006}
 .studio-more button{display:block;width:100%;min-height:44px;padding:10px 14px;text-align:left;white-space:nowrap;font-size:14px;background:none;border-radius:10px}
+/* Month display sheet: calendar text color. */
+.text-color{border:0;margin:14px 0 4px;padding:0;min-width:0}
+.text-color legend{font-size:15px;padding:0;margin-bottom:10px}
+.text-color-swatches{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;justify-items:center}
+.text-color-swatches>button,.text-color-custom{position:relative;width:34px;height:34px;min-width:0;min-height:0;padding:0;margin:0;border-radius:50%;background:var(--swatch);border:1px solid #ffffff38;box-shadow:inset 0 0 0 1px #0002;cursor:pointer}
+.text-color-swatches>button::before,.text-color-custom::before{content:'';position:absolute;inset:-6px;border-radius:50%}
+.text-color-swatches [aria-pressed=true]{outline:2px solid var(--accent);outline-offset:3px}
+.text-color-custom{display:block;overflow:hidden;background:conic-gradient(#f26b6b,#f2d36b,#7ad48a,#6bb8f2,#a07af2,#f26b6b)}
+.text-color-custom input{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);opacity:0;cursor:pointer;border:0;padding:0}
+.text-color-custom:focus-within{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:360px){.text-color-swatches{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:12px}.text-color-swatches>button,.text-color-custom{width:38px;height:38px}}
