@@ -596,3 +596,66 @@ input[type=checkbox],input[type=range]{transition:background-color .16s ease,bor
 .save-result-note{margin:8px 0 0;text-align:left}
 .primary,.secondary{min-height:48px}
 @media(max-width:359px){.redesign-dock .dock-save-actions .reels-save{padding:8px 16px}.redesign-dock .dock-save-actions .reels-save svg{display:none}}
+/* ===== Day-by-day photo picker (iPhone app). Spacing 8/16/24, one 16px left line, one primary action. ===== */
+.visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.daypick{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.daypick-limited{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;margin:0 16px 8px;padding:0 0 0 16px;border-radius:12px;background:var(--surface);font-size:14px}
+.daypick-limited p{margin:0;color:var(--muted)}
+.daypick-limited .text-button{width:auto;min-height:48px;margin:0;padding:0 16px;color:var(--accent);font-size:14px;opacity:1}
+.daypick-strip{display:flex;gap:8px;overflow-x:auto;padding:8px 16px;scrollbar-width:none;scroll-padding:0 16px;flex-shrink:0;-webkit-overflow-scrolling:touch}
+.daypick-strip::-webkit-scrollbar{display:none}
+.daypick-chip{position:relative;flex:0 0 48px;width:48px;height:64px;min-width:48px;padding:0;margin:0;border-radius:12px;background:var(--surface);border:2px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;overflow:hidden;color:var(--text)}
+.daypick-chip small{font-size:11px;line-height:16px;color:var(--muted);position:relative}
+.daypick-chip strong{font-size:16px;line-height:24px;font-weight:600;font-variant-numeric:tabular-nums;position:relative}
+.daypick-chip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.daypick-chip[data-state=picked]::after{content:'';position:absolute;inset:0;background:linear-gradient(#0000,#000a)}
+.daypick-chip[data-state=picked] small,.daypick-chip[data-state=picked] strong{z-index:1;color:#fff;text-shadow:0 1px 2px #0009}
+.daypick-chip[data-state=picked] small{order:2}
+.daypick-chip[data-state=skipped] strong{color:var(--muted);font-weight:400}
+.daypick-chip:disabled{opacity:.32;background:transparent}
+.daypick-chip[aria-current=date]{border-color:var(--accent)}
+.daypick-day{flex:1;min-height:0;overflow-y:auto;padding:16px 16px 24px;overscroll-behavior:contain}
+.daypick-day.turn{animation:daypick-turn .22s var(--ease-out,cubic-bezier(.2,.8,.2,1)) both}
+@keyframes daypick-turn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.daypick-day-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin:0 0 16px}
+.daypick-day-head h2{margin:0;font-size:24px;line-height:32px;font-weight:600;letter-spacing:-.02em}
+.daypick-day-head h2 span{font-size:16px;font-weight:400;color:var(--muted);letter-spacing:0}
+.daypick-day-head p{margin:0;font-size:14px;line-height:24px;color:var(--muted)}
+.daypick-day-head .text-button{width:auto;flex-shrink:0;min-height:48px;margin:-8px -8px 0 0;padding:0 8px;color:var(--accent);font-size:14px;opacity:1}
+.daypick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.daypick-photo{position:relative;aspect-ratio:1;width:100%;min-height:48px;padding:0;margin:0;border:0;border-radius:8px;overflow:hidden;background:var(--surface)}
+.daypick-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.daypick-photo img:not([src]){visibility:hidden}
+.daypick-photo::after{content:'';position:absolute;inset:0;border-radius:8px;box-shadow:inset 0 0 0 0 var(--accent);transition:box-shadow .16s ease}
+.daypick-photo[aria-pressed=true]::after{box-shadow:inset 0 0 0 3px var(--accent)}
+.daypick-photo[aria-pressed=true] img{transform:scale(.94);border-radius:6px}
+.daypick-photo img{transition:transform .16s ease}
+.daypick-check{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#0006;border:1.5px solid #fffc;color:transparent;transition:background .16s ease}
+.daypick-check svg{width:16px;height:16px;stroke-width:2.4}
+.daypick-photo[aria-pressed=true] .daypick-check{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.daypick-fav{position:absolute;left:8px;bottom:8px;width:16px;height:16px;color:#fff;filter:drop-shadow(0 1px 2px #0009)}
+.daypick-fav svg{width:16px;height:16px;fill:currentColor}
+.daypick-footer{display:flex;flex-direction:column;gap:8px;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.daypick-footer .primary{width:100%;min-height:48px;margin:0;font-size:16px;font-weight:600}
+.daypick-footer .primary:disabled{opacity:1;background:var(--surface);color:var(--muted)}
+.daypick-footer .primary.ready{animation:daypick-ready .5s ease 1}
+@keyframes daypick-ready{50%{transform:scale(1.03)}}
+.daypick-footer .text-button{width:100%;min-height:48px;margin:0;padding:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;opacity:1}
+.daypick-loading{margin:16px 16px 0;font-size:14px;color:var(--muted)}
+.daypick-skeleton{padding:16px}
+.daypick-skeleton span{aspect-ratio:1;border-radius:8px;background:var(--surface);animation:daypick-pulse 1.2s ease-in-out infinite alternate}
+@keyframes daypick-pulse{to{opacity:.5}}
+.daypick-message{justify-content:flex-end;padding:24px 16px}
+.daypick-message-copy h2{margin:0 0 8px;font-size:24px;line-height:32px;font-weight:600;letter-spacing:-.02em}
+.daypick-message-copy p{margin:0;font-size:16px;line-height:24px;color:var(--muted)}
+.daypick-message-copy .daypick-note{margin-top:16px;font-size:14px;line-height:20px}
+@media(prefers-reduced-motion:reduce){.daypick-day.turn,.daypick-footer .primary.ready,.daypick-skeleton span{animation:none}.daypick-photo img,.daypick-photo::after,.daypick-check{transition:none}}
+.daypick-message-copy h2{text-wrap:balance}
+.daypick-chip[data-state=picked] small{order:0}
+.daypick-art{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:auto 0 24px}
+.daypick-art figure{margin:0;display:flex;flex-direction:column;gap:8px}
+.daypick-art span{display:block;aspect-ratio:1;border-radius:8px;background-image:url('/intro-photos.png');background-size:300% 400%;opacity:.72}
+.daypick-art figure.on span{opacity:1;box-shadow:0 0 0 3px var(--accent)}
+.daypick-art figcaption{font-size:12px;line-height:16px;color:var(--muted)}
+.daypick-art figure.on figcaption{color:var(--text)}
+.daypick-art em{position:absolute;top:-24px;right:0;font-style:normal;font-size:11px;line-height:16px;color:var(--muted)}

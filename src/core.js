@@ -96,14 +96,14 @@ export function movePhoto(p,assetId,day,{makeRepresentative=true}={}){
 }
 
 // One chosen calendar, two explicit fill modes. Originals/capture dates stay intact.
-export function planPhotoFill(existing,assets,{year,month,mode,preferredId}={}){
+export function planPhotoFill(existing,assets,{year,month,mode,preferredId,replace=false}={}){
  if(!Number.isInteger(year)||year<1900||year>2200||!Number.isInteger(month)||month<1||month>12)throw Error('사진을 넣을 달을 골라주세요.');
  if(!['auto','manual'].includes(mode))throw Error('사진을 넣는 방법을 골라주세요.');
  if(!assets.length||new Set(assets.map(a=>a.id)).size!==assets.length)throw Error('선택한 사진을 다시 확인해주세요.');
  const previous=existing.find(p=>p.id===preferredId&&p.year===year&&p.month===month),p=previous?structuredClone(previous):createProject(year,month);
  const used=new Set(p.photos.map(a=>a.assetId));if(assets.some(a=>!a.id||used.has(a.id)))throw Error('이미 추가한 사진입니다.');
  let placed=0;
- for(const a of assets){const date=dateParts(a.dateKey),day=mode==='auto'&&date?.year===year&&date.month===month?date.day:null;p.photos.push({assetId:a.id,dateKey:a.dateKey||null,day});if(day){placed++;if(!p.placements[day])p.placements[day]={assetId:a.id,crop:null}}}
+ for(const a of assets){const date=dateParts(a.dateKey),day=mode==='auto'&&date?.year===year&&date.month===month?date.day:null;p.photos.push({assetId:a.id,dateKey:a.dateKey||null,day});if(day){placed++;if(replace||!p.placements[day])p.placements[day]={assetId:a.id,crop:null}}}
  p.placementMode=mode;p.updatedAt=Date.now();return {projects:[p],assets:assets.map(a=>({...a,owner:p.id})),records:[{id:p.id,key:`${year}-${String(month).padStart(2,'0')}`,added:assets.length,undated:assets.length-placed,isNew:!previous}],placed,needsDay:assets.length-placed};
 }
 

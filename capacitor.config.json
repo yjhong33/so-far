@@ -1,0 +1,10 @@
+{
+  "appId": "app.lookback.calendar",
+  "appName": "Lookback",
+  "webDir": "dist",
+  "backgroundColor": "#151719",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#151719"
+  }
+}

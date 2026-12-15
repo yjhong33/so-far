@@ -1,3 +1,18 @@
+# Current verification — iPhone app shell + day-by-day photo picker (2026-12-15)
+
+Owner request: in an iPhone app, show the photo library grouped by capture date and pick one photo per day; the app must not pre-pick photos.
+- iPhone app: Capacitor 9 iOS shell in `ios/` (SPM, iOS 16+, portrait, Lookback icon/splash) wrapping the existing web build. New local plugin `native/lookback-photos` (Swift, PhotoKit): status/requestAccess, monthPhotos (images only, grouped by the device's local day, favorite/screenshot flags), thumbnails, image (upright JPEG ≤3000px, iCloud allowed), manageLimited, openSettings, shareFile (system share sheet). Info.plist: photo read/add usage strings, automatic limited-access alert suppressed.
+- Picker (only when the plugin exists): permission explanation (with "예시" sample tiles) → 사진 보관함 열기; denied → 설정 열기; limited → banner "사진 더 허용"; empty month and error states; all with "사진 직접 고르기" file fallback.
+- Ready screen: date strip (days without photos disabled, picked days show their photo, skipped days muted), day title, 3-column grid (favorites first, screenshots last), one primary "달력에 넣기 · N일". Tap = pick and auto-advance to the next open day (420ms; reduced motion 120ms); tapping the picked photo undoes; 건너뛰기; leaving with picks asks first.
+- Entry points: home calendar tap, editor 사진 추가, photo library and empty-day sheet (opens on that day). Re-picking a filled day replaces that day's photo (`planPhotoFill` `replace`). In the app, save/share and file download go to the native share sheet.
+- Web/PWA unchanged: no plugin → file picker (checked).
+Tests: unit 44/44 (new dayPicker + replace). New tests/day-picker.cjs with a mocked plugin at 390×844 and 320×568 (permission → pick/advance/skip/undo → confirm on leave → commit → edit-mode replace → native share; denied state; web fallback). layout-rules, drag-trash, recent-delete, text-color, redesign-output, background-export, swipe-intro, calendar-home, compact-flow, marked-controls, redesign-v1, simple-editor, monthly-backgrounds, continuous-carousel pass (simple-editor header check now tolerates 43.99px subpixel height; it was intermittently failing). `cap sync ios` ran on Linux and registered `LookbackPhotosPlugin` in packageClassList.
+NOT RUN: Swift compile/Xcode build, PhotoKit on a device, permission dialogs, iCloud downloads, share sheet, WKWebView video export. Install guide: docs/IOS_APP.md.
+
+Exact deployment marker: `sofar-shell-20261215-day-picker`.
+
+---
+
 # Current verification — layout rules, ratio tool, video preview (2026-12-15)
 
 Owner rules: spacing only 8/16/24 (8 inside a group, 24 between groups), one left line, buttons 48+ with 8 between, one dominant action (Hick's law), quieter auto-place button, preview after making a video.
