@@ -411,3 +411,36 @@ body[data-page=photos] #app>.bottom>.primary{min-height:44px;height:44px;padding
 .intro-story .intro-pagination span{transition:opacity .25s,width .25s cubic-bezier(.2,.8,.2,1)}
 .intro-story .intro-pagination [aria-current=step] span{width:18px;border-radius:3px}
 @media(prefers-reduced-motion:reduce){.intro-story .intro-copy h1,.intro-story .intro-copy p,.intro-story .intro-wide-calendar,.intro-story .intro-stamp-card.first,.intro-story .intro-stamp-card.second,.intro-story .intro-reels,.intro-story .example-label{animation:none}.intro-story .intro-pagination span{transition:none}}
+/* Home: recent edits strip replaces the unlabeled library icon. */
+.home-header-spacer{width:44px;height:44px}
+.home-recent{flex-shrink:0;margin:10px -20px 0;padding:0}
+.home-recent-head{display:flex;align-items:center;justify-content:space-between;padding:0 20px;min-height:40px}
+.home-recent-head h2{font-size:15px;font-weight:600;margin:0;letter-spacing:-.3px}
+.home-recent-all{display:flex;align-items:center;gap:4px;min-height:40px;padding:6px 0 6px 12px;background:none;font-size:13px;color:var(--muted)}
+.home-recent-all span{color:var(--accent);font-variant-numeric:tabular-nums}
+.home-recent-all svg{width:14px;height:14px}
+.home-recent-list{display:flex;gap:10px;overflow-x:auto;padding:2px 20px 4px;scroll-snap-type:x proximity;scrollbar-width:none}
+.home-recent-list::-webkit-scrollbar{display:none}
+.home-recent-item{display:flex;align-items:center;gap:12px;flex:0 0 auto;min-width:min(72%,250px);max-width:260px;min-height:68px;padding:8px 14px 8px 8px;margin:0;border-radius:14px;background:var(--surface);border:1px solid #ffffff12;text-align:left;scroll-snap-align:start}
+.home-recent-item:only-child{min-width:100%}
+.home-recent-art{display:grid;place-items:center;width:52px;height:52px;flex-shrink:0;border-radius:8px;background:#1a2129;overflow:hidden}
+.home-recent-art canvas{display:block;max-width:52px;max-height:52px;width:auto;height:auto;border-radius:3px}
+.home-recent-art canvas[style*="16/9"],.home-recent-art canvas[style*="3/2"]{width:52px}
+.home-recent-art canvas[style*="9/16"],.home-recent-art canvas[style*="4/5"],.home-recent-art canvas[style*="1/1"]{height:52px}
+.home-recent-text{display:flex;flex-direction:column;gap:3px;min-width:0}
+.home-recent-text strong{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-recent-text small{font-size:12px;color:var(--muted)}
+@media(max-height:620px){.home-recent{margin-top:4px}.home-recent-head{min-height:34px}.home-recent-item{min-height:56px;padding:6px 12px 6px 6px}.home-recent-art{width:44px;height:44px}.home-recent-art canvas{max-width:44px;max-height:44px}}
+/* Saved calendars: first columns open their menu to the right so it stays on screen. */
+.record-card{position:relative}
+.record-card:nth-child(3n+1) .record-options>div,.record-card:nth-child(3n+2) .record-options>div{right:auto;left:0}
+.record-options button[data-action=delete],.studio-more button[data-action=delete]{color:#f0b3a6}
+/* Editor: more menu holds backup and delete. */
+.studio-header{grid-template-columns:44px minmax(0,1fr) 132px}
+.studio-more{position:relative}
+.studio-more summary{list-style:none;display:grid;place-items:center;width:44px;height:44px;padding:10px;cursor:pointer;background:none}
+.studio-more summary::-webkit-details-marker{display:none}
+.studio-more summary svg{width:21px;height:21px}
+.studio-more summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.studio-more>div{position:absolute;right:0;top:46px;z-index:20;min-width:170px;padding:4px;border-radius:15px;background:#2a2b31;border:1px solid #ffffff14;box-shadow:0 10px 30px #0006}
+.studio-more button{display:block;width:100%;min-height:44px;padding:10px 14px;text-align:left;white-space:nowrap;font-size:14px;background:none;border-radius:10px}

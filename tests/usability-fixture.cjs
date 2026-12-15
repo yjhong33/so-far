@@ -1,5 +1,5 @@
 exports.goHome=async page=>{for(let i=0;i<5;i++){const before=await page.evaluate(()=>window.__sofar.page);if(before==='home')return;await page.getByRole('button',{name:'뒤로',exact:true}).click();await page.waitForFunction(previous=>window.__sofar.page!==previous,before)}throw Error('Home navigation did not complete')};
-exports.openFirstRecord=async page=>{await exports.goHome(page);await page.getByRole('button',{name:'저장한 달력',exact:true}).click();await page.locator('.record-card>button').first().click();await page.waitForFunction(()=>!!document.querySelector('[data-scene]')?.onclick)};
+exports.openFirstRecord=async page=>{await exports.goHome(page);await page.getByRole('button',{name:'최근 편집 전체 보기',exact:true}).click();await page.locator('.record-card>button').first().click();await page.waitForFunction(()=>!!document.querySelector('[data-scene]')?.onclick)};
 // Only bundled example assets, in an isolated browser context. No personal photos.
 exports.seed=async(page,base='http://127.0.0.1:3001')=>{
  await page.addInitScript(()=>localStorage.setItem('sofar.intro.v3','done'));
