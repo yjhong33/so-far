@@ -1,3 +1,17 @@
+# Current verification — motion pass (2026-12-15)
+
+One motion system (ease-out cubic-bezier(.2,.8,.2,1), 160/260/340ms, nothing loops):
+- Page changes: content slides in from the navigation direction (deeper page from the right, back from the left, same level fades); headers stay put. Home "최근 편집" rises in after the calendar.
+- Sheets slide up on open and down on close (with scrim fade); re-renders inside an open sheet do not replay it.
+- Confirm dialog pops in and fades out; busy overlay fades in; toast drops in and fades out; ⋯ menus scale in from their corner.
+- Press feedback (scale .97) on buttons, cards, swatches, ratio and toolbar buttons.
+- prefers-reduced-motion: no page/sheet/dialog/toast/menu animation and no press scaling (checked: no data-entering, no sheet animation, modal cleared immediately).
+Existing motion (month carousel, onboarding entrance, drag trash) unchanged. Frames captured mid-animation (docs/reviews/motion-frames.jpg). Unit 39/39; drag-trash, recent-delete, text-color, redesign-output, background-export, swipe-intro, calendar-home, compact-flow, marked-controls, redesign-v1, simple-editor, monthly-backgrounds, continuous-carousel pass. 12 older browser tests fail at the same step on the previous main (stale flows). iPhone/Safari not verified.
+
+Exact deployment marker: `sofar-shell-20261215-motion`.
+
+---
+
 # Current verification — drag-to-trash delete (2026-12-15)
 
 - Editor photos: when a photo (on the calendar or in the unplaced tray) is dragged, a trash target slides up at the bottom; it highlights when the finger is over it and the drag card reads "놓으면 사진을 삭제해요". Dropping removes the photo from the calendar (another photo of that day becomes the representative); undo restores it. Dropping elsewhere keeps the existing move behavior.

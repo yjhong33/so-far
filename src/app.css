@@ -473,3 +473,55 @@ body[data-page=photos] #app>.bottom>.primary{min-height:44px;height:44px;padding
 body.card-dragging{overscroll-behavior:none}
 .drag-delete-hint{font-size:12px;color:var(--muted);margin:0 2px 12px}
 @media(prefers-reduced-motion:reduce){.drag-trash,.drag-trash-icon,.card-drag-ghost{transition:none}}
+/* ===== Motion system: one easing family, short durations, nothing loops. ===== */
+:root{--ease-out:cubic-bezier(.2,.8,.2,1);--ease-in:cubic-bezier(.4,0,1,1);--dur-fast:.16s;--dur:.26s;--dur-slow:.34s}
+@keyframes m-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes m-fade-out{from{opacity:1}to{opacity:0}}
+@keyframes m-page-forward{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@keyframes m-page-back{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes m-page-fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes m-sheet-up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes m-sheet-down{from{transform:none}to{transform:translateY(100%)}}
+@keyframes m-pop-in{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes m-pop-out{from{opacity:1;transform:none}to{opacity:0;transform:scale(.97)}}
+@keyframes m-drop-in{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes m-menu-in{from{opacity:0;transform:translateY(-4px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes m-rise-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* Page entry: content moves with the navigation direction; headers stay put. */
+#app[data-entering=forward]>:not(header){animation:m-page-forward var(--dur) var(--ease-out) both}
+#app[data-entering=back]>:not(header){animation:m-page-back var(--dur) var(--ease-out) both}
+#app[data-entering=fade]>:not(header){animation:m-page-fade var(--dur) var(--ease-out) both}
+#app[data-entering]>header .brand,#app[data-entering]>header h1{animation:m-fade-in var(--dur) ease both}
+/* Home: recent edits arrive after the calendar. */
+#app[data-entering] .home-recent{animation:m-rise-in var(--dur-slow) .08s var(--ease-out) both}
+/* Sheets slide up and back down. */
+.scrim.entering{animation:m-fade-in .22s ease both}
+.scrim.entering>.sheet{animation:m-sheet-up var(--dur-slow) var(--ease-out) both}
+.scrim.closing{animation:m-fade-out .22s ease both;pointer-events:none}
+.scrim.closing>.sheet{animation:m-sheet-down .22s var(--ease-in) both}
+/* Confirm dialog. */
+.decision-scrim{animation:m-fade-in .2s ease both}
+.decision-card{animation:m-pop-in .24s var(--ease-out) both}
+.decision-scrim.closing{animation:m-fade-out .16s ease both;pointer-events:none}
+.decision-scrim.closing .decision-card{animation:m-pop-out .16s var(--ease-in) both}
+/* Busy overlay, toast, overflow menus. */
+#busy:not([hidden]){animation:m-fade-in .2s ease both}
+#busy:not([hidden]) .busy-card{animation:m-pop-in .24s var(--ease-out) both}
+#toast.arrive{animation:m-drop-in .26s var(--ease-out) both}
+#toast.leaving{animation:m-fade-out .2s ease both}
+.record-options[open]>div{transform-origin:top left;animation:m-menu-in var(--dur-fast) var(--ease-out) both}
+.record-card:nth-child(3n) .record-options[open]>div,.studio-more[open]>div{transform-origin:top right}
+.studio-more[open]>div{animation:m-menu-in var(--dur-fast) var(--ease-out) both}
+.studio-more[open] summary,.record-options[open] summary{opacity:.7}
+/* Press feedback on tappable surfaces. */
+button,.button,summary{transition:background-color .16s ease,color .16s ease,opacity .16s ease,transform .14s var(--ease-out),border-color .16s ease,box-shadow .16s ease}
+:is(.primary,.secondary,.icon-button,.file-button,.home-recent-item,.record-card>button,.editor-ratios button,.production-toolbar button,.dock-save-actions button,.text-color-swatches>button,.fill-mode-option,.decision-card button,.segmented button,.option-row):active:not(:disabled){transform:scale(.97)}
+.month-arrow:active:not(:disabled){transform:translateY(-50%) scale(.94)}
+.text-color-swatches [aria-pressed]{transition:outline-color .16s ease,transform .14s var(--ease-out)}
+/* Toggles and inputs ease between states. */
+input[type=checkbox],input[type=range]{transition:background-color .16s ease,border-color .16s ease}
+@media(prefers-reduced-motion:reduce){
+ #app[data-entering]>*,#app[data-entering] *,.scrim.entering,.scrim.entering>.sheet,.scrim.closing,.scrim.closing>.sheet,.decision-scrim,.decision-card,#busy,.busy-card,#toast,.record-options>div,.studio-more>div{animation:none!important}
+ button,.button,summary{transition:none}
+ :is(.primary,.secondary,.icon-button,.file-button,.home-recent-item,.record-card>button,.editor-ratios button,.production-toolbar button,.dock-save-actions button,.text-color-swatches>button,.fill-mode-option,.decision-card button,.segmented button,.option-row):active{transform:none}
+}
