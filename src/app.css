@@ -455,3 +455,21 @@ body[data-page=photos] #app>.bottom>.primary{min-height:44px;height:44px;padding
 .text-color-custom input{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);opacity:0;cursor:pointer;border:0;padding:0}
 .text-color-custom:focus-within{outline:2px solid var(--accent);outline-offset:3px}
 @media(max-width:360px){.text-color-swatches{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:12px}.text-color-swatches>button,.text-color-custom{width:38px;height:38px}}
+/* Drag-to-delete trash target (photos in the editor, calendar cards on home and the saved list). */
+.drag-trash{position:fixed;left:0;right:0;bottom:0;z-index:101;display:flex;flex-direction:column;align-items:center;gap:8px;padding:56px 16px calc(22px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#0b0d10d9 55%);pointer-events:none;opacity:0;transform:translateY(16px);transition:opacity .18s,transform .22s cubic-bezier(.2,.8,.2,1)}
+.drag-trash.shown{opacity:1;transform:none}
+.drag-trash-icon{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#2c3138;border:1px solid #ffffff2a;color:#f3d2cb;box-shadow:0 8px 24px #0007;transition:transform .16s,background .16s,color .16s}
+.drag-trash-icon svg{width:28px;height:28px}
+.drag-trash-label{font-size:13px;color:#d9dfe4}
+.drag-trash.active .drag-trash-icon{transform:scale(1.18);background:#c4473b;color:#fff;border-color:#ffb1a6}
+.drag-trash.active .drag-trash-label{color:#ffc9c0}
+.drag-preview.to-trash{border-color:#e0786c;background:#3a2422f5}
+.card-drag-ghost{position:fixed;z-index:100;left:0;top:0;width:104px;padding:6px;border-radius:12px;background:#262a30;border:1px solid #ffffff22;box-shadow:0 14px 34px #000a;pointer-events:none;transform:rotate(-4deg) scale(1.04);transition:transform .15s,opacity .15s}
+.card-drag-ghost canvas{display:block;width:100%;height:auto;max-height:120px;object-fit:contain;border-radius:6px}
+.card-drag-ghost span{display:block;font-size:12px;margin-top:5px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-drag-ghost.over-trash{transform:rotate(0) scale(.82);opacity:.75;border-color:#e0786c}
+.home-recent-item,.record-card>button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.home-recent-item.lifting,.record-card>button.lifting{opacity:.35}
+body.card-dragging{overscroll-behavior:none}
+.drag-delete-hint{font-size:12px;color:var(--muted);margin:0 2px 12px}
+@media(prefers-reduced-motion:reduce){.drag-trash,.drag-trash-icon,.card-drag-ghost{transition:none}}
