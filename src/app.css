@@ -659,3 +659,13 @@ input[type=checkbox],input[type=range]{transition:background-color .16s ease,bor
 .daypick-art figcaption{font-size:12px;line-height:16px;color:var(--muted)}
 .daypick-art figure.on figcaption{color:var(--text)}
 .daypick-art em{position:absolute;top:-24px;right:0;font-style:normal;font-size:11px;line-height:16px;color:var(--muted)}
+
+/* Day picker v2: calendar preview replaces the date strip. */
+.daypick-preview{flex-shrink:0;display:flex;justify-content:center;align-items:center;max-height:clamp(144px,34svh,320px);padding:8px 16px 0;box-sizing:content-box}
+.daypick-preview canvas{display:block;border-radius:8px;box-shadow:0 8px 24px #0007;cursor:pointer;touch-action:manipulation}
+.daypick-day{padding-top:24px}
+.daypick-day-head{align-items:center}
+.daypick-nav{display:flex;gap:8px;flex-shrink:0;margin-right:-12px}
+.daypick-nav .icon-button{width:48px;height:48px;min-width:48px;padding:12px;color:var(--text)}
+.daypick-nav .icon-button:disabled{opacity:.3}
+@media(max-height:620px){.daypick-day{padding-top:16px}.daypick-day-head{margin-bottom:8px}.daypick-day-head h2{font-size:20px;line-height:28px}}

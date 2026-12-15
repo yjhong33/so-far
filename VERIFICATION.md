@@ -1,3 +1,14 @@
+# Current verification — day picker shows the whole calendar (2026-12-15)
+
+Owner feedback: show the whole calendar while picking so the overall design is visible.
+- The date strip is replaced by a live preview of the actual calendar (same renderer as the editor: ratio, background, shape, text colour) sized to ≤34svh. Picked photos are drawn into their cells immediately (from thumbnails); the current day has an accent outline; days with photos not yet filled get a small dot. Tapping a date opens that day (dates without photos announce "사진이 없어요"). Day header has ‹ › (48px) for the previous/next day with photos; the separate 건너뛰기 button is gone.
+- Existing photos of the calendar (editor entry) appear in the preview; re-picking replaces.
+tests/day-picker.cjs updated: preview covers every date, pixel on day 1 changes after picking, label "N일 채움", canvas tap navigation, ‹ › navigation, undo, commit, editor replace, share, denied, web fallback — 390×844 and 320×568 pass. Checked 3:2, 9:16, 4:5 previews visually. Xcode/iPhone NOT RUN.
+
+Exact deployment marker: `sofar-shell-20261215-daypick-calendar`.
+
+---
+
 # Current verification — iPhone app shell + day-by-day photo picker (2026-12-15)
 
 Owner request: in an iPhone app, show the photo library grouped by capture date and pick one photo per day; the app must not pre-pick photos.

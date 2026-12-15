@@ -22,25 +22,30 @@ for(const [width,height] of [[390,844],[320,568]]){const ctx=await browser.newCo
  assert.equal((await box('.daypick-message-copy h2')).x,16);assert.ok((await box('.daypick-footer .primary')).h>=48);
  if(width===390)await p.screenshot({path:__dirname+'/day-picker-ask.png'});
  await p.getByRole('button',{name:'사진 보관함 열기',exact:true}).click();await p.locator('.daypick-grid .daypick-photo').first().waitFor();
- // 2. Day strip and first day
- const chips=p.locator('.daypick-chip');assert.equal(await chips.count(),new Date(year,month,0).getDate());assert.equal(await p.locator('.daypick-chip[aria-current=date]').getAttribute('data-day'),'1');assert.equal(await p.locator('.daypick-chip[data-day="4"]').isDisabled(),true,'days without photos are not selectable');
- assert.equal(await p.locator('.daypick-photo').count(),3);assert.equal((await box('.daypick-chip')).x,16);assert.equal((await box('.daypick-grid')).x,16);assert.equal((await box('.daypick-day-head h2')).x,16);
- assert.ok(await p.locator('.daypick-chip,.daypick-photo').evaluateAll(b=>b.every(e=>e.getBoundingClientRect().height>=48)),'targets ≥48');
- assert.equal(await p.locator('.daypick-footer .primary').isDisabled(),true);
- await p.waitForFunction(()=>[...document.querySelectorAll('.daypick-photo img')].every(i=>i.src.startsWith('data:image')));
- // 3. Pick → automatic move to the next day with photos
+ // 2. Calendar preview on top, first day with photos below
+ await p.waitForFunction(()=>!!window.__sofar.dayPickSlots);const slots=()=>p.evaluate(()=>window.__sofar.dayPickSlots);const pixel=day=>p.evaluate(day=>{const s=window.__sofar.dayPickSlots[day],c=document.querySelector('#daypick-canvas');return [...c.getContext('2d').getImageData(s.px,s.py,1,1).data].slice(0,3)},day);
+ const preview=await box('#daypick-canvas');assert.ok(preview.h>=120&&preview.w<=width-32,'preview fits with 16px sides');assert.equal(Object.keys(await slots()).length,new Date(year,month,0).getDate(),'every date of the month is on the preview');
+ assert.match(await p.locator('#daypick-canvas').getAttribute('aria-label'),/0일 채움, 지금 1일/);
+ assert.equal(await p.locator('.daypick-photo').count(),3);assert.equal((await box('.daypick-grid')).x,16);assert.equal((await box('.daypick-day-head h2')).x,16);
+ assert.ok(await p.locator('.daypick-photo,.daypick-nav button').evaluateAll(b=>b.every(e=>e.getBoundingClientRect().height>=48)),'targets ≥48');
+ assert.equal(await p.getByRole('button',{name:'사진이 있는 이전 날'}).isDisabled(),true);assert.equal(await p.locator('.daypick-footer .primary').isDisabled(),true);
+ await p.waitForFunction(()=>[...document.querySelectorAll('.daypick-photo img')].every(i=>i.src.startsWith('data:image')));const emptyDay1=await pixel(1);
+ // 3. Pick → the photo appears on the calendar, then the next day with photos opens
  await p.locator('.daypick-photo').nth(1).click();assert.equal(await p.locator('.daypick-photo').nth(1).getAttribute('aria-pressed'),'true');
- await p.waitForFunction(()=>document.querySelector('.daypick-chip[aria-current=date]')?.dataset.day==='2');
- assert.equal(await p.locator('.daypick-chip[data-day="1"]').getAttribute('data-state'),'picked');assert.equal(await p.locator('.daypick-chip[data-day="1"] img').count(),1,'picked day shows its photo in the strip');
+ await p.waitForFunction(()=>document.querySelector('#daypick-canvas')?.getAttribute('aria-label').includes('1일 채움'));assert.notDeepEqual(await pixel(1),emptyDay1,'picked photo is drawn on day 1');
+ await p.waitForFunction(()=>document.querySelector('#daypick-title')?.textContent.startsWith('2일'));
  assert.equal(await p.locator('.daypick-photo').first().getAttribute('data-id'),'p2-3','favorites come first');assert.equal(await p.locator('.daypick-photo .daypick-fav').count(),1);
- if(width===390){await p.waitForTimeout(300);await p.screenshot({path:__dirname+'/day-picker-pick.png'})}
- await p.locator('.daypick-photo').first().click();await p.waitForFunction(()=>document.querySelector('.daypick-chip[aria-current=date]')?.dataset.day==='3');
- await p.getByRole('button',{name:'건너뛰기',exact:true}).click();await p.waitForFunction(()=>document.querySelector('.daypick-chip[aria-current=date]')?.dataset.day==='5');assert.equal(await p.locator('.daypick-chip[data-day="3"]').getAttribute('data-state'),'skipped');
+ if(width===390){await p.waitForTimeout(400);await p.screenshot({path:__dirname+'/day-picker-pick.png'})}
+ await p.locator('.daypick-photo').first().click();await p.waitForFunction(()=>document.querySelector('#daypick-title')?.textContent.startsWith('3일'));
+ await p.getByRole('button',{name:'사진이 있는 다음 날'}).click();await p.waitForFunction(()=>document.querySelector('#daypick-title')?.textContent.startsWith('5일'));
  assert.equal(await p.locator('.daypick-photo').last().getAttribute('data-id'),'p5-0','screenshots go last');
- await p.locator('.daypick-photo').nth(2).click();await p.waitForFunction(()=>document.querySelector('.daypick-chip[aria-current=date]')?.dataset.day==='9');
+ await p.locator('.daypick-photo').nth(2).click();await p.waitForFunction(()=>document.querySelector('#daypick-title')?.textContent.startsWith('9일'),null,{timeout:5000});
  assert.equal((await p.locator('.daypick-footer .primary').textContent()).trim(),'달력에 넣기 · 3일');
- // 4. Changing a picked day: tap its chip, tap the photo again to undo
- await p.locator('.daypick-chip[data-day="1"]').click();assert.equal(await p.locator('.daypick-photo[aria-pressed=true]').getAttribute('data-id'),'p1-1');await p.locator('.daypick-photo[aria-pressed=true]').click();assert.equal(await p.locator('.daypick-photo[aria-pressed=true]').count(),0);await p.waitForTimeout(600);assert.equal(await p.locator('.daypick-chip[aria-current=date]').getAttribute('data-day'),'1','undo does not jump away');assert.equal((await p.locator('.daypick-footer .primary').textContent()).trim(),'달력에 넣기 · 2일');
+ // 4. Tap a date on the calendar to jump; tap the picked photo again to undo
+ const s1=(await slots())[1];await p.mouse.click(s1.x,s1.y);await p.waitForFunction(()=>document.querySelector('#daypick-title')?.textContent.startsWith('1일'));
+ const s4=(await slots())[4];await p.mouse.click(s4.x,s4.y);await p.waitForTimeout(200);assert.ok((await p.locator('#daypick-title').textContent()).startsWith('1일'),'a date without photos does not open');
+ assert.equal(await p.locator('.daypick-photo[aria-pressed=true]').getAttribute('data-id'),'p1-1');await p.locator('.daypick-photo[aria-pressed=true]').click();assert.equal(await p.locator('.daypick-photo[aria-pressed=true]').count(),0);await p.waitForTimeout(700);assert.ok((await p.locator('#daypick-title').textContent()).startsWith('1일'),'undo does not jump away');assert.equal((await p.locator('.daypick-footer .primary').textContent()).trim(),'달력에 넣기 · 2일');
+ await p.waitForFunction(()=>document.querySelector('#daypick-canvas')?.getAttribute('aria-label').includes('2일 채움'));
  // 5. Leaving with picks asks first
  await p.getByRole('button',{name:'뒤로',exact:true}).click();await p.getByText('사진 고르기를 그만할까요?').waitFor();await p.getByRole('button',{name:'계속 고르기',exact:true}).click();assert.equal(await p.evaluate(()=>window.__sofar.page),'daypick');
  // 6. Commit → calendar with the picked photos on their days
@@ -49,8 +54,8 @@ for(const [width,height] of [[390,844],[320,568]]){const ctx=await browser.newCo
  assert.deepEqual(pr.days,[2,5]);assert.equal(pr.count,2);assert.deepEqual(pr.keys,[`${year}-${String(month).padStart(2,'0')}-02`,`${year}-${String(month).padStart(2,'0')}-05`]);
  // 7. From the editor: 사진 추가 → picker (already allowed); a filled day is marked and replaced when re-picked
  const before=await p.evaluate(()=>window.__sofar.project.placements[2].assetId);
- await p.locator('.production-toolbar [data-action=day-picker]').click();await p.locator('.daypick-photo').first().waitFor();assert.equal(await p.locator('.daypick-chip[aria-current=date]').getAttribute('data-day'),'1');
- await p.locator('.daypick-chip[data-day="2"]').click();assert.match(await p.locator('.daypick-day-head p').textContent(),/이미 넣은 사진이 있어요/);await p.locator('.daypick-photo').nth(4).click();
+ await p.locator('.production-toolbar [data-action=day-picker]').click();await p.locator('.daypick-photo').first().waitFor();await p.waitForFunction(()=>document.querySelector('#daypick-title')?.textContent.startsWith('1일'));await p.waitForFunction(()=>!!window.__sofar.dayPickSlots);
+ const s2=(await slots())[2];await p.mouse.click(s2.x,s2.y);await p.waitForFunction(()=>document.querySelector('#daypick-title')?.textContent.startsWith('2일'));assert.match(await p.locator('.daypick-day-head p').textContent(),/이미 넣은 사진이 있어요/);await p.locator('.daypick-photo').nth(4).click();
  await p.locator('.daypick-footer .primary').click();await p.waitForFunction(()=>window.__sofar.page==='studio'&&!window.__sofar.busy);
  const after=await p.evaluate(()=>({id:window.__sofar.project.placements[2].assetId,n:window.__sofar.project.photos.length,projects:window.__sofar.projects.length}));assert.notEqual(after.id,before,'re-picked photo becomes that day’s photo');assert.equal(after.n,3);assert.equal(after.projects,1,'adds to the same calendar');
  // 8. Saving in the app goes through the native share sheet
