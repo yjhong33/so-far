@@ -670,3 +670,51 @@ input[type=checkbox],input[type=range]{transition:background-color .16s ease,bor
 .daypick-nav .icon-button{width:48px;height:48px;min-width:48px;padding:12px;color:var(--text)}
 .daypick-nav .icon-button:disabled{opacity:.3}
 @media(max-height:620px){.daypick-day{padding-top:16px}.daypick-day-head{margin-bottom:8px}.daypick-day-head h2{font-size:20px;line-height:28px}}
+/* iOS-style motion: one easing family (UIKit-like deceleration), springs for things the finger lets go of. */
+:root{--ease-out:cubic-bezier(.32,.72,0,1);--ease-in:cubic-bezier(.4,0,1,1);--spring:cubic-bezier(.34,1.4,.64,1);--dur-fast:.18s;--dur:.32s;--dur-slow:.44s}
+@keyframes m-drop-in{from{opacity:0;transform:translateY(-24px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes m-toast-out{to{opacity:0;transform:translateY(-16px) scale(.98)}}
+#toast{border-radius:16px;background:#33393fe6;-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);box-shadow:0 10px 30px #0006}
+#toast.arrive{animation:m-drop-in .46s var(--spring) both}
+#toast.leaving{animation:m-toast-out .24s var(--ease-in) both}
+.scrim.entering>.sheet{animation-duration:.44s}
+.decision-card{animation:m-pop-in .3s var(--spring) both}
+/* Editor drag: the photo itself lifts, follows the finger 1:1 and settles into the cell. */
+.drag-lift{position:fixed;left:0;top:0;z-index:100;pointer-events:none;transform-origin:0 0;will-change:transform}
+.drag-lift-card{width:100%;height:100%;border-radius:10px;overflow:hidden;background:#2b2f34;box-shadow:0 16px 36px #000a,0 0 0 1px #ffffff26;transition:transform .2s var(--ease-out),opacity .2s ease,box-shadow .2s ease;animation:drag-lift-in .34s var(--spring) both}
+.drag-lift-card img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
+.drag-lift-label{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);white-space:nowrap;padding:4px 12px;border-radius:999px;background:#151719e6;color:var(--text);font-size:13px;line-height:20px;box-shadow:0 4px 14px #0006;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:opacity .16s ease,background-color .16s ease}
+.drag-lift.no-target .drag-lift-card{transform:scale(.92);opacity:.85}
+.drag-lift.to-trash .drag-lift-card{transform:scale(.7);box-shadow:0 0 0 2px #e0786c,0 10px 24px #0008}
+.drag-lift.to-trash .drag-lift-label{background:#8c2f26f0}
+@keyframes drag-lift-in{from{transform:scale(.7);opacity:.5}}
+.drag-source{position:fixed;left:0;top:0;z-index:89;pointer-events:none;border-radius:4px;background:#0c0d0e99;box-shadow:inset 0 0 0 1px #ffffff33;animation:m-fade-in .2s ease both}
+.drag-target{left:0!important;top:0!important;border-radius:6px;opacity:0;transition:transform .2s var(--ease-out),width .2s var(--ease-out),height .2s var(--ease-out),opacity .14s ease}
+.drag-target.shown{opacity:1}
+.drag-target.occupied{border-color:#f2d9a0;background:#f2d9a022}
+.drag-trash.leaving{opacity:0;transform:translateY(16px);transition:opacity .2s ease,transform .22s var(--ease-in)}
+.drag-trash-icon{transition:transform .3s var(--spring),background .16s,color .16s}
+.card-drag-ghost{transition:transform .3s var(--spring),opacity .15s;animation:drag-lift-in .34s var(--spring) both}
+/* No iOS image callout or text selection on photo surfaces. */
+img,canvas,.daypick-photo,.unplaced-thumbnails button,.day-photos button,.collection-screen button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+@media(prefers-reduced-motion:reduce){#toast.arrive,#toast.leaving,.decision-card,.drag-lift-card,.drag-source,.card-drag-ghost{animation:none!important}.drag-lift-card,.drag-target,.drag-trash.leaving,.drag-trash-icon{transition:none}}
+/* Day picker: pick pops, the photo flies into its calendar cell, days slide with the finger, long-press previews. */
+.daypick-day{touch-action:pan-y;will-change:transform}
+.daypick-photo.just-picked{animation:daypick-pop .42s var(--spring) both}
+.daypick-photo.just-picked .daypick-check{animation:daypick-check .36s var(--spring) both}
+@keyframes daypick-pop{0%{transform:scale(.92)}100%{transform:none}}
+@keyframes daypick-check{0%{transform:scale(.4)}100%{transform:none}}
+.daypick-photo img{transition:transform .28s var(--ease-out),border-radius .28s var(--ease-out)}
+.daypick-photo::after{transition:box-shadow .2s var(--ease-out)}
+.daypick-fly{position:fixed;left:0;top:0;z-index:60;object-fit:cover;pointer-events:none;transform-origin:0 0;will-change:transform}
+.daypick-peek{position:fixed;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:#0b0c0db8;-webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%);animation:m-fade-in .26s ease both}
+.daypick-peek-card{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;max-width:540px}
+.daypick-peek-photo{overflow:hidden;border-radius:14px;background:var(--surface);box-shadow:0 24px 60px #000b}
+.daypick-peek-photo img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
+.daypick-peek-actions{display:flex;flex-direction:column;gap:8px;width:min(100%,343px);animation:daypick-peek-up .4s .06s var(--ease-out) both}
+.daypick-peek-actions p{margin:0;text-align:center;font-size:14px;line-height:20px;color:var(--muted)}
+.daypick-peek-actions .primary{margin:0}
+@keyframes daypick-peek-up{from{opacity:0;transform:translateY(12px)}}
+.daypick-peek.leaving{animation:m-fade-out .3s ease both;pointer-events:none}
+.daypick-peek.leaving .daypick-peek-actions{animation:m-fade-out .14s ease both}
+@media(prefers-reduced-motion:reduce){.daypick-photo.just-picked,.daypick-photo.just-picked .daypick-check,.daypick-peek,.daypick-peek-actions,.daypick-peek.leaving{animation:none!important}.daypick-photo img,.daypick-photo::after{transition:none}}
