@@ -1,3 +1,17 @@
+# Current verification — tap the calendar preview to see it large (2026-12-15)
+
+Owner feedback: the small preview makes it hard to tell which photo went where; tapping it should show it large.
+- The day-picker preview is now one button ("…미리 보기. N일 채움, 지금 M일. 눌러서 크게 보기"). A small "눌러서 크게 보기" label sits on it until the first use (`lookback.previewHint` in localStorage). No magnifier icon or zoom button.
+- Tapping opens a full-screen dialog "M월 달력" (닫기 on the right, title on the 16px line, 48px target) with the same renderer at up to 3× pixel density. Landscape calendars (3:2, 16:9) are turned 90° when that is ≥1.2× larger on a portrait screen (3:2 at 390×844: 358×239 → 358×537), with the hint "휴대폰을 옆으로 돌려서 보세요". Portrait ratios are shown upright (9:16, 4:5 checked).
+- Direct pinch (and mouse wheel) zooms 1–4× around the fingers; one finger pans when zoomed. Tapping a date with photos closes the view and opens that day; a date without photos keeps the view open and says so. Escape / 닫기 / back close it; focus returns to the preview; #app is inert while open; reduced motion skips the fade.
+- Tapping the small preview no longer jumps to a date (‹ › and the large view do that).
+tests/day-picker.cjs updated: hint shown once, dialog name, enlarged area ≥1.4× the preview, landscape rotation, 16px title, 48px close, all dates mapped on the turned canvas, wheel zoom, Escape restores focus and inert, date without photos keeps it open, date tap jumps, 닫기. Unit 44/44; all 15 browser tests pass. Screens checked: 9:16 and 4:5 at 390×844, 3:2 at 390×844 and 320×568.
+NOT RUN: iPhone/WKWebView pinch and rotation feel, Xcode build.
+
+Exact deployment marker: `sofar-shell-20261215-daypick-zoom`.
+
+---
+
 # Current verification — day picker shows the whole calendar (2026-12-15)
 
 Owner feedback: show the whole calendar while picking so the overall design is visible.
