@@ -5,6 +5,7 @@
   "backgroundColor": "#151719",
   "ios": {
     "contentInset": "never",
-    "backgroundColor": "#151719"
+    "backgroundColor": "#151719",
+    "allowsLinkPreview": false
   }
 }

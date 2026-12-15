@@ -11,13 +11,20 @@ const shots=process.env.SHOTS,sleep=ms=>new Promise(r=>setTimeout(r,ms));
   const {geometry}=await import('../src/core.js'),pr=await p.evaluate(()=>window.__sofar.project),c=p.locator('[data-scene]'),dim=await c.evaluate(c=>({w:c.width,h:c.height})),box=await c.boundingBox(),g=geometry(pr,dim.w,dim.h),s=g.slots.find(s=>s.day===2);
   const a={x:box.x+(dim.w*(1-g.scale)/2+(s.x+s.w/2)*g.scale)/dim.w*box.width,y:box.y+(g.top+(s.y+s.h/2)*g.scale)/dim.h*box.height};
   await touch('touchStart',a);await glide(a,{x:a.x+30,y:a.y+40},3);await p.locator('.drag-trash').waitFor();const t=await trashCenter();assert.ok(t.y+32<=size.height&&t.y>size.height*.6,'trash near bottom');
-  await glide({x:a.x+30,y:a.y+40},t);assert.ok(await p.locator('.drag-trash.active').count(),'trash highlighted');assert.match(await p.locator('.drag-preview').textContent(),/삭제/);
+  await glide({x:a.x+30,y:a.y+40},t);assert.ok(await p.locator('.drag-trash.active').count(),'trash highlighted');assert.match(await p.locator('.drag-lift-label').textContent(),/삭제/);
   if(shots)await p.screenshot({path:`${shots}/photo-${size.width}.png`});
-  await touch('touchEnd');await p.waitForFunction(()=>!window.__sofar.project.placements[2]);assert.equal(await p.locator('.drag-trash').count(),0);
+  await touch('touchEnd');await p.waitForFunction(()=>!window.__sofar.project.placements[2]);await p.waitForFunction(()=>!document.querySelector('.drag-trash,.drag-lift'),null,{timeout:2000});
   assert.equal(await p.evaluate(()=>window.__sofar.project.photos.some(a=>a.assetId==='qa-photo')),false);
   await p.getByRole('button',{name:'실행 취소',exact:true}).click();await p.waitForFunction(()=>window.__sofar.project.placements[2]?.assetId==='qa-photo');
   // Dropping elsewhere does not delete.
   await touch('touchStart',a);await glide(a,{x:a.x+5,y:a.y-60},4);await touch('touchEnd');await sleep(300);assert.equal(await p.evaluate(()=>window.__sofar.projects[0].photos.length),2);
+  // Moving to another day: the photo itself lifts (label, source hole, target cell), then settles without a toast.
+  await sleep(500);{const s9=g.slots.find(s=>s.day===9),b9={x:box.x+(dim.w*(1-g.scale)/2+(s9.x+s9.w/2)*g.scale)/dim.w*box.width,y:box.y+(g.top+(s9.y+s9.h/2)*g.scale)/dim.h*box.height};
+   await touch('touchStart',a);await glide(a,b9,8);await p.locator('.drag-lift').waitFor();assert.equal((await p.locator('.drag-lift-label').textContent()).trim(),'9일로 이동');assert.equal(await p.locator('.drag-source').count(),1);assert.ok(await p.locator('.drag-target.shown').count());
+   const lb=await p.locator('.drag-lift').boundingBox();assert.ok(lb.y+lb.height<=b9.y,'lifted photo stays above the finger');if(shots)await p.screenshot({path:`${shots}/lift-${size.width}.png`});
+   await touch('touchEnd');await p.waitForFunction(()=>window.__sofar.project.placements[9]?.assetId==='qa-photo'&&!window.__sofar.project.placements[2]);await p.waitForFunction(()=>!document.querySelector('.drag-lift,.drag-source,.drag-target'),null,{timeout:2000});
+   assert.ok(!/옮겼/.test(await p.locator('#toast').textContent()),'no popup after a move');assert.match(await p.locator('#drag-live').textContent(),/9일로 옮겼어요/);assert.ok(await p.evaluate(()=>['light','select'].every(k=>window.__sofarHaptics.includes(k))));
+   await p.getByRole('button',{name:'실행 취소',exact:true}).click();await p.waitForFunction(()=>window.__sofar.project.placements[2]?.assetId==='qa-photo')}
   // 2) Home card: long-press → trash → confirm → cancel keeps it.
   await goHome(p);const item=p.locator('.home-recent-item');await p.waitForFunction(()=>document.querySelector('.home-recent-item canvas')?.width>0);const ib=await item.boundingBox(),h={x:ib.x+40,y:ib.y+ib.height/2};
   await touch('touchStart',h);await sleep(500);await p.locator('.card-drag-ghost').waitFor();const t2=await trashCenter();await glide(h,t2);assert.ok(await p.locator('.card-drag-ghost.over-trash').count());

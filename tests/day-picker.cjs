@@ -78,6 +78,33 @@ for(const [width,height] of [[390,844],[320,568]]){const ctx=await browser.newCo
  assert.deepEqual(errors,[]);checks.push(`${width}x${height} ok`);await ctx.close()}
 // 9. Denied access: explain and offer Settings, plus the manual file picker
 {const ctx=await browser.newContext({viewport:{width:390,height:844}});await ctx.addInitScript(()=>{localStorage.setItem('sofar.intro.v3','done');localStorage.setItem('mock.status','denied')});await ctx.addInitScript(mock);const p=await ctx.newPage();await p.goto(BASE);await p.waitForFunction(()=>window.__sofar?.page==='home');await p.locator('.home-calendar-picker').click();await p.getByRole('heading',{name:'사진 보관함 접근이 꺼져 있어요'}).waitFor();await p.getByRole('button',{name:'설정 열기',exact:true}).click();assert.ok(await p.evaluate(()=>window.__lookbackPhotosMock.calls.includes('settings')));assert.equal(await p.locator('.daypick-files input[type=file]').count(),1);await p.screenshot({path:__dirname+'/day-picker-denied.png'});checks.push('denied state ok');await ctx.close()}
+// 11. Touch (iPhone-like): swipe between days, the day follows the finger; long-press opens a preview instead of the system image menu
+{const ctx=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});await ctx.addInitScript(()=>{localStorage.setItem('sofar.intro.v3','done');localStorage.setItem('mock.status','authorized')});await ctx.addInitScript(mock);const p=await ctx.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
+ await p.goto(BASE);await p.waitForFunction(()=>window.__sofar?.page==='home');await p.locator('.home-calendar-picker').click();await p.locator('.daypick-grid .daypick-photo').first().waitFor();await p.waitForFunction(()=>[...document.querySelectorAll('.daypick-photo img')].every(i=>i.src.startsWith('data:image')));
+ const cdp=await ctx.newCDPSession(p),touch=(type,pt)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pt?[{...pt,id:1}]:[]}),wait=ms=>new Promise(r=>setTimeout(r,ms)),title=()=>p.locator('#daypick-title').textContent();
+ const sb=await p.locator('#daypick-day').boundingBox(),y=sb.y+sb.height*.6;
+ // swipe left → next day with photos (2일)
+ await touch('touchStart',{x:300,y});for(let i=1;i<=6;i++){await touch('touchMove',{x:300-i*30,y});await wait(16)}
+ assert.ok(await p.locator('#daypick-day').evaluate(e=>new DOMMatrix(getComputedStyle(e).transform).m41<-100),'the day follows the finger');
+ await touch('touchEnd');await p.waitForFunction(()=>document.querySelector('#daypick-title')?.textContent.startsWith('2일'));
+ // short swipe right springs back on the same day
+ await wait(500);await touch('touchStart',{x:100,y});await touch('touchMove',{x:120,y});await wait(60);await touch('touchMove',{x:140,y});await wait(200);await touch('touchEnd');await wait(500);assert.ok((await title()).startsWith('2일'),'a short swipe springs back');
+ // swipe right → previous day; swiping past the first day only rubber-bands
+ await touch('touchStart',{x:100,y});for(let i=1;i<=6;i++){await touch('touchMove',{x:100+i*30,y});await wait(16)}await touch('touchEnd');await p.waitForFunction(()=>document.querySelector('#daypick-title')?.textContent.startsWith('1일'));
+ await wait(500);await touch('touchStart',{x:100,y});for(let i=1;i<=6;i++){await touch('touchMove',{x:100+i*30,y});await wait(16)}assert.ok(await p.locator('#daypick-day').evaluate(e=>new DOMMatrix(getComputedStyle(e).transform).m41<80),'rubber-band at the first day');await touch('touchEnd');await wait(500);assert.ok((await title()).startsWith('1일'));
+ assert.ok(await p.evaluate(()=>window.__sofarHaptics.includes('select')),'day change ticks');
+ // long-press a photo → preview dialog; it does not pick; 고르기 picks
+ await p.waitForFunction(()=>[...document.querySelectorAll('.daypick-photo img')].every(i=>i.src.startsWith('data:image')));const tb=await p.locator('.daypick-photo').nth(1).boundingBox(),tc={x:tb.x+tb.width/2,y:tb.y+tb.height/2};
+ await touch('touchStart',tc);await wait(650);const peek=p.getByRole('dialog');await peek.waitFor();await touch('touchEnd');await wait(450);
+ assert.equal(await p.locator('.daypick-photo[aria-pressed=true]').count(),0,'long-press does not pick');assert.equal(await peek.count(),1,'preview stays after release');assert.match(await peek.textContent(),/이 사진 고르기/);
+ assert.ok((await p.locator('.daypick-peek-photo').boundingBox()).width>tb.width*2,'preview is large');assert.equal(await p.evaluate(()=>document.querySelector('#app').inert),true);assert.ok(await p.evaluate(()=>window.__sofarHaptics.includes('medium')));
+ await p.screenshot({path:__dirname+'/day-picker-peek.png'});
+ await p.keyboard.press('Escape');await peek.waitFor({state:'detached'});assert.equal(await p.locator('.daypick-photo[aria-pressed=true]').count(),0);
+ await touch('touchStart',tc);await wait(650);await peek.waitFor();await touch('touchEnd');await wait(450);await p.getByRole('button',{name:'이 사진 고르기',exact:true}).click();await peek.waitFor({state:'detached'});
+ await p.waitForFunction(()=>document.querySelector('.daypick-photo[aria-pressed=true]')?.dataset.id==='p1-1'||document.querySelector('#daypick-title')?.textContent.startsWith('2일'));assert.ok(await p.evaluate(()=>window.__sofarHaptics.includes('light')),'pick taps lightly');
+ await p.waitForFunction(()=>document.querySelector('.daypick-preview-button')?.getAttribute('aria-label').includes('1일 채움'));await p.waitForFunction(()=>!document.querySelector('.daypick-fly'),null,{timeout:2000});
+ assert.equal(await p.locator('.daypick-photo img').first().evaluate(i=>getComputedStyle(i).webkitTouchCallout||getComputedStyle(i).getPropertyValue('-webkit-touch-callout')||'none'),'none');
+ assert.deepEqual(errors,[]);checks.push('touch swipe/peek ok');await ctx.close()}
 // 10. Plain browser (no native plugin): the home calendar still opens the file picker
 {const ctx=await browser.newContext({viewport:{width:390,height:844}});await ctx.addInitScript(()=>localStorage.setItem('sofar.intro.v3','done'));const p=await ctx.newPage();await p.goto(BASE);await p.waitForFunction(()=>window.__sofar?.page==='home');const chooser=p.waitForEvent('filechooser');await p.locator('.home-calendar-picker').click();await(await chooser).setFiles([]);assert.equal(await p.evaluate(()=>window.__sofar.page),'home');checks.push('web keeps the file picker');await ctx.close()}
 await browser.close();console.log(checks)})().catch(e=>{console.error(e);process.exit(1)});

@@ -1,3 +1,19 @@
+# Current verification — iOS-like motion and haptics (2026-12-15)
+
+Owner feedback: moving a photo and the popup shown while holding a photo feel stiff; make motion feel like iOS.
+- Editor drag (calendar photo or tray photo): the text popup card (rebuilt on every target change, images reloading) is replaced by the photo itself lifting (spring scale-in, shadow) and following the finger 1:1 above the touch point, with a small label pill ("9일로 이동" / "9일 사진과 바꾸기" / "놓으면 삭제"). The source cell dims, the target outline glides between cells, the trash fades/springs. On drop the photo settles into the target cell (280ms UIKit-like deceleration), springs back to its origin when dropped nowhere, or shrinks into the trash. The move toast is replaced by a screen-reader announcement; the delete toast (with undo) stays.
+- Day picker: a pick pops the tile and check (spring), the photo flies into its calendar cell before the preview repaints, then the next day slides in (old content out 150ms, new in 360ms, direction-aware). Days can be swiped left/right with the finger (rubber-band at the ends, velocity or 64px threshold; edge back-swipe zone left alone). Long-press (450ms) opens a blurred preview of the photo (from the tile, larger native image loaded) with the date/time and one action "이 사진 고르기"/"선택 취소"; release does not dismiss or press it; tap outside / Escape / back closes back into the tile.
+- iOS system image callout and text selection are off on photo surfaces; Capacitor `ios.allowsLinkPreview: false`.
+- Haptics via @capacitor/haptics 9.0.0 (iPhone app only; silent on the web): light on lift/pick/drop, selection tick on target or day change, medium on trash/long-press, success on delete and when every day is picked.
+- Motion tokens unified: ease-out cubic-bezier(.32,.72,0,1), spring cubic-bezier(.34,1.4,.64,1), 180/320/440ms; toast is a blurred material that springs down and lifts away; confirm dialog pops with a spring. All new motion respects prefers-reduced-motion.
+Tests: unit 44/44; all 15 browser tests pass. day-picker.cjs adds an iPhone-like touch block (swipe follows the finger, short swipe springs back, rubber-band, long-press preview stays after release and does not pick, 고르기 picks, haptics recorded, no callout). drag-trash.cjs adds a move: lift label, source hole, target outline, lift above the finger, settle, no move toast, announcement, haptics. `npx cap sync ios` registers CapacitorHaptics in CapApp-SPM.
+Pre-existing: tests/polish-v6.cjs and tests/touch-drag.cjs already fail on main (they wait for a removed home file input); not changed.
+NOT RUN: iPhone feel of springs/haptics, Swift build of the haptics package.
+
+Exact deployment marker: `sofar-shell-20261215-ios-motion`.
+
+---
+
 # Current verification — large calendar view: zoom only, no rotation (2026-12-15)
 
 Owner feedback: do not turn the calendar; just enlarge it.
