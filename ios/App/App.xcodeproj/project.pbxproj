@@ -141,6 +141,7 @@
 			buildRules = (
 			);
 			dependencies = (
+				929C0D6D70CD432088E43840 /* PBXTargetDependency */,
 			);
 		};
 /* End PBXNativeTarget section */
@@ -156,6 +157,9 @@
 						CreatedOnToolsVersion = 9.2;
 						LastSwiftMigration = 1100;
 						ProvisioningStyle = Automatic;
+					};
+					C17B285376BC4772A57ECAB3 = {
+						TestTargetID = 504EC3031FED79650016851F;
 					};
 				};
 			};
@@ -485,6 +489,24 @@
 			productName = "CapApp-SPM";
 		};
 /* End XCSwiftPackageProductDependency section */
+
+/* Begin PBXTargetDependency section */
+		929C0D6D70CD432088E43840 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 504EC3031FED79650016851F /* App */;
+			targetProxy = 0CC7614CFE1A41AC90328684 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXContainerItemProxy section */
+		0CC7614CFE1A41AC90328684 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 504EC3031FED79650016851F;
+			remoteInfo = App;
+		};
+/* End PBXContainerItemProxy section */
 	};
 	rootObject = 504EC2FC1FED79650016851F /* Project object */;
 }
