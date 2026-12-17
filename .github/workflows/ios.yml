@@ -1,0 +1,41 @@
+name: Lookback iOS
+on:
+  push:
+    paths: ['ios/**', 'native/lookback-photos/**', 'src/**', 'scripts/ios/**', 'package*.json', 'capacitor.config.json', 'build.mjs', '.github/workflows/ios.yml']
+  pull_request:
+    paths: ['ios/**', 'native/lookback-photos/**', 'src/**', 'scripts/ios/**', 'package*.json', 'capacitor.config.json', 'build.mjs', '.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  simulator-and-archive:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Choose installed Xcode 26 or newer
+        run: |
+          XCODE_PATH=$(find /Applications -maxdepth 1 -name 'Xcode_2*.app' | sort | tail -1)
+          if [ -n "$XCODE_PATH" ]; then sudo xcode-select -s "$XCODE_PATH/Contents/Developer"; fi
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run ios:sync
+      - run: scripts/ios/verify.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lookback-ios-${{ github.sha }}
+          path: |
+            .build/ios/*.zip
+            .build/ios/*.log
+            .build/ios/*.png
+          retention-days: 14
