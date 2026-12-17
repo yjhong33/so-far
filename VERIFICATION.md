@@ -1,3 +1,17 @@
+# Current verification — video export fallbacks for iPhone (2026-12-17)
+
+Report: "영상이 안만들어져". Not reproducible in Chromium (all video tests pass), so the fix targets iPhone failure points without iPhone access:
+- iPhone/iPad (Safari or the app's WKWebView): video starts at 1080p (`formats`), not 4K (`imageFormats`, 2160×3840 for 9:16); desktop keeps 4K first. No background video pre-encode on iPhone (it started a 4K encode right after opening the editor).
+- `encodeVideo` tries each size in order (4K → 1080p → 720p on desktop; 1080p → 720p on iPhone) and retries smaller when configure/encode fails. If WebCodecs is missing or every size fails, it records the canvas in real time with MediaRecorder at 1080p (MP4 where supported, else WebM). If nothing works the toast says "영상을 만들지 못했어요 … (size Error: message)" so the cause can be reported. Empty outputs (<1KB) count as failures. Bitrate 0.25 → 0.2 bits/pixel/frame (min 8 Mbps).
+- iPhone app: videos over 2MB go to native code in 3MB base64 pieces (`appendFile`, new in LookbackPhotos Swift) and `shareFile` shares the written file; an older app build without `appendFile` falls back to the single-message path.
+- File names use the real type (.mp4/.webm); preview/sheet treat any video/* output as video.
+New tests/video-fallback.cjs (Chromium, ffprobe): iPhone UA → H.264 1080×1920 with no pre-encode; 4K configure failure → 1080×1920; no VideoEncoder → MediaRecorder MP4 H.264 1080×1920; nothing available → clear error; app share in 5 pieces that add up to the exact file size. Unit 44/44; all 16 browser tests pass.
+NOT RUN: iPhone Safari/WKWebView encoding, Swift build of `appendFile`.
+
+Exact deployment marker: `sofar-shell-20261217-video-fallback`.
+
+---
+
 # Current verification — calendar scale between the original and the enlarged one (2026-12-17)
 
 Owner feedback after the enlargement: "조금 더 작게".

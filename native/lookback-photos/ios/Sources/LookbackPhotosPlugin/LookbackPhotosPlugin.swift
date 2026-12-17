@@ -7,6 +7,7 @@ import UIKit
 ///
 /// - `monthPhotos` lists the photos taken in one month, grouped by the device's local day.
 /// - `thumbnails` / `image` read pixels on demand; nothing is copied until the user picks a photo.
+/// - `appendFile` writes a large file (video) to the temporary folder in base64 pieces.
 /// - `shareFile` hands a finished calendar image or video to the system share sheet.
 /// All work stays on the device. No method sends photos anywhere.
 @objc(LookbackPhotosPlugin)
@@ -21,6 +22,7 @@ public class LookbackPhotosPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "image", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "manageLimited", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openSettings", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "appendFile", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shareFile", returnType: CAPPluginReturnPromise)
     ]
 
@@ -205,21 +207,57 @@ public class LookbackPhotosPlugin: CAPPlugin, CAPBridgedPlugin {
 
     // MARK: Share
 
-    /// Writes the file to the app's temporary folder and opens the share sheet
-    /// (Save Image / Save Video / Instagram ...).
-    @objc func shareFile(_ call: CAPPluginCall) {
-        guard let base64 = call.getString("data"), let data = Data(base64Encoded: base64) else {
-            call.reject("공유할 파일이 없어요.")
-            return
-        }
+    private func shareURL(_ call: CAPPluginCall) -> URL {
         let rawName = call.getString("filename") ?? "Lookback"
         let name = rawName.replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: ":", with: "-")
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
+        return FileManager.default.temporaryDirectory.appendingPathComponent(name)
+    }
+
+    /// Appends one base64 piece to a file in the temporary folder (`reset` starts a new file).
+    /// Large videos go through here so no single bridge message holds the whole file.
+    @objc func appendFile(_ call: CAPPluginCall) {
+        guard let base64 = call.getString("data"), let data = Data(base64Encoded: base64) else {
+            call.reject("파일 조각이 비어 있어요.")
+            return
+        }
+        let url = shareURL(call)
         do {
-            try? FileManager.default.removeItem(at: url)
-            try data.write(to: url, options: .atomic)
+            if call.getBool("reset") ?? false {
+                try? FileManager.default.removeItem(at: url)
+            }
+            if FileManager.default.fileExists(atPath: url.path) {
+                let handle = try FileHandle(forWritingTo: url)
+                defer { try? handle.close() }
+                try handle.seekToEnd()
+                try handle.write(contentsOf: data)
+            } else {
+                try data.write(to: url)
+            }
+            let size = ((try? FileManager.default.attributesOfItem(atPath: url.path))?[.size] as? NSNumber)?.intValue ?? 0
+            call.resolve(["size": size])
         } catch {
             call.reject("파일을 준비하지 못했어요.")
+        }
+    }
+
+    /// Writes the file to the app's temporary folder (or uses the one `appendFile` built)
+    /// and opens the share sheet (Save Image / Save Video / Instagram ...).
+    @objc func shareFile(_ call: CAPPluginCall) {
+        let url = shareURL(call)
+        if let base64 = call.getString("data") {
+            guard let data = Data(base64Encoded: base64) else {
+                call.reject("공유할 파일이 없어요.")
+                return
+            }
+            do {
+                try? FileManager.default.removeItem(at: url)
+                try data.write(to: url, options: .atomic)
+            } catch {
+                call.reject("파일을 준비하지 못했어요.")
+                return
+            }
+        } else if !FileManager.default.fileExists(atPath: url.path) {
+            call.reject("공유할 파일이 없어요.")
             return
         }
         DispatchQueue.main.async {
