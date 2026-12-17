@@ -1,3 +1,4 @@
+import {nativeMovieAvailable,encodeNativeMovie} from './nativeVideo.js';
 import {Muxer,ArrayBufferTarget} from 'mp4-muxer';
 import {formats,imageFormats,videoTiming} from './core.js';
 import {createExportSession} from './render.js';
@@ -13,7 +14,7 @@ async function configFor([width,height]){
 }
 function recordType(){if(!globalThis.MediaRecorder||!globalThis.HTMLCanvasElement?.prototype.captureStream)return null;return ['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch{return false}})||null}
 // True when some way of making a video exists in this browser.
-export async function videoConfig(ratio){for(const size of videoSizes(ratio)){const c=await configFor(size);if(c)return c}return recordType()?{recorder:true}:null}
+export async function videoConfig(ratio){if(await nativeMovieAvailable())return {native:true};for(const size of videoSizes(ratio)){const c=await configFor(size);if(c)return c}return recordType()?{recorder:true}:null}
 const abort=()=>new DOMException('출력을 취소했습니다.','AbortError');
 async function encodeWith(p,config,{progress,cancelled}){
  const session=await createExportSession(p,{cancelled}),{width,height}=config,canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
@@ -40,6 +41,7 @@ async function recordWith(p,[width,height],{progress,cancelled}){
  finally{stream?.getTracks().forEach(t=>t.stop());canvas.remove();session.close()}
 }
 export async function encodeVideo(p,{progress=()=>{},cancelled=()=>false}={}){
+ if(await nativeMovieAvailable())return encodeNativeMovie(p,{progress,cancelled});
  const errors=[],sizes=videoSizes(p.ratio),opts={progress,cancelled};
  for(const size of sizes){const config=await configFor(size);if(!config)continue;try{return await encodeWith(p,config,opts)}catch(e){if(e?.name==='AbortError'||cancelled())throw e;errors.push(`${size[0]}×${size[1]} ${e?.name||'Error'}: ${e?.message||e}`);console.warn('video encode failed',size,e)}}
  if(recordType()){try{return await recordWith(p,formats[p.ratio]||sizes.at(-1),opts)}catch(e){if(e?.name==='AbortError'||cancelled())throw e;errors.push(`record ${e?.name||'Error'}: ${e?.message||e}`);console.warn('video record failed',e)}}

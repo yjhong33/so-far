@@ -22,6 +22,8 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>새로 찍은 사진을 달력이나 배경에 넣을 때 카메라를 사용해요.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>달력에 넣을 사진을 찍은 날짜별로 모아 보여주기 위해 사진 보관함을 읽어요. 사진은 이 기기 밖으로 보내지 않아요.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

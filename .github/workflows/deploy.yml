@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npm test
@@ -93,7 +93,7 @@ jobs:
           if(!base)throw Error('Missing deployment URL');
           for(let attempt=0;attempt<12;attempt++){
             try{
-              for(const [path,marker] of [['/','sofar-app'],['/app.js','save-one'],['/sw.js','sofar-shell-20261217-video-fallback'],['/manifest.webmanifest','standalone']]){
+              for(const [path,marker] of [['/','sofar-app'],['/app.js','save-one'],['/sw.js','lookback-shell-ios-release-v1'],['/manifest.webmanifest','Lookback'],['/support.html','yongju5138@gmail.com'],['/privacy.html','Lookback']]){
                 const response=await fetch(new URL(path,base),{signal:AbortSignal.timeout(15000)});
                 if(!response.ok||!(await response.text()).includes(marker))throw Error('Public file verification failed: '+path);
               }
