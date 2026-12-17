@@ -6,3 +6,5 @@ copyFileSync('node_modules/exifr/LICENSE','dist/EXIFR-LICENSE.txt');
 // Design-review route is a separate sample-data prototype, not PhotoKit access.
 const {cpSync}=await import('node:fs');cpSync('src/design-review','dist/design-review',{recursive:true});
 await build({entryPoints:['src/design-review/app.js'],outfile:'dist/design-review/app.js',bundle:true,minify:true,format:'esm',target:['safari17','chrome110']});
+
+for(const name of ['privacy','support'])copyFileSync('src/legal/'+name+'.html','dist/'+name+'.html');

@@ -1,13 +1,14 @@
 {
   "name": "so-far-monthly-pwa",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
     "test": "node --test tests/*.test.mjs",
-    "ios": "npm run build && cap sync ios && cap open ios",
-    "ios:sync": "npm run build && cap sync ios"
+    "ios": "npm run ios:sync && cap open ios",
+    "ios:sync": "npm run build && cap sync ios && node scripts/ios/prepare-assets.mjs",
+    "ios:verify": "npm run ios:sync && scripts/ios/verify.sh"
   },
   "dependencies": {
     "@capacitor/core": "9.2.0",
@@ -20,5 +21,8 @@
   "devDependencies": {
     "@capacitor/cli": "9.2.0",
     "@capacitor/ios": "9.2.0"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

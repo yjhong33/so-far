@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   simulator-and-archive:
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -38,4 +38,6 @@ jobs:
             .build/ios/*.zip
             .build/ios/*.log
             .build/ios/*.png
+            .build/ios/native-output/**
+            .build/ios/simulator.json
           retention-days: 14

@@ -718,3 +718,5 @@ img,canvas,.daypick-photo,.unplaced-thumbnails button,.day-photos button,.collec
 .daypick-peek.leaving{animation:m-fade-out .3s ease both;pointer-events:none}
 .daypick-peek.leaving .daypick-peek-actions{animation:m-fade-out .14s ease both}
 @media(prefers-reduced-motion:reduce){.daypick-photo.just-picked,.daypick-photo.just-picked .daypick-check,.daypick-peek,.daypick-peek-actions,.daypick-peek.leaving{animation:none!important}.daypick-photo img,.daypick-photo::after{transition:none}}
+
+a.settings-row{color:inherit;text-decoration:none}
