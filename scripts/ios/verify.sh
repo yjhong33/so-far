@@ -2,8 +2,8 @@
 set -euo pipefail
 mkdir -p .build/ios
 STAGE=${1:-all}
-case "$STAGE" in all|prepare|test|archive) ;; *) echo 'Expected all, prepare, test or archive'; exit 2 ;; esac
-if [ "$STAGE" = all ] || [ "$STAGE" = prepare ]; then
+case "$STAGE" in all|build|prepare|test|archive) ;; *) echo 'Expected all, build, prepare, test or archive'; exit 2 ;; esac
+if [ "$STAGE" = all ] || [ "$STAGE" = build ]; then
 xcodebuild -version
 SDK_MAJOR=$(xcrun --sdk iphoneos --show-sdk-version | cut -d. -f1)
 if [ "$SDK_MAJOR" -lt 26 ]; then echo "iOS SDK 26 or newer is required for this release build"; exit 1; fi
@@ -20,6 +20,8 @@ device=max(rows,key=lambda d:(preferred.get(d['name'],0),d['runtime']))
 Path('.build/ios/simulator.json').write_text(json.dumps(device,indent=2))
 print(device['name'],device['runtime'])
 PYDEVICE
+fi
+if [ "$STAGE" = all ] || [ "$STAGE" = prepare ]; then
 DEVICE=$(python3 -c "import json; print(json.load(open('.build/ios/simulator.json'))['udid'])")
 xcrun simctl boot "$DEVICE" || true
 xcrun simctl bootstatus "$DEVICE" -b

@@ -29,7 +29,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run ios:sync
-      - name: Build and prepare the iPhone simulator
+      - name: Build the simulator app and tests
+        run: scripts/ios/verify.sh build
+      - name: Boot, install and seed the iPhone simulator
         run: scripts/ios/verify.sh prepare
       - name: Test native startup, original photos and movie export
         run: scripts/ios/verify.sh test
