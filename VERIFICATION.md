@@ -1,3 +1,15 @@
+# Current verification — calendar scale between the original and the enlarged one (2026-12-17)
+
+Owner feedback after the enlargement: "조금 더 작게".
+- `geometry()`: grid width landscape .92 → .88, tall .96 → .94, square-ish .95 → .92 of W; fill landscape .90 → .84, tall .92 → .90, square-ish .92 → .86 of H. Reduced title/gap proportions kept.
+- Photo width share (Dec 2026) original → enlarged → now: 3:2 9.3 → 11.3 → 10.5%, 16:9 7.8 → 9.5 → 8.9%, 9:16 11.8 → 12.3 → 12.1%, 4:5 10.1 → 12.2 → 11.8%, 1:1 8.1 → 10.2 → 9.5%. 6-row month (Nov 2026) fits in every ratio.
+Tests: unit 44/44; all 15 browser tests pass.
+NOT RUN: iPhone.
+
+Exact deployment marker: `sofar-shell-20261217-calendar-scale-mid`.
+
+---
+
 # Current verification — calendar fills more of the picture (2026-12-17)
 
 Owner feedback: the calendar takes too small a share of the image, so photos are tiny.
