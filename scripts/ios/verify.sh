@@ -25,6 +25,8 @@ if [ "$STAGE" = all ] || [ "$STAGE" = prepare ]; then
 DEVICE=$(python3 -c "import json; print(json.load(open('.build/ios/simulator.json'))['udid'])")
 xcrun simctl boot "$DEVICE" || true
 xcrun simctl bootstatus "$DEVICE" -b
+# Simulator signing is local ad-hoc signing; no Apple account or certificate is needed.
+codesign --force --deep --sign - --timestamp=none .build/ios/DerivedData/Build/Products/Debug-iphonesimulator/App.app
 xcrun simctl install "$DEVICE" .build/ios/DerivedData/Build/Products/Debug-iphonesimulator/App.app
 xcrun simctl privacy "$DEVICE" grant photos app.lookback.calendar
 xcrun simctl privacy "$DEVICE" grant photos-add app.lookback.calendar
@@ -43,6 +45,7 @@ xcrun simctl launch "$DEVICE" app.lookback.calendar
 xcrun simctl io "$DEVICE" screenshot .build/ios/native-startup.png
 APP_DATA=$(xcrun simctl get_app_container "$DEVICE" app.lookback.calendar data)
 if [ -d "$APP_DATA/Library/Caches/LookbackCI" ]; then cp -R "$APP_DATA/Library/Caches/LookbackCI" .build/ios/native-output; fi
+if [ -d .build/ios/Lookback.xcresult ]; then ditto -c -k --sequesterRsrc --keepParent .build/ios/Lookback.xcresult .build/ios/Lookback-Test-Results.zip; fi
 fi
 if [ "$STAGE" = all ] || [ "$STAGE" = archive ]; then
 # Test-only JavaScript is never included in the release archive.

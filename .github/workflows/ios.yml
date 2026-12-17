@@ -35,6 +35,16 @@ jobs:
       - name: Archive the unsigned release app
         if: always() && !cancelled() && steps.build.outcome == 'success'
         run: scripts/ios/verify.sh archive
+      - name: Preserve the audited unsigned app before runtime checks
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lookback-unsigned-${{ github.sha }}
+          path: |
+            .build/ios/Lookback-Unsigned-Archive.zip
+            .build/ios/Lookback-Simulator.zip
+            .build/ios/archive-audit.json
+          retention-days: 7
       - name: Boot, install and seed the iPhone simulator
         run: scripts/ios/verify.sh prepare
       - name: Test native startup, original photos and movie export
@@ -44,7 +54,7 @@ jobs:
         with:
           name: lookback-ios-${{ github.sha }}
           path: |
-            .build/ios/*.zip
+            .build/ios/Lookback-Test-Results.zip
             .build/ios/*.log
             .build/ios/*.png
             .build/ios/native-output/**
