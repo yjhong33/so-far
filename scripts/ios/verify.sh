@@ -68,7 +68,7 @@ PYAUDIT
 
 ditto -c -k --sequesterRsrc --keepParent .build/ios/DerivedData/Build/Products/Debug-iphonesimulator/App.app .build/ios/Lookback-Simulator.zip
 ditto -c -k --sequesterRsrc --keepParent .build/ios/Lookback.xcarchive .build/ios/Lookback-Unsigned-Archive.zip
-ditto -c -k --sequesterRsrc --keepParent .build/ios/Lookback.xcresult .build/ios/Lookback-Test-Results.zip
+if [ -d .build/ios/Lookback.xcresult ]; then ditto -c -k --sequesterRsrc --keepParent .build/ios/Lookback.xcresult .build/ios/Lookback-Test-Results.zip; fi
 
 if find .build/ios/Lookback.xcarchive/Products/Applications -name native-review.js | grep -q .; then echo 'Debug fixture found in release archive'; exit 1; fi
 
