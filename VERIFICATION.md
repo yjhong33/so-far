@@ -1,3 +1,18 @@
+# Current verification — calendar fills more of the picture (2026-12-17)
+
+Owner feedback: the calendar takes too small a share of the image, so photos are tiny.
+- `geometry()` proportions only (same layout, same photo aspect, crops unaffected):
+  - Landscape (3:2, 16:9): grid 84% → 92% of width, vertical fill 76% → 90%, title/weekday gaps reduced, centred (+1% H) instead of pushed down 5%.
+  - Square-ish (4:5, 1:1): grid 94% → 95%, row 1.42 → 1.28 cells, title/gaps reduced (.13/.10/.065/.07 W → .115/.045/.05/.025 W), fill 88% → 92%, centred vertically.
+  - Tall (9:16): grid 94% → 96%, rows 9.25 → 8.6 cell-heights per month, fill 92%.
+- Photo width as share of image width, 5-row month (Dec 2026), before → after: 3:2 9.3% → 11.3%, 16:9 7.8% → 9.5%, 9:16 11.8% → 12.3%, 4:5 10.1% → 12.2%, 1:1 8.1% → 10.2%. Photo area share: 3:2 29.9% → 44.6%, 4:5 25.2% → 37.0%, 1:1 20.2% → 32.1%. 6-row month (Nov 2026) checked: all ratios fit, no clipping.
+Tests: unit 44/44; all 15 browser tests pass. drag-trash.cjs now dismisses the undo toast before the move step (at 320×568 the toast covered day 2 of the larger calendar).
+NOT RUN: iPhone.
+
+Exact deployment marker: `sofar-shell-20261217-bigger-calendar`.
+
+---
+
 # Current verification — iOS-like motion and haptics (2026-12-15)
 
 Owner feedback: moving a photo and the popup shown while holding a photo feel stiff; make motion feel like iOS.

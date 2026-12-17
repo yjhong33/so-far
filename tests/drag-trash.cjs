@@ -19,7 +19,7 @@ const shots=process.env.SHOTS,sleep=ms=>new Promise(r=>setTimeout(r,ms));
   // Dropping elsewhere does not delete.
   await touch('touchStart',a);await glide(a,{x:a.x+5,y:a.y-60},4);await touch('touchEnd');await sleep(300);assert.equal(await p.evaluate(()=>window.__sofar.projects[0].photos.length),2);
   // Moving to another day: the photo itself lifts (label, source hole, target cell), then settles without a toast.
-  await sleep(500);{const s9=g.slots.find(s=>s.day===9),b9={x:box.x+(dim.w*(1-g.scale)/2+(s9.x+s9.w/2)*g.scale)/dim.w*box.width,y:box.y+(g.top+(s9.y+s9.h/2)*g.scale)/dim.h*box.height};
+  await sleep(500);if(await p.locator('#toast:not([hidden]) [data-action=dismiss-toast]').count()){await p.locator('#toast [data-action=dismiss-toast]').click();await p.waitForFunction(()=>document.querySelector('#toast').hidden)}{const s9=g.slots.find(s=>s.day===9),b9={x:box.x+(dim.w*(1-g.scale)/2+(s9.x+s9.w/2)*g.scale)/dim.w*box.width,y:box.y+(g.top+(s9.y+s9.h/2)*g.scale)/dim.h*box.height};
    await touch('touchStart',a);await glide(a,b9,8);await p.locator('.drag-lift').waitFor();assert.equal((await p.locator('.drag-lift-label').textContent()).trim(),'9일로 이동');assert.equal(await p.locator('.drag-source').count(),1);assert.ok(await p.locator('.drag-target.shown').count());
    const lb=await p.locator('.drag-lift').boundingBox();assert.ok(lb.y+lb.height<=b9.y,'lifted photo stays above the finger');if(shots)await p.screenshot({path:`${shots}/lift-${size.width}.png`});
    await touch('touchEnd');await p.waitForFunction(()=>window.__sofar.project.placements[9]?.assetId==='qa-photo'&&!window.__sofar.project.placements[2]);await p.waitForFunction(()=>!document.querySelector('.drag-lift,.drag-source,.drag-target'),null,{timeout:2000});
