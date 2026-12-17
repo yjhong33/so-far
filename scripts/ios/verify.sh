@@ -49,6 +49,23 @@ if [ "$STAGE" = all ] || [ "$STAGE" = archive ]; then
 python3 -c "from pathlib import Path; Path('ios/App/App/public/native-review.js').unlink(missing_ok=True)"
 xcodebuild -project ios/App/App.xcodeproj -scheme App -destination 'generic/platform=iOS' -archivePath .build/ios/Lookback.xcarchive CODE_SIGNING_ALLOWED=NO archive > .build/ios/archive.log 2>&1 || { tail -100 .build/ios/archive.log; exit 1; }
 
+python3 - <<'PYAUDIT'
+import json,plistlib,hashlib
+from pathlib import Path
+app=Path('.build/ios/Lookback.xcarchive/Products/Applications/App.app')
+info=plistlib.loads((app/'Info.plist').read_bytes()); config=json.loads((app/'capacitor.config.json').read_text())
+assert info['CFBundleDisplayName']=='Lookback' and config['appName']=='Lookback', 'Release name mismatch'
+assert info['CFBundleIdentifier']=='app.lookback.calendar', 'Release bundle ID mismatch'
+assert int(info['MinimumOSVersion'].split('.')[0])>=17, 'Release deployment target mismatch'
+assert not config.get('server',{}).get('url'), 'Release must contain bundled app assets'
+assert not list(app.rglob('native-review.js')), 'Debug fixture in release'
+assert (app/'PrivacyInfo.xcprivacy').exists(), 'Privacy manifest missing'
+for name in ['privacy.html','support.html']:
+    assert 'yongju5138@gmail.com' in (app/'public'/name).read_text(), 'Release contact missing'
+result=dict(name=info['CFBundleDisplayName'],bundle=info['CFBundleIdentifier'],version=info['CFBundleShortVersionString'],build=info['CFBundleVersion'],minimumIOS=info['MinimumOSVersion'],sdk=info.get('DTSDKName'),bundledAppSHA256=hashlib.sha256((app/'public/app.js').read_bytes()).hexdigest(),debugFixtures=False,signed=False)
+Path('.build/ios/archive-audit.json').write_text(json.dumps(result,indent=2)); print('Release archive audit:',json.dumps(result))
+PYAUDIT
+
 ditto -c -k --sequesterRsrc --keepParent .build/ios/DerivedData/Build/Products/Debug-iphonesimulator/App.app .build/ios/Lookback-Simulator.zip
 ditto -c -k --sequesterRsrc --keepParent .build/ios/Lookback.xcarchive .build/ios/Lookback-Unsigned-Archive.zip
 ditto -c -k --sequesterRsrc --keepParent .build/ios/Lookback.xcresult .build/ios/Lookback-Test-Results.zip
