@@ -3,8 +3,7 @@
 이 문서는 Lookback 웹앱을 **아이폰 앱**으로 만들어 내 아이폰에 설치하는 방법을 순서대로 설명합니다.
 아이폰 앱에서는 사진 보관함을 직접 읽어서 **날짜별로 모아 보여주는 사진 고르기**를 쓸 수 있습니다(웹앱에서는 불가능).
 
-> 현재 상태: 코드는 준비됐지만 **Xcode 빌드와 실제 아이폰 실행은 아직 아무도 해보지 않았습니다.**
-> 처음 실행할 때 오류가 나올 수 있습니다. 오류 문구를 그대로 복사해서 알려 주면 고칩니다.
+> 앱스토어 출시 준비는 [APP_STORE_RELEASE.md](APP_STORE_RELEASE.md)를 참고하세요. GitHub Actions에서 Xcode 빌드와 시뮬레이터 검증을 수행하며 실제 iPhone 검증·개발자 서명·TestFlight 배포는 별도입니다. 실행 결과가 성공인지 확인하세요.
 
 ---
 
@@ -13,7 +12,7 @@
 | 준비물 | 설명 |
 |---|---|
 | Mac | Xcode 최신 버전이 설치되는 macOS |
-| 아이폰 | iOS 16 이상, Mac과 연결할 케이블 |
+| 아이폰 | iOS 17 이상, Mac과 연결할 케이블 |
 | Apple ID | 평소 쓰는 Apple ID면 됩니다. 유료 개발자 등록($99)은 **필요 없습니다** |
 | 시간 | 처음 한 번 약 1시간 (Xcode 다운로드가 대부분) |
 
@@ -140,7 +139,7 @@ Xcode가 열리면 ▶를 누릅니다.
 | `Untrusted Developer` / 앱이 안 열림 | 7단계 2번 |
 | 7일 후 앱이 안 열림 | Mac에 연결하고 ▶ 다시 실행 |
 | 화면이 하얗게 나옴 | 터미널에서 `npm run ios:sync` 후 Xcode에서 ▶ |
-| 영상이 안 만들어짐 | 알림 끝의 괄호 안 내용(예: `1080×1920 NotSupportedError: …`)을 그대로 알려 주세요. 앱은 1080p로 만들고, 실패하면 더 작은 크기와 화면 녹화 방식으로 자동으로 다시 시도합니다 |
+| 영상이 안 만들어짐 | 알림 끝의 괄호 안 내용(예: `1080×1920 NotSupportedError: …`)을 그대로 알려 주세요. 아이폰 앱은 AVFoundation으로 만들고 인코더가 고해상도를 지원하지 않으면 더 작은 해상도로 다시 시도합니다. 웹은 브라우저별 인코더를 사용합니다 |
 
 ## 12. 처음 실행한 뒤 알려 주면 좋은 것
 
@@ -155,7 +154,7 @@ Xcode가 열리면 ▶를 누릅니다.
 
 ### 개발자 메모
 
-- 구조: 기존 웹앱(`dist/`)을 Capacitor 9 iOS 셸(`ios/`)에 담고, 사진 보관함 기능만 Swift 플러그인 `native/lookback-photos`(PhotoKit)로 추가.
+- 구조: 기존 웹앱(`dist/`)을 Capacitor 9 iOS 셸(`ios/`)에 담고, 사진 보관함·원본 가져오기·영상 인코딩·공유를 Swift 플러그인 `native/lookback-photos`(PhotoKit)로 추가.
 - 플러그인 API: `status`, `requestAccess`, `monthPhotos({year,month})`, `thumbnails({ids,size})`, `image({id,maxEdge})`, `manageLimited`, `openSettings`, `shareFile({data,filename})`.
 - 웹(브라우저/PWA)에서는 플러그인이 없으므로 기존 파일 선택 방식 그대로 동작.
 - 화면 로직은 `src/app.js`의 Day-by-day photo picker 블록, 순수 함수는 `src/dayPicker.js`, 브라우저 테스트는 `tests/day-picker.cjs`(플러그인 모의 객체 사용 — 실제 PhotoKit 검증이 아님).
