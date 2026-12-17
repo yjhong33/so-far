@@ -29,7 +29,12 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run ios:sync
-      - run: scripts/ios/verify.sh
+      - name: Build and prepare the iPhone simulator
+        run: scripts/ios/verify.sh prepare
+      - name: Test native startup, original photos and movie export
+        run: scripts/ios/verify.sh test
+      - name: Archive the unsigned release app
+        run: scripts/ios/verify.sh archive
       - uses: actions/upload-artifact@v4
         if: always()
         with:

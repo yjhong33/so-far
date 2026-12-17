@@ -1,6 +1,9 @@
 #!/bin/bash
 set -euo pipefail
 mkdir -p .build/ios
+STAGE=${1:-all}
+case "$STAGE" in all|prepare|test|archive) ;; *) echo 'Expected all, prepare, test or archive'; exit 2 ;; esac
+if [ "$STAGE" = all ] || [ "$STAGE" = prepare ]; then
 xcodebuild -version
 SDK_MAJOR=$(xcrun --sdk iphoneos --show-sdk-version | cut -d. -f1)
 if [ "$SDK_MAJOR" -lt 26 ]; then echo "iOS SDK 26 or newer is required for this release build"; exit 1; fi
@@ -25,16 +28,21 @@ xcrun simctl privacy "$DEVICE" grant photos app.lookback.calendar
 xcrun simctl privacy "$DEVICE" grant photos-add app.lookback.calendar
 xcrun simctl addmedia "$DEVICE" tests/fixtures/jan-early.jpg
 xcrun simctl status_bar "$DEVICE" override --time '9:41' --batteryState charged --batteryLevel 100 --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4
+fi
+if [ "$STAGE" = all ] || [ "$STAGE" = test ]; then
+DEVICE=$(python3 -c "import json; print(json.load(open('.build/ios/simulator.json'))['udid'])")
 scripts/ios/capture.sh "$DEVICE" &
 CAPTURE_PID=$!
 trap 'kill "$CAPTURE_PID" 2>/dev/null || true' EXIT
-xcodebuild -project ios/App/App.xcodeproj -scheme App -destination "platform=iOS Simulator,id=$DEVICE" -derivedDataPath .build/ios/DerivedData -resultBundlePath .build/ios/Lookback.xcresult CODE_SIGNING_ALLOWED=NO test-without-building > .build/ios/test.log 2>&1 || { tail -100 .build/ios/test.log; exit 1; }
+xcodebuild -project ios/App/App.xcodeproj -scheme App -destination "platform=iOS Simulator,id=$DEVICE" -derivedDataPath .build/ios/DerivedData -resultBundlePath .build/ios/Lookback.xcresult -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 180 -maximum-test-execution-time-allowance 300 CODE_SIGNING_ALLOWED=NO test-without-building > .build/ios/test.log 2>&1 || { tail -100 .build/ios/test.log; exit 1; }
 kill "$CAPTURE_PID" 2>/dev/null || true
 trap - EXIT
 xcrun simctl launch "$DEVICE" app.lookback.calendar
 xcrun simctl io "$DEVICE" screenshot .build/ios/native-startup.png
 APP_DATA=$(xcrun simctl get_app_container "$DEVICE" app.lookback.calendar data)
 if [ -d "$APP_DATA/Library/Caches/LookbackCI" ]; then cp -R "$APP_DATA/Library/Caches/LookbackCI" .build/ios/native-output; fi
+fi
+if [ "$STAGE" = all ] || [ "$STAGE" = archive ]; then
 # Test-only JavaScript is never included in the release archive.
 python3 -c "from pathlib import Path; Path('ios/App/App/public/native-review.js').unlink(missing_ok=True)"
 xcodebuild -project ios/App/App.xcodeproj -scheme App -destination 'generic/platform=iOS' -archivePath .build/ios/Lookback.xcarchive CODE_SIGNING_ALLOWED=NO archive > .build/ios/archive.log 2>&1 || { tail -100 .build/ios/archive.log; exit 1; }
@@ -44,3 +52,5 @@ ditto -c -k --sequesterRsrc --keepParent .build/ios/Lookback.xcarchive .build/io
 ditto -c -k --sequesterRsrc --keepParent .build/ios/Lookback.xcresult .build/ios/Lookback-Test-Results.zip
 
 if find .build/ios/Lookback.xcarchive/Products/Applications -name native-review.js | grep -q .; then echo 'Debug fixture found in release archive'; exit 1; fi
+
+fi

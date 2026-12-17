@@ -1,0 +1,78 @@
+name: Lookback signed release
+on:
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: 'New App Store Connect build number (positive integer)'
+        required: true
+        type: string
+      upload_testflight:
+        description: 'Upload this build to App Store Connect for TestFlight (does not publish the app)'
+        required: true
+        default: false
+        type: boolean
+permissions:
+  contents: read
+concurrency:
+  group: lookback-signed-release
+  cancel-in-progress: false
+jobs:
+  signed-app:
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Select Xcode 26 or newer
+        run: |
+          XCODE_PATH=$(find /Applications -maxdepth 1 -name 'Xcode_2*.app' | sort | tail -1)
+          if [ -n "$XCODE_PATH" ]; then sudo xcode-select -s "$XCODE_PATH/Contents/Developer"; fi
+      - run: npm ci
+      - run: npm test
+      - run: npm run ios:sync
+      - name: Verify simulator behavior and unsigned release first
+        run: scripts/ios/verify.sh
+      - name: Import temporary signing credentials
+        env:
+          IOS_DISTRIBUTION_P12_BASE64: ${{ secrets.IOS_DISTRIBUTION_P12_BASE64 }}
+          IOS_DISTRIBUTION_P12_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_P12_PASSWORD }}
+          IOS_APP_STORE_PROFILE_BASE64: ${{ secrets.IOS_APP_STORE_PROFILE_BASE64 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          LOOKBACK_BUILD_NUMBER: ${{ inputs.build_number }}
+        run: node scripts/ios/sign-release.cjs
+      - name: Archive and export signed IPA
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -destination 'generic/platform=iOS' -archivePath .build/ios/Lookback-Signed.xcarchive archive > .build/ios/signed-archive.log 2>&1 || { tail -100 .build/ios/signed-archive.log; exit 1; }
+          xcodebuild -exportArchive -archivePath .build/ios/Lookback-Signed.xcarchive -exportPath .build/ios/ipa -exportOptionsPlist "$RUNNER_TEMP/lookback-signing/ExportOptions.plist" > .build/ios/ipa-export.log 2>&1 || { tail -100 .build/ios/ipa-export.log; exit 1; }
+      - name: Upload to TestFlight only when selected
+        if: inputs.upload_testflight
+        env:
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+        run: |
+          node - <<'JS'
+          const fs=require('node:fs'),path=require('node:path');
+          for(const key of ['KEY_ID','ISSUER_ID','PRIVATE_KEY'])if(!process.env[key])throw Error('Missing TestFlight secret: '+key);
+          if(!/^[A-Z0-9]{10}$/.test(process.env.KEY_ID))throw Error('Invalid App Store Connect key ID');
+          const dir=path.join(process.env.RUNNER_TEMP,'lookback-signing','private_keys');fs.mkdirSync(dir,{recursive:true,mode:0o700});fs.writeFileSync(path.join(dir,'AuthKey_'+process.env.KEY_ID+'.p8'),process.env.PRIVATE_KEY,{mode:0o600});
+          JS
+          IPA_PATH=$(find .build/ios/ipa -maxdepth 1 -name '*.ipa' -print -quit)
+          test -n "$IPA_PATH"
+          API_PRIVATE_KEYS_DIR="$RUNNER_TEMP/lookback-signing/private_keys" xcrun altool --upload-app --type ios --file "$IPA_PATH" --apiKey "$KEY_ID" --apiIssuer "$ISSUER_ID"
+      - name: Remove signing material
+        if: always()
+        run: node scripts/ios/sign-release.cjs cleanup
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Lookback-release-${{ inputs.build_number }}
+          path: |
+            .build/ios/ipa/*.ipa
+            .build/ios/*.log
+            .build/ios/*.png
+            .build/ios/native-output/**
+          retention-days: 7

@@ -62,3 +62,25 @@ App Privacy는 현재 구현대로 앱 운영자가 데이터를 수집하지 �
 - 실제 지원/개인정보 URL이 공개 운영 배포에서 열리는지 확인.
 
 출시용 스크린샷은 최종 서명 빌드에서 개인 사진 대신 허가된 예시 사진으로 촬영합니다. 시뮬레이터·모의 브라우저 테스트는 실제 iPhone 저장·공유 검증을 대신하지 않습니다.
+
+## GitHub에서 서명 빌드하기 (개발자 가입 후)
+
+Mac을 직접 사용하지 않는 경우를 위해 `Lookback signed release` 수동 워크플로도 준비했습니다. **아직 인증서가 없어 서명·IPA 내보내기·업로드는 실제 검증하지 않았습니다.** Apple Developer 계정 준비 후 처음 한 번 확인해야 합니다.
+
+GitHub 저장소 Settings → Secrets and variables → Actions에 다음 값을 등록합니다. 값을 채팅이나 코드에 붙여 넣지 않습니다.
+
+| Secret | 내용 |
+|---|---|
+| `APPLE_TEAM_ID` | 유료 개발자 Team의 10자리 ID |
+| `IOS_DISTRIBUTION_P12_BASE64` | 개인 키를 포함한 Apple Distribution 인증서 .p12의 Base64 |
+| `IOS_DISTRIBUTION_P12_PASSWORD` | 위 .p12의 내보내기 비밀번호 |
+| `IOS_APP_STORE_PROFILE_BASE64` | Lookback Bundle ID의 App Store 배포 프로파일 .mobileprovision의 Base64 |
+| `APP_STORE_CONNECT_KEY_ID` | TestFlight 업로드 시 필요한 App Store Connect API Key ID |
+| `APP_STORE_CONNECT_ISSUER_ID` | 위 API 키의 Issuer ID |
+| `APP_STORE_CONNECT_PRIVATE_KEY` | 위 API 키의 .p8 파일 원문 |
+
+인증서에는 개인 키가 포함돼야 합니다. `.cer` 파일만으로는 서명할 수 없습니다. API 키는 업로드에 필요한 권한만 부여합니다. 계정 소유자의 개발자 가입·약관 동의·Bundle ID/앱 등록은 자동화할 수 없습니다.
+
+Actions → Lookback signed release → Run workflow에서 검증한 브랜치를 선택하고 이전에 쓰지 않은 양의 빌드 번호를 입력합니다. 기본값은 **TestFlight 업로드 안 함**입니다. 시뮬레이터 테스트와 unsigned archive를 먼저 통과한 뒤 임시 키체인으로 서명하고 App Store용 IPA를 만듭니다. 선택한 경우에만 TestFlight용 업로드를 수행하며 앱 심사 제출·공개 출시는 하지 않습니다. 완료 또는 실패 시 임시 인증서·개인 키·프로파일을 정리합니다.
+
+성공한 실행의 IPA는 App Store 배포용이며 링크를 눌러 아무 아이폰에나 설치하는 파일이 아닙니다. 친구 설치는 TestFlight에서 외부 테스트를 설정한 후 Apple이 제공하는 초대 링크를 사용합니다.
