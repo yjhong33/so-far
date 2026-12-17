@@ -44,11 +44,13 @@ node -v
 
 ```bash
 cd ~/Documents
-git clone https://github.com/yjhong33/so-far.git
+git clone --branch codex/ios-release https://github.com/yjhong33/so-far.git
 cd so-far
 ```
 
 - `git`을 처음 쓰면 "명령어 라인 개발자 도구를 설치하겠습니까?" 창이 뜹니다. **설치**를 누르고 끝나면 `git clone` 줄을 다시 실행합니다.
+
+비공개 저장소 로그인 때문에 터미널에서 복제가 어렵다면 [GitHub Desktop](https://desktop.github.com/)에서 로그인하고 `yjhong33/so-far`를 복제하세요. **Current branch → codex/ios-release**를 선택한 뒤 **Repository → Open in Terminal**을 누르면 프로젝트 폴더의 터미널이 열립니다. 현재 출시 준비 브랜치를 기준으로 한 안내입니다.
 
 ## 4. 앱 프로젝트 열기
 
@@ -61,6 +63,16 @@ npm run ios
 
 - `npm run ios`는 웹앱을 빌드하고, 아이폰 앱 프로젝트에 복사한 뒤, **Xcode를 자동으로 엽니다.**
 - Xcode 왼쪽 아래나 위쪽에 "Resolving Package Graph / Fetching…"이 보이면 끝날 때까지 기다립니다 (처음 1–3분).
+
+## 먼저 가상 아이폰에서 실행하기 (유료 개발자 가입 불필요)
+
+`npm run ios`로 열린 Xcode의 상단 실행 기기에서 설치된 **iPhone Simulator**를 선택하고 **▶ 또는 ⌘R**을 누르세요. iOS 시뮬레이터가 없다면 Xcode의 Settings → Components에서 iOS 시뮬레이터를 설치하세요. Swift 패키지 다운로드가 끝날 때까지 기다립니다.
+
+가상 아이폰에 테스트 사진이 필요하면 Mac의 JPG/PNG 파일을 시뮬레이터 창에 끌어 넣으세요. 사진 앱에 추가한 후 Lookback에서 그 사진의 촬영 월을 선택합니다. 핀치는 Option(⌥) 키를 누른 채 마우스로 드래그해 시험할 수 있습니다. 시뮬레이터는 자신의 실제 아이폰 사진 보관함과 별개입니다.
+
+시뮬레이터에서 프로젝트 전체 테스트(⌘U)를 바로 실행하면 CI 전용 준비물이 없어서 실패할 수 있습니다. 자동 네이티브 검증은 별도 시뮬레이터에 QA 사진·테스트 JS·캡처 도구를 준비하는 `npm run ios:verify`를 사용합니다. 수동 앱 실행은 **⌘R**입니다.
+
+이후 실제 아이폰에 설치하려면 아래 5단계부터 진행합니다.
 
 ## 5. 서명 설정 (처음 한 번)
 
