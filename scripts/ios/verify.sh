@@ -5,7 +5,7 @@ xcodebuild -version
 SDK_MAJOR=$(xcrun --sdk iphoneos --show-sdk-version | cut -d. -f1)
 if [ "$SDK_MAJOR" -lt 26 ]; then echo "iOS SDK 26 or newer is required for this release build"; exit 1; fi
 node scripts/ios/test-fixture.mjs
-xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath .build/ios/DerivedData CODE_SIGNING_ALLOWED=NO build-for-testing > .build/ios/build.log 2>&1 || { tail -100 .build/ios/build.log; exit 1; }
+xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath .build/ios/DerivedData CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES ARCHS="$(uname -m)" build-for-testing > .build/ios/build.log 2>&1 || { grep -n -B 3 -A 6 'error:' .build/ios/build.log || true; tail -100 .build/ios/build.log; exit 1; }
 xcrun simctl list devices available --json > .build/ios/devices.json
 python3 - <<'PYDEVICE'
 import json

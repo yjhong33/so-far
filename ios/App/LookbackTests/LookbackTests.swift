@@ -41,7 +41,7 @@ import CryptoKit
         try await capture("intro")
     }
     func js(_ web: WKWebView,_ body: String,arguments: [String:Any] = [:]) async throws -> Any {
-        try await withCheckedThrowingContinuation { c in web.callAsyncJavaScript(body,arguments:arguments,in:nil,contentWorld:.page) { result in c.resume(with:result) } }
+        try await withCheckedThrowingContinuation { c in web.callAsyncJavaScript(body,arguments:arguments,in:nil,contentWorld:.page) { result in c.resume(with:result.map { $0 ?? NSNull() }) } }
     }
     func fixture(_ web: WKWebView) async throws {
         _ = try await js(web,"await import('/native-review.js'); return true;")
