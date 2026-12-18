@@ -1,3 +1,19 @@
+# Current verification — date flow in the day picker (2026-12-18)
+
+Owner request (with FlipYear reels as reference): photos split by date so they can be browsed and picked easily — borrow the design/function.
+- New default view **넘겨 보기** in the iPhone day picker: every photo of the month in one horizontal row, day by day, with the date (M.D) and time under each photo. 8px between photos of a day, 24px between days. Scroll-snap centres one photo; it is larger and flat, side photos turn slightly and fade (`perspective rotateY ±22°`, scale ≥ .84; reduced motion: scale only). A ▲ marks the middle.
+- The middle photo's day is the current day: the day title, a haptic tick and (after 160ms) the calendar preview outline follow it. ‹ › and the large-calendar date tap scroll the row to that day (the day's pick if any, else its first photo).
+- Tapping any photo picks it for ITS day (side photos too), with the existing fly-into-calendar and auto-advance to the next open day. One photo per day. Long-press preview works in the row and picks for that photo's day.
+- **모아 보기** (the previous 3-column grid of one day) stays one tap away (header right); the choice is kept in `lookback.dayView`. Thumbnails load for the current day and two days either side (480px in the row).
+- Fix found while building: per-frame tilt writes made Chromium re-snap by a sub-pixel forever, so the preview never updated; updates now skip scroll changes under 1.5px.
+- Short screens (≤700px high) shrink the preview in this view so the row keeps room; the head hint uses keep-all.
+New tests/day-flow.cjs (390×844, 320×568, touch): default view, 26 photos in 8 day groups, gaps 8/24, middle larger than neighbours, ≥48px targets, no overlap with the marker/footer, scrolling sets day + preview, arrows, pick + advance, side photo goes to its own day and replaces that day's earlier pick, view toggle keeps picks/day and focus, long-press pick, commit places days 3/9/14, touch drag scrolls the row without swiping the section. tests/day-picker.cjs now runs in 모아 보기. Unit 44/44; all 17 browser tests pass.
+NOT RUN: iPhone scrolling feel, snap and haptics in WKWebView; Swift unchanged.
+
+Exact deployment marker: `sofar-shell-20261218-day-flow`.
+
+---
+
 # Current verification — video export fallbacks for iPhone (2026-12-17)
 
 Report: "영상이 안만들어져". Not reproducible in Chromium (all video tests pass), so the fix targets iPhone failure points without iPhone access:

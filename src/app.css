@@ -718,3 +718,22 @@ img,canvas,.daypick-photo,.unplaced-thumbnails button,.day-photos button,.collec
 .daypick-peek.leaving{animation:m-fade-out .3s ease both;pointer-events:none}
 .daypick-peek.leaving .daypick-peek-actions{animation:m-fade-out .14s ease both}
 @media(prefers-reduced-motion:reduce){.daypick-photo.just-picked,.daypick-photo.just-picked .daypick-check,.daypick-peek,.daypick-peek-actions,.daypick-peek.leaving{animation:none!important}.daypick-photo img,.daypick-photo::after{transition:none}}
+/* Date flow (day picker): all of the month's photos in one row, grouped by day, the middle one is the current day */
+.daypick-day.flow{display:flex;flex-direction:column;overflow:hidden;padding:24px 0 0;touch-action:auto;will-change:auto}
+.daypick-day.flow .daypick-day-head{padding:0 16px;margin-bottom:8px}
+.daypick-flow{position:relative;flex:1;min-height:0;display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.daypick-flow::-webkit-scrollbar{display:none}
+.flow-pad{flex:0 0 50%;height:1px}
+.flow-item{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:8px;margin:0 4px;scroll-snap-align:center;scroll-snap-stop:normal;transform-origin:50% 40%;will-change:transform,opacity}
+.flow-item.first{margin-left:20px}
+.flow-item .daypick-photo{width:calc(var(--fh,200px)*var(--ar,1));height:var(--fh,200px);aspect-ratio:auto;border-radius:12px;box-shadow:0 12px 28px #0008}
+.flow-item .daypick-photo::after{border-radius:12px}
+.flow-item .daypick-photo[aria-pressed=true] img{border-radius:9px}
+.flow-cap{display:flex;align-items:baseline;gap:4px;margin:0;height:24px;font-size:12px;line-height:16px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;transition:opacity .2s var(--ease-out)}
+.flow-cap b{font-size:16px;line-height:24px;font-weight:600;color:var(--text);letter-spacing:-.01em}
+.flow-item:not(.center) .flow-cap span{opacity:0}
+.flow-marker{align-self:center;flex-shrink:0;width:0;height:0;margin:8px 0 16px;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:8px solid var(--muted)}
+.daypick-view{color:var(--text)}
+@media(max-height:620px){.daypick-day.flow{padding-top:16px}.flow-marker{margin:4px 0 8px}}
+@media(max-height:700px){.daypick:has(.daypick-day.flow) .daypick-preview{max-height:clamp(112px,24svh,320px)}}
+.daypick-day-head p{word-break:keep-all}
