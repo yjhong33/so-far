@@ -737,3 +737,14 @@ img,canvas,.daypick-photo,.unplaced-thumbnails button,.day-photos button,.collec
 @media(max-height:620px){.daypick-day.flow{padding-top:16px}.flow-marker{margin:4px 0 8px}}
 @media(max-height:700px){.daypick:has(.daypick-day.flow) .daypick-preview{max-height:clamp(112px,24svh,320px)}}
 .daypick-day-head p{word-break:keep-all}
+/* Date flow on an arc: a dial whose centre sits below the screen; soft light behind the middle photo */
+.flow-stage{position:relative;flex:1;min-height:0;display:flex;isolation:isolate}
+.flow-stage .daypick-flow{flex:1;z-index:1}
+.flow-glow{position:absolute;left:50%;top:44%;width:72%;height:58%;transform:translate(-50%,-50%);border-radius:50%;background-color:var(--accent);opacity:.38;filter:blur(52px) saturate(1.6);transition:background-color .7s var(--ease-out);pointer-events:none;z-index:0}
+.flow-item{transform-origin:50% 50%;backface-visibility:hidden}
+.flow-item .daypick-photo{box-shadow:0 16px 32px -8px #000a,0 2px 6px #0006}
+.flow-item.center .daypick-photo{box-shadow:0 22px 44px -10px #000c,0 2px 8px #0007}
+.flow-marker{transition:border-bottom-color .2s}
+@media(prefers-reduced-motion:reduce){.flow-glow{transition:none}}
+.flow-item .daypick-photo{width:min(calc(var(--fh,200px)*var(--ar,1)),var(--fw,62vw))}
+.flow-glow{opacity:.62;width:84%;height:70%;filter:blur(56px) saturate(1.8)}

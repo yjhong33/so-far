@@ -1,3 +1,18 @@
+# Current verification — date flow on an arc (2026-12-19)
+
+Owner feedback: the reference rolls photos on an arc, smooth and natural — care for the animation and UI.
+- The row now rides a dial whose centre is below the screen (radius 2× the row width): each photo is placed on the circle (`translate` by R·sinθ−dx, R·(1−cosθ)) and leans with it (`rotate` 0.75θ), plus a small `rotateY` toward the middle, scale down to .74 and fade to .52 two photos away. Neighbours sit ~30px lower and lean ~±10° (390px wide). Reduced motion keeps the arc but drops the 3D lean. All scroll-linked (native momentum + snap), no timers.
+- A soft blurred light behind the middle photo takes that photo's average colour (6×6 sample of the thumbnail) and cross-fades in .7s.
+- A selection haptic ticks once per photo passing the middle (≥45ms apart, not during programmatic scrolls), like the iOS picker wheel.
+- Space: the row reserves 11% of its width below the middle for the arc; photos are up to 56% of the width (wide photos capped at 62%); deeper shadow on the middle photo.
+- Fix: the far-away previous middle photo kept its `center` mark after a long jump.
+tests/day-flow.cjs adds: neighbours lower than the middle by >8px, lean left −/right +, middle upright, light tinted. Unit 44/44; all 17 browser tests pass.
+NOT RUN: iPhone feel (60/120Hz smoothness, snap, haptic rhythm) in WKWebView.
+
+Exact deployment marker: `sofar-shell-20261219-day-flow-arc`.
+
+---
+
 # Current verification — date flow in the day picker (2026-12-18)
 
 Owner request (with FlipYear reels as reference): photos split by date so they can be browsed and picked easily — borrow the design/function.
