@@ -1,3 +1,19 @@
+# Current verification — smoother motion: no stalls during transitions (2026-12-20)
+
+Profiling (Chromium, CDP, 390×844) showed the stutter came from background work, not from the animations:
+- The export warm-up (pre-rendering the image and pre-encoding the video so 저장/공유 is instant) ran on the main thread exactly when the editor opened and when a sheet opened: long tasks of 106/54/74/108ms during 달력에 넣기 → editor, 173ms when a sheet opened.
+- Fix: the warm-up waits while a finger is down and for a short quiet window after touches, scrolls, page changes, sheet open/close and the flying calendar; the video warm-up yields after every frame and pauses while the user is moving. Saving and sharing on demand are unchanged (no pause).
+- 달력에 넣기 → editor: the editor paints its canvas after the flying calendar lands (520ms), and the destination stays hidden during the flight, then cross-fades in under the copy (240ms) instead of popping.
+- Picker: the current-day outline is now one layer over the calendar that glides from date to date (.34s) instead of being redrawn into the image on every day change; day changes no longer repaint the calendar.
+
+Measured (tests' mock library, same script before/after): 달력에 넣기 → editor long tasks 106/54/74/108ms → one 56ms, worst frame 100 → 50ms; sheet open 173ms long task → none, every frame 17ms. Flow scroll, pick, view toggle, preview zoom: 17ms frames.
+Video warm-up still completes in the background (encoder started ~3s after entering the editor when idle).
+motion-pass.cjs extended: the cursor sits on a date cell, stays one element across day changes, glides (transform transition) and ends on day 5. Unit 44/44; all 18 browser tests pass.
+NOT RUN: iPhone feel in WKWebView (timings on a phone CPU differ from desktop Chromium).
+
+Exact deployment marker: `sofar-shell-20261220-motion-smooth`.
+
+---
 # Current verification — motion pass: design unchanged, movement only (2026-12-20)
 
 Reference: "디자인은 그대로 움직임만 바꾸기" (13 motions). Mapped onto Lookback:
