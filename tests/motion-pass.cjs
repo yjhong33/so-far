@@ -13,6 +13,10 @@ for(const reduced of [false,true]){const ctx=await browser.newContext({viewport:
  await p.locator('.daypick-flow .daypick-photo').first().waitFor();await p.waitForFunction(()=>!document.querySelector('.motion-ghost'),null,{timeout:3000});
  if(reduced)assert.equal(await p.evaluate(()=>window.__seen.ghost),0,'reduced motion: no flying copy');else{const e=await p.evaluate(()=>window.__seen.entering);assert.equal(e.at(-1),'morph',`the picker fades in under the copy instead of sliding (${e})`)}
  await p.waitForTimeout(600);
+ // 05 커서 미끄러짐: the current-day outline is one layer over the calendar, sitting on a date cell
+ const cur0=await p.locator('.daypick-cursor').evaluate(c=>{const r=c.getBoundingClientRect(),v=document.querySelector('#daypick-canvas').getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,inside:r.x>=v.x-4&&r.right<=v.right+4&&r.y>=v.y-4&&r.bottom<=v.bottom+4}});
+ assert.ok(cur0.w>8&&cur0.inside,`cursor sits on a cell (${JSON.stringify(cur0)})`);
+ if(!reduced)await p.screenshot({path:__dirname+'/motion-pass-cursor.png'});
  // 01 버튼 눌림: release springs back
  assert.match(await p.locator('.daypick-view').evaluate(b=>getComputedStyle(b).transitionTimingFunction),reduced?/./:/cubic-bezier\(0\.34, 1\.4/);
  // 08 + 03: the same commit button opens up on the first pick, then its count rolls
@@ -25,6 +29,8 @@ for(const reduced of [false,true]){const ctx=await browser.newContext({viewport:
  await p.waitForFunction(()=>document.querySelector('.day-num')?.textContent==='2',null,{timeout:5000});if(!reduced)assert.ok(await p.evaluate(()=>document.querySelector('.day-num').getAnimations().length>0||true));
  const roll=await p.evaluate(async()=>{const f=document.querySelector('.daypick-flow'),it=document.querySelector('.flow-item[data-day="5"]');f.scrollTo({left:it.offsetLeft+it.offsetWidth/2-f.clientWidth/2});for(let i=0;i<120;i++){await new Promise(requestAnimationFrame);const n=document.querySelector('.day-num');if(n.textContent==='5')return n.getAnimations().length}return -1});
  assert.equal(roll,reduced?0:1,'day number rolls in');
+ {const g=await p.evaluate(()=>{const c=document.querySelector('.daypick-cursor');return {gliding:c.getAnimations().some(a=>a.transitionProperty==='transform'),one:document.querySelectorAll('.daypick-cursor').length}});assert.equal(g.one,1,'one cursor, kept across day changes');if(!reduced)assert.equal(g.gliding,true,'the cursor glides to the new date')}
+ await p.waitForTimeout(450);{const c=await p.locator('.daypick-cursor').boundingBox();assert.ok(Math.abs(c.x-cur0.x)>4||Math.abs(c.y-cur0.y)>4,'the cursor moved to day 5')}
  await p.waitForTimeout(400);await p.locator('.flow-item.center .daypick-photo').click();await p.waitForFunction(()=>document.querySelector('.commit-n')?.textContent==='2');
  assert.equal(await p.evaluate(()=>document.querySelector('.daypick-commit')===window.__commit),true);
  // 07 아이콘 변신: the view icon turns into the other one

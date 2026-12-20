@@ -772,3 +772,8 @@ img,canvas,.daypick-photo,.unplaced-thumbnails button,.day-photos button,.collec
 [data-entering=morph]>:not(header){animation:m-fade-in var(--dur) ease both}
 .daypick-preview-frame{display:block;border-radius:8px}
 .motion-ring{position:fixed;z-index:120;pointer-events:none;box-shadow:0 0 0 2px var(--accent),0 0 18px #9ab5cd55}
+/* While a calendar copy flies, its destination stays hidden; then the two cross-fade (no doubled image) */
+#daypick-canvas,#canvas-stage canvas{transition:opacity .24s ease}
+body.ghost-flying #daypick-canvas,body.ghost-flying #canvas-stage canvas{opacity:0;transition:none}
+.daypick-cursor{position:absolute;left:0;top:0;width:0;height:0;box-sizing:content-box;margin:-2px 0 0 -2px;border:2px solid var(--accent);border-radius:4px;box-shadow:0 0 12px #9ab5cd66;pointer-events:none;transition:transform .34s cubic-bezier(.32,.72,0,1),width .34s cubic-bezier(.32,.72,0,1),height .34s cubic-bezier(.32,.72,0,1);will-change:transform}
+body.ghost-flying .daypick-cursor{opacity:0}

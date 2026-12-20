@@ -15,7 +15,7 @@ function recordType(){if(!globalThis.MediaRecorder||!globalThis.HTMLCanvasElemen
 // True when some way of making a video exists in this browser.
 export async function videoConfig(ratio){for(const size of videoSizes(ratio)){const c=await configFor(size);if(c)return c}return recordType()?{recorder:true}:null}
 const abort=()=>new DOMException('출력을 취소했습니다.','AbortError');
-async function encodeWith(p,config,{progress,cancelled}){
+async function encodeWith(p,config,{progress,cancelled,pause}){
  const session=await createExportSession(p,{cancelled}),{width,height}=config,canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
  const target=new ArrayBufferTarget(),muxer=new Muxer({target,video:{codec:'avc',width,height},fastStart:'in-memory',firstTimestampBehavior:'offset'});let failure=null;
  const encoder=new VideoEncoder({output:(chunk,meta)=>{try{muxer.addVideoChunk(chunk,meta)}catch(e){failure=e}},error:e=>{failure=e}}),timing=videoTiming(p);let held=false;
@@ -23,7 +23,7 @@ async function encodeWith(p,config,{progress,cancelled}){
   if(cancelled())throw abort();if(failure)throw failure;
   if(!held){await session.render(canvas,i/30);if(i/30>=timing.end)held=true}
   const frame=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/30),duration:Math.round(1e6/30)});try{encoder.encode(frame,{keyFrame:i%60===0})}finally{frame.close()}
-  if(encoder.encodeQueueSize>=6)await encoder.flush();progress((i+1)/timing.frames);if(i%12===0)await new Promise(r=>setTimeout(r,0));
+  if(encoder.encodeQueueSize>=6)await encoder.flush();progress((i+1)/timing.frames);if(pause){await new Promise(r=>setTimeout(r,0));while(pause()&&!cancelled())await new Promise(r=>setTimeout(r,120))}else if(i%12===0)await new Promise(r=>setTimeout(r,0));
  }await encoder.flush();if(failure)throw failure;if(cancelled())throw abort();muxer.finalize();const blob=new Blob([target.buffer],{type:'video/mp4'});if(blob.size<1024)throw Error('영상 데이터가 비어 있어요.');return blob;
  }finally{session.close();if(encoder.state!=='closed')encoder.close()}
 }
@@ -39,8 +39,9 @@ async function recordWith(p,[width,height],{progress,cancelled}){
   await stopped;if(cancelled())throw abort();const blob=new Blob(chunks,{type:type.split(';')[0]});if(blob.size<1024)throw Error('녹화된 영상이 비어 있어요.');progress(1);return blob}
  finally{stream?.getTracks().forEach(t=>t.stop());canvas.remove();session.close()}
 }
-export async function encodeVideo(p,{progress=()=>{},cancelled=()=>false}={}){
- const errors=[],sizes=videoSizes(p.ratio),opts={progress,cancelled};
+/** `pause` (background warm-up only): yield after every frame and wait while it returns true, so animations and touches stay smooth. */
+export async function encodeVideo(p,{progress=()=>{},cancelled=()=>false,pause=null}={}){
+ const errors=[],sizes=videoSizes(p.ratio),opts={progress,cancelled,pause};
  for(const size of sizes){const config=await configFor(size);if(!config)continue;try{return await encodeWith(p,config,opts)}catch(e){if(e?.name==='AbortError'||cancelled())throw e;errors.push(`${size[0]}×${size[1]} ${e?.name||'Error'}: ${e?.message||e}`);console.warn('video encode failed',size,e)}}
  if(recordType()){try{return await recordWith(p,formats[p.ratio]||sizes.at(-1),opts)}catch(e){if(e?.name==='AbortError'||cancelled())throw e;errors.push(`record ${e?.name||'Error'}: ${e?.message||e}`);console.warn('video record failed',e)}}
  const detail=errors.length?errors.at(-1):(!globalThis.VideoEncoder?'VideoEncoder 없음':'지원하는 설정 없음');
