@@ -748,3 +748,27 @@ img,canvas,.daypick-photo,.unplaced-thumbnails button,.day-photos button,.collec
 @media(prefers-reduced-motion:reduce){.flow-glow{transition:none}}
 .flow-item .daypick-photo{width:min(calc(var(--fh,200px)*var(--ar,1)),var(--fw,62vw))}
 .flow-glow{opacity:.62;width:84%;height:70%;filter:blur(56px) saturate(1.8)}
+/* Motion pass — design unchanged, movement only */
+@media(prefers-reduced-motion:no-preference){
+ /* 01 버튼 눌림: press in fast, spring back slightly past rest on release */
+ button,.button,summary{transition:background-color .16s ease,color .16s ease,opacity .16s ease,transform .46s var(--spring),border-color .16s ease,box-shadow .16s ease}
+ button:active,.button:active{transition-duration:.16s,.16s,.16s,.08s,.16s,.16s;transition-timing-function:ease,ease,ease,ease-out,ease,ease}
+ .daypick-photo:active:not(:disabled){transform:scale(.96)}
+ /* 08: the commit button fills in when the first day is picked */
+ .daypick-footer .primary{transition:background-color .36s var(--ease-out),color .36s var(--ease-out),transform .46s var(--spring),opacity .2s}
+ /* 07: the check mark draws itself */
+ .daypick-photo.just-picked .daypick-check path{stroke-dasharray:21;stroke-dashoffset:21;animation:m-check-draw .34s .08s var(--ease-out) forwards}
+}
+@keyframes m-check-draw{to{stroke-dashoffset:0}}
+/* 02 탭 밑줄: one pill slides between the options of a segmented control */
+.segmented{position:relative;isolation:isolate}
+.segmented.has-thumb button[aria-pressed=true]{background:transparent;box-shadow:none}
+.segmented button{position:relative;z-index:1}
+.seg-thumb{position:absolute;z-index:0;border-radius:11px;background:var(--elevated);box-shadow:inset 0 0 0 1px #7898b755,0 2px 8px #0004;transform-origin:0 50%;pointer-events:none}
+/* 03 숫자 카운트 */
+.day-num,.commit-n,.commit-label{display:inline-block;font-variant-numeric:tabular-nums}
+/* 04 카드 펼치기: the copy that flies between screens */
+.motion-ghost{position:fixed;z-index:70;transform-origin:0 0;pointer-events:none;box-shadow:0 18px 40px #0008;will-change:transform}
+[data-entering=morph]>:not(header){animation:m-fade-in var(--dur) ease both}
+.daypick-preview-frame{display:block;border-radius:8px}
+.motion-ring{position:fixed;z-index:120;pointer-events:none;box-shadow:0 0 0 2px var(--accent),0 0 18px #9ab5cd55}

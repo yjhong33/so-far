@@ -1,3 +1,24 @@
+# Current verification — motion pass: design unchanged, movement only (2026-12-20)
+
+Reference: "디자인은 그대로 움직임만 바꾸기" (13 motions). Mapped onto Lookback:
+- 01 버튼 눌림: buttons press in 80ms and spring back slightly past rest (`--spring`, .46s); photo tiles press to .96.
+- 02 탭 밑줄: option groups in sheets (shape, ratio, colour, background, motion, date…) send a highlight ring from the old choice to the new one (.42s) and the new choice springs; `.segmented` controls get a sliding pill (export tabs; that page is not reachable from the current UI).
+- 03 숫자 카운트: the picker's day number rolls up/down with the direction of travel; the 달력에 넣기 count rolls.
+- 04 카드 펼치기: home month card → the picker's calendar, and the picker's calendar → the editor canvas, fly as one piece (pixel copy, .46s) while the new screen fades in instead of sliding. The picker now shows the calendar already while photos load; re-renders carry the calendar's pixels over (no blank frame, also on 모아/넘겨 보기 switch).
+- 07 아이콘 변신: the check mark draws itself on pick; the 모아/넘겨 보기 icon turns into the other one.
+- 08 펼쳐지는 버튼: the commit button is the same element from grey hint to button; its fill/colour transition and it springs once on the first pick.
+- 10 정렬 이동: keyed items (tray photos, calendar records, recent items) slide from their old place on re-render; newcomers grow in. Helper verified directly (survivors translate from old offsets, newcomer scales from .6); no existing scenario reorders a list, so in-app reorder was not exercised end to end.
+- 12 중간에 되돌리기: closing the long-press preview while it is still opening reverses that animation from where it is. All helpers measure the on-screen box, so a tap mid-animation continues from the current position.
+- Already present before this pass: 09 direction-aware moves (pages, days, months), 11 drag target highlight, 13 drag-to-trash undo. Not applied: 05 magnetic button and 06 cursor light (need a mouse hover; the product is an iPhone app).
+- Fix found by the new test: scrolling the date row during the 0.9s auto-advance did not update the day until the next scroll; the day now updates when the lock ends.
+- Reduced motion: no flying copy, no ring, no rolls; everything still works.
+New tests/motion-pass.cjs (normal + reduced motion): card copy flies and the picker fades in (no slide), spring timing on buttons, check draw, same commit node + count, day roll, icon turn, pixels kept across re-render, preview close reverses (playbackRate −1), commit copy into the editor, highlight ring on shape change, no leftovers. Unit 44/44; all 18 browser tests pass.
+NOT RUN: iPhone feel of these motions in WKWebView.
+
+Exact deployment marker: `sofar-shell-20261220-motion-pass`.
+
+---
+
 # Current verification — date flow on an arc (2026-12-19)
 
 Owner feedback: the reference rolls photos on an arc, smooth and natural — care for the animation and UI.
