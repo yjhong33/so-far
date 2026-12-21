@@ -6,7 +6,8 @@ import UIKit
 
 /// Lookback's bridge to the iPhone photo library.
 ///
-/// - `monthPhotos` lists the photos taken in one month, grouped by the device's local day.
+/// - `monthPhotos` lists the photos taken in one month (optionally inside one album), grouped by the device's local day.
+/// - `albums` lists Favorites, the user's albums and shared albums that hold photos.
 /// - `thumbnails` / `image` read pixels on demand; nothing is copied until the user picks a photo.
 /// - `appendFile` writes a large file (video) to the temporary folder in base64 pieces.
 /// - `shareFile` hands a finished calendar image or video to the system share sheet.
@@ -19,6 +20,7 @@ public class LookbackPhotosPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestAccess", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "monthPhotos", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "albums", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "thumbnails", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "image", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "manageLimited", returnType: CAPPluginReturnPromise),
@@ -84,7 +86,10 @@ public class LookbackPhotosPlugin: CAPPlugin, CAPBridgedPlugin {
     // MARK: Library
 
     /// Photos (not videos) whose creation date falls in the month, in the device's time zone.
+    /// With `album` (a collection's local identifier) only that album's photos are listed;
+    /// if the album no longer exists the result says `albumMissing` and lists nothing.
     @objc func monthPhotos(_ call: CAPPluginCall) {
+        let albumId = call.getString("album") ?? ""
         guard let year = call.getInt("year"), let month = call.getInt("month"), (1...12).contains(month) else {
             call.reject("year and month are required")
             return
@@ -102,7 +107,15 @@ public class LookbackPhotosPlugin: CAPPlugin, CAPBridgedPlugin {
                 PHAssetMediaType.image.rawValue, start as NSDate, end as NSDate
             )
             options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: true)]
-            let result = PHAsset.fetchAssets(with: options)
+            let result: PHFetchResult<PHAsset>
+            if albumId.isEmpty {
+                result = PHAsset.fetchAssets(with: options)
+            } else if let album = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [albumId], options: nil).firstObject {
+                result = PHAsset.fetchAssets(in: album, options: options)
+            } else {
+                call.resolve(["photos": [[String: Any]](), "status": self.currentStatus(), "albumMissing": true])
+                return
+            }
             var photos: [[String: Any]] = []
             photos.reserveCapacity(result.count)
             result.enumerateObjects { asset, _, _ in
@@ -118,6 +131,34 @@ public class LookbackPhotosPlugin: CAPPlugin, CAPBridgedPlugin {
                 ])
             }
             call.resolve(["photos": photos, "status": self.currentStatus()])
+        }
+    }
+
+    /// Favorites, the user's own albums and shared albums, each with its photo count and newest photo as cover.
+    /// Albums without photos are left out.
+    @objc func albums(_ call: CAPPluginCall) {
+        work.async {
+            var list: [[String: Any]] = []
+            let collect = { (collections: PHFetchResult<PHAssetCollection>, kind: String) in
+                collections.enumerateObjects { album, _, _ in
+                    let options = PHFetchOptions()
+                    options.predicate = NSPredicate(format: "mediaType == %d", PHAssetMediaType.image.rawValue)
+                    options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
+                    let assets = PHAsset.fetchAssets(in: album, options: options)
+                    guard assets.count > 0 else { return }
+                    list.append([
+                        "id": album.localIdentifier,
+                        "title": album.localizedTitle ?? "",
+                        "kind": kind,
+                        "count": assets.count,
+                        "cover": assets.firstObject?.localIdentifier ?? ""
+                    ])
+                }
+            }
+            collect(PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumFavorites, options: nil), "favorites")
+            collect(PHAssetCollection.fetchAssetCollections(with: .album, subtype: .albumRegular, options: nil), "user")
+            collect(PHAssetCollection.fetchAssetCollections(with: .album, subtype: .albumCloudShared, options: nil), "shared")
+            call.resolve(["albums": list, "status": self.currentStatus()])
         }
     }
 

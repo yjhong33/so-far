@@ -1,3 +1,18 @@
+# Current verification — album filter in the day picker (2026-12-21)
+
+Request: pick an album (Favorites, my albums, shared albums) and see its photos by day.
+- Header title of the picker is now a button: "12월 사진 고르기 / 모든 사진 ⌄". It opens an 앨범 sheet: 모든 사진, 즐겨찾기, 나의 앨범, 공유 앨범, each with cover photo and photo count; albums without photos are left out.
+- Choosing an album reloads the month from that album only (PhotoKit `fetchAssets(in:)` with the same month/image predicate). Picks made before switching are kept, so days can come from different albums. The choice is remembered (`lookback.album`).
+- Album with no photos this month: "‘가족’에 12월 사진이 없어요" with 모든 사진 보기 / 다른 앨범 고르기. A remembered album that no longer exists falls back to all photos with a toast.
+- App builds without the new native method keep the plain title (old app + new web bundle cannot happen in one install, but the call is guarded).
+- Native: new `albums()` (smartAlbumFavorites, albumRegular, albumCloudShared; image count, newest photo as cover) and `monthPhotos({album})`. Swift written against the iOS 16 SDK names; NOT compiled here (Linux).
+- Also fixed: the day cursor could show for 200ms while the home calendar copy was still flying in (its fade-in animation overrode the hidden state). motion-pass.cjs now samples every frame of that flight; the check fails on the old code and passes now.
+New tests/album-filter.cjs: header label and ≥48 target, sheet rows/groups/counts/covers, album-only days, picks kept across switch, empty album state, remembered choice, deleted album fallback, no album UI without the native method. Unit 44/44; all 19 browser tests pass.
+NOT RUN: real PhotoKit albums on an iPhone (shared-album dates, large libraries, limited access), Xcode build.
+
+Exact deployment marker: `sofar-shell-20261221-album-filter`.
+
+---
 # Current verification — iOS build fix: PhotosUI import (2026-12-21)
 
 First Xcode build on the user's Mac failed: `LookbackPhotosPlugin.swift:65 Value of type 'PHPhotoLibrary' has no member 'presentLimitedLibraryPicker'`. That method is declared in PhotosUI, not Photos; added `import PhotosUI`. Native-only change, web app unchanged (no service worker bump).

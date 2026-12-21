@@ -10,6 +10,7 @@ for(const reduced of [false,true]){const ctx=await browser.newContext({viewport:
  // 04 카드 펼치기: the month card grows into the picker's calendar; no page slide underneath
  await p.evaluate(()=>{window.__seen.entering=[]});await p.locator('.home-calendar-picker').click();
  if(!reduced){assert.equal(await p.evaluate(()=>window.__seen.ghost),1,'a copy of the card flies');await p.evaluate(()=>{window.__clicked=true});}
+ if(!reduced){const seen=await p.evaluate(async()=>{let shown=0;for(let i=0;i<90&&!window.__cursorDone;i++){await new Promise(requestAnimationFrame);const c=document.querySelector('.daypick-cursor'),g=document.querySelector('.motion-ghost');if(c&&g&&document.body.classList.contains('ghost-flying')&&+getComputedStyle(c).opacity>0.05)shown++;if(!g&&c)break}return shown});assert.equal(seen,0,'the day cursor stays hidden while the calendar copy flies in')}
  await p.locator('.daypick-flow .daypick-photo').first().waitFor();await p.waitForFunction(()=>!document.querySelector('.motion-ghost'),null,{timeout:3000});
  if(reduced)assert.equal(await p.evaluate(()=>window.__seen.ghost),0,'reduced motion: no flying copy');else{const e=await p.evaluate(()=>window.__seen.entering);assert.equal(e.at(-1),'morph',`the picker fades in under the copy instead of sliding (${e})`)}
  await p.waitForTimeout(600);
