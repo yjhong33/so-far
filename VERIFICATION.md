@@ -1,3 +1,14 @@
+# Current verification — introduction page 2: photos sorted by date, one tap fills the calendar (2026-12-21)
+
+User request: the introduction should show that photos are already split by date and that the calendar fills from there with a tap.
+- Page 2 is now "날짜별로 모인 사진, 하루 한 장만 골라요." Example date stacks (12.5 · 4장, 12.14 · 6장, 12.26 · 3장) sit above a real rendered 3:2 calendar. In a loop, each stack lifts, its photo flies into that day's cell (position from core.geometry), the cell fills and the stack gets a tick. Reduced motion shows the finished state with no movement. Leaving the page cancels timers and animations.
+- Page 3 merges customising and saving: "꾸미고 저장하면, 이번 달 결산 끝." Page 1 is unchanged. The old stamp-pair page was removed. Example images only (intro-photos sprite), labelled 예시.
+- tests/redesign-v1.cjs: the page-2 check now asserts 3 date stacks, the copy, a flying photo, at least one completed stack and a changed calendar canvas. Unit 44/44; all 21 browser tests pass. Manual checks: reduced motion (3 ticks, no flight), leaving mid-flight (no leftover elements), re-entering restarts.
+NOT RUN: iPhone Safari / the Capacitor app.
+
+Exact deployment marker: `sofar-shell-20261221-intro-by-date`.
+
+---
 # Current verification — open day runs in time order; the axis follows the row (2026-12-21)
 
 User feedback from the iPhone (143 photos in a day): scrolling the photos did not move the time axis to the photo's time.
