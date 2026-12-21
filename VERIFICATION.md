@@ -1,3 +1,16 @@
+# Current verification — app-only settings, credit, day heading size (2026-12-21)
+
+User feedback from the iPhone: "5일 토요일 부분 이상함" / "앱에서는 필요 없는 설정(홈 화면 설치 안내, 아이폰 사진 선택 안내) 지우고 필요한 설정으로 다시 구성" / "만든 사람·카피라이트".
+- Day heading: the weekday rule `.daypick-day-head h2 span` also matched the number span, so "5" was 16px grey while "일" was 24px. Now only the weekday is small; "5일" is one size.
+- Settings in the iPhone app (native photo plugin present): 사진 (사진 접근 with live status — 전체 허용 / 선택한 사진만 / 꺼짐 / 제한됨 / 아직 묻지 않음 — tap opens iOS Settings, or asks when not asked yet; 보이는 사진 바꾸기 only when limited), 기록 보관 (백업 파일 저장, 백업에서 복원, iPhone-specific note), 정보 (소개 다시 보기, 버전 from package.json). Status refreshes when the app comes back to the foreground. Web keeps 홈 화면 설치 안내 and 아이폰 사진 선택 안내 under 앱처럼 쓰기.
+- Settings stays one screen on 375×667 and larger (the decorative intro line was dropped and notes shortened to make room for the credit); 320×568 still splits into 2 pages as before.
+- Credit footer on both: "Lookback · 만든 사람 홍용주" and "© 2026 Yongju Hong. All rights reserved."
+New tests/settings-native.cjs: web rows + credit + version; app hides the two web-only rows, shows status per permission (authorized / limited / notDetermined → tap asks → 전체 허용), tap opens settings (mock call), rows ≥48px, day heading number size = 일 size. Unit 44/44; all 21 browser tests pass.
+NOT RUN: opening iOS Settings and the limited-library sheet from the settings page on an iPhone (the day picker already uses the same plugin calls).
+
+Exact deployment marker: `sofar-shell-20261221-settings-app`.
+
+---
 # Current verification — subtle centred dots; calmer large view (2026-12-21)
 
 User feedback: "점이 너무 도드라짐. 은은하게, 조금만 더 잘 보이게, 대칭적으로, 아이폰에서 자주 쓰는 방식으로. 크게 보기도 마찬가지."
