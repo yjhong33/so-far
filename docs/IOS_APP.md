@@ -181,3 +181,9 @@ Xcode가 열리면 ▶를 누릅니다.
 - 웹(브라우저/PWA)에서는 플러그인이 없으므로 기존 파일 선택 방식 그대로 동작.
 - 화면 로직은 `src/app.js`의 Day-by-day photo picker 블록, 순수 함수는 `src/dayPicker.js`, 브라우저 테스트는 `tests/day-picker.cjs`(플러그인 모의 객체 사용 — 실제 PhotoKit 검증이 아님).
 - `native/ios/`는 이전에 따로 만든 SwiftUI 실험 소스로, 이 앱과 별개입니다.
+
+## App Store 제출용 개인정보 정보
+
+- 개인정보 처리방침 URL: `https://so-far.pages.dev/privacy.html` (앱 안 설정 › 개인정보 처리방침과 같은 내용, 원본 `src/legal.js`).
+- App Privacy(개인정보 라벨): 코드 기준으로 수집하는 데이터가 없으므로 "데이터를 수집하지 않음"에 해당합니다. 기능을 추가해 외부 전송이 생기면 정책과 라벨을 함께 고쳐야 합니다.
+- 지원 연락처(이메일 또는 지원 URL)는 아직 정하지 않았습니다. App Store 제출 전에 정해서 정책에 추가해야 합니다.

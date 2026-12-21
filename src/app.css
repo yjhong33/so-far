@@ -900,3 +900,7 @@ body.ghost-flying .daypick-cursor{opacity:0;transition:none}
 .intro-sort-calendar{flex:1 1 0;min-height:0;width:100%;max-width:460px;display:flex;align-items:center;justify-content:center}
 .intro-story .intro-sort-calendar canvas{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:fill;box-shadow:0 14px 32px #0a0f1a59}
 @media(max-height:620px){.intro-sort{gap:8px}.sort-day b{margin-top:4px}}
+
+/* Privacy policy and open-source licenses (reached from Settings) */
+.legal-page{padding-top:6px;padding-bottom:16px}.legal-date{font-size:13px;color:var(--muted);margin:0 4px 16px;word-break:keep-all}.legal-item{margin:0 4px 16px}.legal-item h2{font-size:15px;font-weight:600;margin:0 0 4px;color:var(--text)}.legal-item p{font-size:13px;line-height:1.6;color:var(--muted);margin:0;word-break:keep-all}.legal-list{padding:0 16px}.legal-license{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-bottom:1px solid var(--line)}.legal-license:last-child{border-bottom:0}.legal-license strong{font-size:15px;font-weight:600}.legal-license span,.legal-license small{font-size:12px;color:var(--muted)}.legal-license a{color:#b4cadd}.settings-version{font-variant-numeric:tabular-nums}
+@media(max-height:700px){.settings-page .settings-row{padding-top:6px;padding-bottom:6px;min-height:48px}.settings-page h2{margin:10px 4px 6px}.settings-footnote{margin:6px 4px}}
