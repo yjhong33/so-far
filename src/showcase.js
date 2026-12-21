@@ -12,20 +12,35 @@ export async function prepareMonthArt(year,month){const key=`${year}-${month}`;i
 function copyMonthCanvas(source){const copy=source.cloneNode();copy.getContext('2d').drawImage(source,0,0);return copy}
 export function mountMonthArt(root){let cancelled=false;for(const host of root.querySelectorAll('[data-month-art]')){const[y,m]=host.dataset.monthArt.split('-').map(Number),cached=monthArt.get(`${y}-${m}`)?.canvas;if(cached)host.replaceChildren(copyMonthCanvas(cached));else prepareMonthArt(y,m).then(c=>{if(!cancelled&&host.isConnected)host.replaceChildren(copyMonthCanvas(c))}).catch(()=>{if(!cancelled)host.textContent='달력 미리보기를 불러오지 못했어요.'})}return()=>{cancelled=true}}
 
-function mountSortDemo(root){let cancelled=false;const timers=[],anims=[],reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,host=root.querySelector('[data-intro-calendar]'),stage=root.querySelector('.intro-sort'),stacks=[...root.querySelectorAll('.sort-day')];
- const wait=ms=>new Promise(r=>timers.push(setTimeout(r,ms))),alive=()=>!cancelled&&root.isConnected;
+const tileCss=t=>`--x:${t%3};--y:${Math.floor(t/3)}`;
+function mountSortDemo(root){let cancelled=false;const timers=[],anims=[],reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,host=root.querySelector('[data-intro-calendar]'),stage=root.querySelector('.intro-sort'),label=root.querySelector('.sort-label'),row=root.querySelector('.sort-days'),stacks=[...root.querySelectorAll('.sort-day')],baseLabel=label.textContent;
+ const wait=ms=>new Promise(r=>timers.push(setTimeout(r,ms))),alive=()=>!cancelled&&root.isConnected,play=(el,k,o)=>{const a=el.animate(k,o);anims.push(a);return a};
  const state=k=>{const p=exampleProject('square',false,12);p.ratio='3:2';SORT_DEMO.slice(k).forEach(([day])=>delete p.placements[day]);return p};
+ const rel=r=>{const o=stage.getBoundingClientRect();return {x:r.x-o.x,y:r.y-o.y,w:r.width,h:r.height}};
+ const box=(b,extra={})=>({left:b.x+'px',top:b.y+'px',width:b.w+'px',height:b.h+'px',...extra});
+ const tap=parent=>{const t=document.createElement('span');t.className='sort-tap';parent.append(t);play(t,[{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'scale(1)',offset:.35},{opacity:0,transform:'scale(1.25)'}],{duration:620,easing:'ease-out'});timers.push(setTimeout(()=>t.remove(),640))};
+ const setFront=(el,tile)=>el.querySelector('.front').setAttribute('style',tileCss(tile));
+ const setLabel=text=>{label.textContent=text||baseLabel;label.classList.toggle('on',!!text)};
+ const reset=()=>{row.classList.remove('fanning');setLabel();stacks.forEach((s,i)=>{s.classList.remove('done','active','open','lifted');setFront(s,SORT_DEMO[i][2][0])})};
  async function run(){const size=previewResolution(host.clientWidth||288,'3:2',devicePixelRatio,1,288),frames=await Promise.all([0,1,2,3].map(k=>sceneCanvas(state(k),size.width,size.height,Infinity,exampleMedia)));if(!alive())return;
-  const view=document.createElement('canvas');view.width=size.width;view.height=size.height;view.setAttribute('aria-label','예시 달력 · 날짜별 사진을 한 장씩 채우는 모습');const vctx=view.getContext('2d'),show=k=>{vctx.clearRect(0,0,view.width,view.height);vctx.drawImage(frames[k],0,0)};host.replaceChildren(view);
-  const mark=k=>stacks.forEach((s,i)=>{s.classList.toggle('done',i<k);s.classList.remove('active')});
-  if(reduced){show(3);mark(3);return}
+  const view=document.createElement('canvas');view.width=size.width;view.height=size.height;view.setAttribute('aria-label','예시 달력 · 날짜별 사진을 펼쳐 한 장씩 채우는 모습');const vctx=view.getContext('2d'),show=k=>{vctx.clearRect(0,0,view.width,view.height);vctx.drawImage(frames[k],0,0)};host.replaceChildren(view);
+  if(reduced){show(3);stacks.forEach((s,i)=>{s.classList.add('done');setFront(s,SORT_DEMO[i][2][SORT_DEMO[i][3]])});return}
   const cellRect=day=>{const b=view.getBoundingClientRect(),o=stage.getBoundingClientRect(),f=Math.min(b.width/view.width,b.height/view.height),ox=b.x+(b.width-view.width*f)/2-o.x,oy=b.y+(b.height-view.height*f)/2-o.y,l=geometry(state(0),view.width,view.height),s=l.slots.find(x=>x.day===day);return {x:ox+(view.width*(1-l.scale)/2+s.x*l.scale)*f,y:oy+(l.top+s.y*l.scale)*f,w:s.w*l.scale*f,h:s.h*l.scale*f}};
-  while(alive()){show(0);mark(0);await wait(900);
-   for(let k=0;k<SORT_DEMO.length&&alive();k++){const el=stacks[k],front=el.querySelector('.front');el.classList.add('active');await wait(520);if(!alive())return;
-    const a=front.getBoundingClientRect(),o=stage.getBoundingClientRect(),t=cellRect(SORT_DEMO[k][0]),fly=document.createElement('canvas'),tile=(await exampleMedia('example:'+SORT_DEMO[k][1])).image;fly.width=fly.height=160;fly.getContext('2d').drawImage(tile,0,0);fly.className='sort-fly';stage.append(fly);el.classList.add('lifted');
-    const from={left:a.x-o.x+'px',top:a.y-o.y+'px',width:a.width+'px',height:a.height+'px',borderRadius:'8px'},to={left:t.x+'px',top:t.y+'px',width:t.w+'px',height:t.h+'px',borderRadius:'2px'},mid={left:(a.x-o.x+t.x)/2+'px',top:Math.min(a.y-o.y,t.y)-12+'px',width:(a.width+t.w)/2+'px',height:(a.height+t.h)/2+'px',borderRadius:'5px',offset:.45};
-    const anim=fly.animate([from,mid,to],{duration:640,easing:'cubic-bezier(.3,.7,.2,1)',fill:'forwards'});anims.push(anim);await anim.finished.catch(()=>{});if(!alive())return;show(k+1);fly.remove();el.classList.remove('active','lifted');el.classList.add('done');
-    const ring=document.createElement('span');ring.className='sort-ring';Object.assign(ring.style,{left:t.x+'px',top:t.y+'px',width:t.w+'px',height:t.h+'px'});stage.append(ring);const r=ring.animate([{opacity:.9,transform:'scale(1)'},{opacity:0,transform:'scale(1.6)'}],{duration:520,easing:'ease-out'});anims.push(r);r.finished.then(()=>ring.remove(),()=>ring.remove());await wait(380)}
+  const tileCanvas=async t=>{const c=document.createElement('canvas');c.width=c.height=160;c.getContext('2d').drawImage((await exampleMedia('example:'+t)).image,0,0);c.className='sort-fan';return c};
+  let first=true;while(alive()){let out=null;if(!first){out=play(view,[{opacity:1},{opacity:0}],{duration:260,fill:'forwards'});await out.finished.catch(()=>{});if(!alive())return}show(0);reset();if(out){out.cancel();play(view,[{opacity:0},{opacity:1}],{duration:320})}first=false;await wait(800);
+   for(let k=0;k<SORT_DEMO.length&&alive();k++){const [day,,tiles,pickAt]=SORT_DEMO[k],el=stacks[k],stackEl=el.querySelector('.sort-stack');
+    tap(stackEl);await wait(200);el.classList.add('active');await wait(320);if(!alive())return;
+    const from=rel(stackEl.getBoundingClientRect()),sw=stage.clientWidth,n=tiles.length,gap=12,w=Math.min(from.w*1.12,(sw-32-gap*(n-1))/n),total=n*w+(n-1)*gap,x0=(sw-total)/2,cy=from.y+from.h/2,fan=await Promise.all(tiles.map(tileCanvas));if(!alive())return;
+    const spots=fan.map((_,i)=>{const t=n>1?i/(n-1)*2-1:0;return {x:x0+i*(w+gap),y:cy-w/2+Math.abs(t)*8,w,h:w,r:t*8}});
+    row.classList.add('fanning');el.classList.add('open');setLabel(`12.${day} · 한 장만 톡`);
+    fan.forEach((c,i)=>{stage.append(c);Object.assign(c.style,box(spots[i],{transform:`rotate(${spots[i].r}deg)`}));play(c,[box(from,{transform:'rotate(0deg)',opacity:.6}),box(spots[i],{transform:`rotate(${spots[i].r}deg)`,opacity:1})],{duration:520,delay:i*40,easing:'cubic-bezier(.2,1.25,.4,1)',fill:'backwards'})});
+    await wait(1000);if(!alive())return;
+    const chosen=fan[pickAt],spot=spots[pickAt],tapHost=document.createElement('span');tapHost.className='sort-tap-host';stage.append(tapHost);Object.assign(tapHost.style,box(spot));tap(tapHost);await wait(200);chosen.classList.add('chosen');fan.forEach((c,i)=>{if(i!==pickAt)c.classList.add('dim')});await wait(380);tapHost.remove();if(!alive())return;
+    const back=rel(stackEl.getBoundingClientRect()),cell=cellRect(day);fan.forEach((c,i)=>{if(i!==pickAt)play(c,[{opacity:.45},box(back,{transform:'rotate(0deg)',opacity:0})],{duration:360,easing:'ease-in',fill:'forwards'})});
+    el.classList.remove('open');setFront(el,tiles[pickAt]);el.classList.add('lifted');row.classList.remove('fanning');
+    const fly=play(chosen,[box(spot,{transform:`rotate(${spot.r}deg)`,borderRadius:'8px'}),box({x:(spot.x+cell.x)/2,y:Math.min(spot.y,cell.y)-10,w:(spot.w+cell.w)/2,h:(spot.h+cell.h)/2},{transform:'rotate(0deg)',borderRadius:'5px',offset:.45}),box(cell,{transform:'rotate(0deg)',borderRadius:'2px'})],{duration:640,easing:'cubic-bezier(.3,.7,.2,1)',fill:'forwards'});
+    await fly.finished.catch(()=>{});if(!alive())return;show(k+1);fan.forEach(c=>c.remove());setLabel();el.classList.remove('active','lifted');el.classList.add('done');
+    const ring=document.createElement('span');ring.className='sort-ring';Object.assign(ring.style,box(cell));stage.append(ring);play(ring,[{opacity:.9,transform:'scale(1)'},{opacity:0,transform:'scale(1.6)'}],{duration:520,easing:'ease-out'}).finished.then(()=>ring.remove(),()=>ring.remove());await wait(520)}
    await wait(2200)}}
  run().catch(()=>{if(!cancelled)host.textContent='예시를 불러오지 못했어요. 앱은 계속 사용할 수 있어요.'});
- return()=>{cancelled=true;timers.forEach(clearTimeout);anims.forEach(a=>a.cancel());stage.querySelectorAll('.sort-fly,.sort-ring').forEach(e=>e.remove())}}
+ return()=>{cancelled=true;timers.forEach(clearTimeout);anims.forEach(a=>a.cancel());stage.querySelectorAll('.sort-fan,.sort-ring,.sort-tap,.sort-tap-host').forEach(e=>e.remove())}}
