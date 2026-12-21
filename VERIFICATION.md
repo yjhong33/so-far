@@ -1,3 +1,13 @@
+# Current verification — open day: time axis with a small preview (2026-12-21)
+
+User feedback from the iPhone: the thumbnail strip under an open day sliced 34 photos into thin strips ("징그러움"). Four options were mocked (dots, 7 thumbnails, time axis, slider); the user chose the time axis + a small preview.
+- The strip is replaced by a time axis: one thin tick per photo at its capture time (bunches = busy hours), hour labels under the line (step 1–6 h so at most 4 labels), handle on the current photo. Dragging jumps to the photo nearest in time; the bubble shows a 40px preview + "오후 3:19 · 21 / 34"; the caption under the middle photo steps aside while dragging. Photos without a time fall back to even spacing.
+tests/day-flow.cjs: 6 ticks in time order, ≥2 hour labels, no sliced strip, preview image in the bubble while dragging, caption hidden while dragging, drag to the last tick → 6 / 6 with the handle on it. Unit 44/44; all 21 browser tests pass.
+NOT RUN: an iPhone day with hundreds of photos.
+
+Exact deployment marker: `sofar-shell-20261221-time-axis`.
+
+---
 # Current verification — date cards with fan-out, fast-scroll bar; home slogan (2026-12-21)
 
 User feedback from the iPhone: "사진이 많으니 스크롤이 불편함. 날짜로 스크롤하고, 날짜를 누르면 펼쳐져서 사진을 스크롤. 빠르게 넘길 수 있는 아래 내비게이션 바." / "어느 달을 남길까요?" → slogan.
