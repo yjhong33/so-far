@@ -1,3 +1,15 @@
+# Current verification — Settings review: privacy policy, open-source licenses, version in the footer, AGPL font removed (2026-12-21)
+
+User question: is this settings screen really the best? Compared with how iOS apps usually lay out settings (grouped rows, value + chevron, an About group with the privacy policy and acknowledgements, version at the bottom).
+- Kept: grouped rows, photo access status with its actions (app), backup/restore, web-only install help, intro replay. No "defaults" section: ratio and day view are remembered where they are used.
+- Added: 개인정보 처리방침 (in-app page) and 오픈소스 라이선스 (Pretendard, Cormorant, exifr, mp4-muxer; Capacitor in the app only). The same policy text is published at `/privacy.html` for the App Store privacy policy URL (one source: `src/legal.js`). The policy states only what the code does: no account, no collection, no analytics/ads, photos and calendars stay on the device, files leave only when the user saves/shares, the web host may keep standard access logs.
+- Moved: version from a row to the footer ("Lookback 0.1.0 · 만든 사람 홍용주"). Footnotes shortened to one line; the web privacy footnote moved into the policy.
+- Removed: `font.otf` (URW, AGPL) and its license from the app bundle and service-worker cache; only the design-review prototype used it, which now uses the bundled Cormorant (OFL).
+- Fit: web and app (limited access, the most rows) settings fit one 375×667 screen without screen pages; rows stay ≥48px (compact spacing below 700px height). Privacy policy uses the existing screen pages (1 / 2) at 375×667.
+- Tests: `tests/settings-native.cjs` checks the new rows, version format in the footer, one-screen fit at 375×667, privacy/licenses navigation and content, Capacitor listed only in the app, and `/privacy.html` served.
+- NOT RUN: physical iPhone, App Store Connect submission. A support contact for the policy is not added (needs the owner's decision).
+- Cache: `sofar-shell-20261221-settings-legal`.
+
 # Current verification — introduction page 2: tap a date, its photos spread out, pick one, it drops into the calendar (2026-12-21)
 
 User feedback: the introduction did not make it clear that a date's photos spread out and that you pick one from there.
