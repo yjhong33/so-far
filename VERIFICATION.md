@@ -1,3 +1,15 @@
+# Current verification — stronger photo dots; large view with framing (2026-12-21)
+
+User feedback from the iPhone:
+1. "사진이 있는 날의 점이 더 도드라지게" → the dot is now white, ~1.7× larger, on a dark soft ring (was a pale accent dot that blended into blue skies). Same on the large calendar.
+2. "사진 크게 보기로 원하는 부분을 확대하거나 설정" → the long-press view now shows the whole photo large with the calendar-cell frame fixed in the middle (shape/ratio of this calendar, 4:3 for landscape calendars, round for circle). Pinch (or wheel/arrow keys) zooms, drag moves; what is inside the frame goes on the calendar. 이 사진 고르기 picks with that framing; on a picked day the head shows "고른 사진 · 크게 보고 맞추기" → 이대로 넣기 / 선택 취소 / 원래대로. The framing appears on the picker calendar right away and is kept as the placement crop when 달력에 넣기 creates the editor project.
+- Fix found while testing: the long-press release guard swallowed a tap on the button within 350ms of moving the photo when the view was opened by button; the guard now applies only to the long-press release.
+New tests/photo-frame.cjs: white dot pixels, head button ≥44, large view size, drag + zoom, 원래대로 visibility, calendar pixels change after 이대로 넣기, "맞춘 사진" label, editor placement keeps zoom > 1.3. Unit 44/44; all 20 browser tests pass.
+NOT RUN: two-finger pinch inside the view on an iPhone, full-resolution photo sharpness of a zoomed crop in the export.
+
+Exact deployment marker: `sofar-shell-20261221-photo-frame`.
+
+---
 # Current verification — tap a date on the calendar to go there; view switch under the calendar (2026-12-21)
 
 User feedback from the iPhone:
