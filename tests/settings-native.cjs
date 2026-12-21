@@ -52,7 +52,7 @@ await ctx.close();
 // Day picker heading: number and 일 share one size, weekday smaller
 await ctx.close();({ctx,p}=await open(true,'authorized'));await p.evaluate(()=>history.back());await p.waitForFunction(()=>window.__sofar?.page==='home');
 await p.locator('.home-calendar-picker').click();await p.locator('#daypick-title .day-num').waitFor();
-const sizes=await p.evaluate(()=>{const h=document.querySelector('#daypick-title'),n=h.querySelector('.day-num'),w=h.querySelector('span:not(.day-num)');return [getComputedStyle(n).fontSize,getComputedStyle(h).fontSize,getComputedStyle(w).fontSize]});
+const sizes=await p.evaluate(()=>{const h=document.querySelector('#daypick-title'),n=h.querySelector('.day-num'),w=h.querySelector('.wd');return [getComputedStyle(n).fontSize,getComputedStyle(h).fontSize,getComputedStyle(w).fontSize]});
 assert.equal(sizes[0],sizes[1],`day number matches 일 (${sizes})`);assert.ok(parseFloat(sizes[2])<parseFloat(sizes[1]),'weekday is smaller');
 await p.waitForTimeout(800);await p.locator('.daypick-day-head').screenshot({path:__dirname+'/settings-native-dayhead.png'});
 await ctx.close();

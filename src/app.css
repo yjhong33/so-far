@@ -904,3 +904,34 @@ body.ghost-flying .daypick-cursor{opacity:0;transition:none}
 /* Privacy policy and open-source licenses (reached from Settings) */
 .legal-page{padding-top:6px;padding-bottom:16px}.legal-date{font-size:13px;color:var(--muted);margin:0 4px 16px;word-break:keep-all}.legal-item{margin:0 4px 16px}.legal-item h2{font-size:15px;font-weight:600;margin:0 0 4px;color:var(--text)}.legal-item p{font-size:13px;line-height:1.6;color:var(--muted);margin:0;word-break:keep-all}.legal-list{padding:0 16px}.legal-license{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-bottom:1px solid var(--line)}.legal-license:last-child{border-bottom:0}.legal-license strong{font-size:15px;font-weight:600}.legal-license span,.legal-license small{font-size:12px;color:var(--muted)}.legal-license a{color:#b4cadd}.settings-version{font-variant-numeric:tabular-nums}
 @media(max-height:700px){.settings-page .settings-row{padding-top:6px;padding-bottom:6px;min-height:48px}.settings-page h2{margin:10px 4px 6px}.settings-footnote{margin:6px 4px}}
+/* Day heading: one line. The number and weekday roll like a desk calendar; a small hint sits beside the arrows. */
+.daypick-day-head{position:relative;display:flex;align-items:center;gap:8px;height:48px;margin:0;padding:0 16px}
+.daypick-day-head h2{flex-shrink:0;margin:0;font-size:20px;line-height:28px;white-space:nowrap}
+.daypick-day-head h2 span:not(.day-num){font-size:inherit;font-weight:inherit;color:inherit;letter-spacing:inherit}
+.daypick-day-head h2 span.wd{font-size:16px;font-weight:400;color:var(--muted);letter-spacing:0}
+.daypick-day-head .rc{display:inline-block;clip-path:inset(3px -40% 2px -40%);vertical-align:bottom}
+.daypick-day-head .rc>span{display:inline-block}
+.daypick-day-head .day-num{font-variant-numeric:tabular-nums}
+.daypick-title-ghost{position:absolute;margin:0;font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;color:transparent;pointer-events:none}
+.daypick-title-ghost .rc:not(.out){visibility:hidden}
+.daypick-title-ghost .day-num .rc.out{color:var(--text)}
+.daypick-title-ghost .wd{font-size:16px;font-weight:400;letter-spacing:0}
+.daypick-title-ghost .wd .rc.out{color:var(--muted)}
+.daypick-day-head p.daypick-hint{flex:1;min-width:0;display:flex;justify-content:flex-end;margin:0;font-size:12px;line-height:16px;white-space:nowrap}
+.daypick-hint-text{overflow:hidden;text-overflow:ellipsis;padding:4px 8px;border-radius:8px;background:var(--surface);color:var(--muted)}
+.daypick-hint-button{display:flex;align-items:center;width:auto;min-width:0;min-height:48px;margin:0;padding:0;border-radius:0;background:none;color:var(--accent);font-size:12px;line-height:16px;font-weight:600}
+.daypick-hint-button:hover{background:none}
+.daypick-hint-button>span{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:8px;background:var(--surface)}
+.daypick-hint-button svg{width:14px;height:14px;flex-shrink:0}
+.daypick-nav{margin-right:-12px}
+/* Tighter rhythm: calendar 16 · switch · heading · photos; bar 8 above the footer */
+.daypick-views{margin:16px 16px 0}
+.daypick-views button{min-height:40px}
+.daypick-day.flow{padding-top:0}
+.flow-nav{margin-bottom:8px}
+/* Grid: the view switch scrolls away with the photos; the day heading stays pinned at the top */
+.daypick-day:not(.flow){position:relative;padding-top:0}
+.daypick-day:not(.flow) .daypick-views{margin:16px 0 0}
+.daypick-day:not(.flow) .daypick-day-head{position:sticky;top:0;z-index:3;margin:0 -16px 0;background:var(--bg)}
+.daypick-day:not(.flow) .daypick-day-head::after{content:"";position:absolute;left:0;right:0;top:100%;height:8px;background:linear-gradient(var(--bg),transparent);pointer-events:none}
+.daypick-day:not(.flow) .daypick-grid{padding-top:8px}

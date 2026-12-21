@@ -18,7 +18,7 @@ await p.locator('.daypick-preview').screenshot({path:__dirname+'/photo-frame-dot
 await p.locator('.daypick-photo').first().click();await p.waitForFunction(()=>document.querySelector('#daypick-title')?.textContent.startsWith('2일'));
 const s1=(await slots())[1];await p.mouse.click(s1.x,s1.y);await p.waitForFunction(()=>document.querySelector('#daypick-title')?.textContent.startsWith('1일'));
 const open=p.getByRole('button',{name:'크게 보고 맞추기'});await open.waitFor();await p.waitForTimeout(500);await p.screenshot({path:__dirname+'/photo-frame-head.png'});assert.ok((await open.boundingBox()).height>=44);
-assert.match(await p.locator('.daypick-day-head p').textContent(),/고른 사진/);
+assert.match(await p.locator('.daypick-day-head p').textContent(),/크게 보고 맞추기/,'chosen day offers the crop chip');
 const before=await p.evaluate(()=>{const s=window.__sofar.dayPickSlots[1],c=document.querySelector('#daypick-canvas');return [...c.getContext('2d').getImageData(s.px-6,s.py-6,12,12).data].join()});
 // 3. Large view: whole photo, frame in the middle; drag + zoom; 원래대로 appears once changed
 await open.click();const card=p.locator('.daypick-peek-card');await card.waitFor();await p.waitForTimeout(600);
@@ -30,7 +30,7 @@ assert.equal(await p.locator('.daypick-frame-reset').isDisabled(),false,'원래�
 await p.screenshot({path:__dirname+'/photo-frame-view.png'});
 await p.getByRole('button',{name:'이대로 넣기'}).click();await card.waitFor({state:'detached'});
 await p.waitForFunction(b=>{const s=window.__sofar.dayPickSlots[1],c=document.querySelector('#daypick-canvas');return [...c.getContext('2d').getImageData(s.px-6,s.py-6,12,12).data].join()!==b},before,{timeout:4000}).catch(()=>assert.fail('the framed part shows on the calendar'));
-assert.match(await p.locator('.daypick-day-head p').textContent(),/맞춘 사진/);
+assert.match(await p.locator('.daypick-day-head p').textContent(),/크게 보고 맞추기/,'cropped day keeps the crop chip');
 // 4. 원래대로 resets; long press on another day still opens the same large view with 이 사진 고르기
 await open.click();await card.waitFor();await p.waitForTimeout(500);await p.locator('.daypick-frame-reset').click();assert.equal(await p.locator('.daypick-frame-reset').isDisabled(),true);
 await p.keyboard.press('Escape');await card.waitFor({state:'detached',timeout:3000}).catch(async()=>{await p.mouse.click(5,5);await card.waitFor({state:'detached'})});

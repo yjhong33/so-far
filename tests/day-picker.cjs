@@ -75,7 +75,7 @@ for(const [width,height] of [[390,844],[320,568]]){const ctx=await browser.newCo
  // 7. From the editor: 사진 추가 → picker (already allowed); a filled day is marked and replaced when re-picked
  const before=await p.evaluate(()=>window.__sofar.project.placements[2].assetId);
  await p.locator('.production-toolbar [data-action=day-picker]').click();await p.locator('.daypick-photo').first().waitFor();await p.waitForFunction(()=>document.querySelector('#daypick-title')?.textContent.startsWith('1일'));await p.waitForFunction(()=>!!window.__sofar.dayPickSlots);
- await p.getByRole('button',{name:'사진이 있는 다음 날'}).click();await p.waitForFunction(()=>document.querySelector('#daypick-title')?.textContent.startsWith('2일'));assert.match(await p.locator('.daypick-day-head p').textContent(),/이미 넣은 사진이 있어요/);await p.locator('.daypick-photo').nth(4).click();
+ await p.getByRole('button',{name:'사진이 있는 다음 날'}).click();await p.waitForFunction(()=>document.querySelector('#daypick-title')?.textContent.startsWith('2일'));assert.match(await p.locator('.daypick-day-head p').textContent(),/고르면 바뀌어요/);await p.locator('.daypick-photo').nth(4).click();
  await p.locator('.daypick-footer .primary').click();await p.waitForFunction(()=>window.__sofar.page==='studio'&&!window.__sofar.busy);
  const after=await p.evaluate(()=>({id:window.__sofar.project.placements[2].assetId,n:window.__sofar.project.photos.length,projects:window.__sofar.projects.length}));assert.notEqual(after.id,before,'re-picked photo becomes that day’s photo');assert.equal(after.n,3);assert.equal(after.projects,1,'adds to the same calendar');
  // 8. Saving in the app goes through the native share sheet
@@ -90,13 +90,13 @@ for(const [width,height] of [[390,844],[320,568]]){const ctx=await browser.newCo
  const sb=await p.locator('#daypick-day').boundingBox(),y=sb.y+sb.height*.6;
  // swipe left → next day with photos (2일)
  await touch('touchStart',{x:300,y});for(let i=1;i<=6;i++){await touch('touchMove',{x:300-i*30,y});await wait(16)}
- assert.ok(await p.locator('#daypick-day').evaluate(e=>new DOMMatrix(getComputedStyle(e).transform).m41<-100),'the day follows the finger');
+ assert.ok(await p.locator('#daypick-day .daypick-grid').evaluate(e=>new DOMMatrix(getComputedStyle(e).transform).m41<-100),'the day follows the finger');
  await touch('touchEnd');await p.waitForFunction(()=>document.querySelector('#daypick-title')?.textContent.startsWith('2일'));
  // short swipe right springs back on the same day
  await wait(500);await touch('touchStart',{x:100,y});await touch('touchMove',{x:120,y});await wait(60);await touch('touchMove',{x:140,y});await wait(200);await touch('touchEnd');await wait(500);assert.ok((await title()).startsWith('2일'),'a short swipe springs back');
  // swipe right → previous day; swiping past the first day only rubber-bands
  await touch('touchStart',{x:100,y});for(let i=1;i<=6;i++){await touch('touchMove',{x:100+i*30,y});await wait(16)}await touch('touchEnd');await p.waitForFunction(()=>document.querySelector('#daypick-title')?.textContent.startsWith('1일'));
- await wait(500);await touch('touchStart',{x:100,y});for(let i=1;i<=6;i++){await touch('touchMove',{x:100+i*30,y});await wait(16)}assert.ok(await p.locator('#daypick-day').evaluate(e=>new DOMMatrix(getComputedStyle(e).transform).m41<80),'rubber-band at the first day');await touch('touchEnd');await wait(500);assert.ok((await title()).startsWith('1일'));
+ await wait(500);await touch('touchStart',{x:100,y});for(let i=1;i<=6;i++){await touch('touchMove',{x:100+i*30,y});await wait(16)}assert.ok(await p.locator('#daypick-day .daypick-grid').evaluate(e=>new DOMMatrix(getComputedStyle(e).transform).m41<80),'rubber-band at the first day');await touch('touchEnd');await wait(500);assert.ok((await title()).startsWith('1일'));
  assert.ok(await p.evaluate(()=>window.__sofarHaptics.includes('select')),'day change ticks');
  // long-press a photo → preview dialog; it does not pick; 고르기 picks
  await p.waitForFunction(()=>[...document.querySelectorAll('.daypick-photo img')].every(i=>i.src.startsWith('data:image')));const tb=await p.locator('.daypick-photo').nth(1).boundingBox(),tc={x:tb.x+tb.width/2,y:tb.y+tb.height/2};

@@ -1,3 +1,14 @@
+# Current verification — Day picker: larger photos, one-line heading, rolling date, grid switch scrolls away (2026-12-22)
+
+User feedback (real iPhone): the photo cards in the day picker were small; keep the 넘겨 보기 / 모아 보기 buttons where they are, tighten the spacing, enlarge the photos without hiding the scrub bubble, drop the "사진 N장 · …" line (the count is already under the card), make the date change roll only the digits and then the weekday in both views, and in the grid let the view switch scroll away for more room.
+- Heading: one 48px line — date and weekday, a small hint chip (눌러서 펼쳐 보기 / 고르면 다음 날로 / 길게 눌러 크게 보기 / 고르면 바뀌어요, or the 크게 보고 맞추기 button on a chosen day), arrows.
+- Spacing: calendar 16 · switch (46px) · heading · photos; scrub bar 8 above the footer. Cards: 76 → 135px on a 393×852 iPhone (simulated notch 59/34), 90 → 109px on SE, 130 → 189px on Pro Max. The scrub bubble floats over the date captions, never over the cards.
+- Motion: the changed digits roll (right digit first), the weekday rolls 90ms later, "일" stays still; the old text rolls out in a copy placed outside the heading, so the heading text stays clean. Grid: the heading rolls when the new photos come in and only the photos slide (swipe also moves only the photos).
+- Grid: the view switch is part of the scrolling area; the day heading stays pinned; changing the day keeps the switch tucked away if it was scrolled out.
+- Tests: `tests/daypick-layout.cjs` (new) checks the one-line heading and chip, the switch position, card size at 393×852 with the notch, bubble vs cards, the digit/weekday roll and clean heading text, grid scroll/pin/keep-tucked and the fixed switch in the flow view. Updated: day-picker (grid swipe moves the photos, chip text), photo-frame (crop chip), motion-pass (roll runs on the digits), settings-native (weekday selector).
+- NOT RUN: physical iPhone (scroll feel, Safari rendering of the clipped roll).
+- Cache: `sofar-shell-20261222-daypick-layout`.
+
 # Current verification — English copy rewrite (2026-12-21)
 
 User feedback: the English text was long and read like a translation. Rewrote ~150 entries in `src/en.js` to iOS English conventions: short Title Case buttons (Export Backup, Replay Intro, Fill Manually, Auto-Place by Date), one-line sentence-case hints (Tap to edit · Drag to move or delete), short toasts (Placed by date taken. / Photo deleted. Tap Undo to restore.), shorter onboarding (Sorted by day. Pick one each. / Style it. Share it. Month wrapped.) and home line (Your month, one photo a day.). Permission prompt text shortened. `tests/english.cjs` passes (27 screens, no Korean, no misses, no clipping, one-screen fit at 375×667). Korean unchanged. Cache: `sofar-shell-20261221-english-copy`.
