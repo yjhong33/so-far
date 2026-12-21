@@ -25,7 +25,7 @@ for(const [width,height] of [[390,844],[320,568]]){const ctx=await browser.newCo
  // 2. Calendar preview on top, first day with photos below
  await p.waitForFunction(()=>!!window.__sofar.dayPickSlots);const slots=()=>p.evaluate(()=>window.__sofar.dayPickSlots);const pixel=day=>p.evaluate(day=>{const s=window.__sofar.dayPickSlots[day],c=document.querySelector('#daypick-canvas');return [...c.getContext('2d').getImageData(s.px,s.py,1,1).data].slice(0,3)},day);
  const preview=await box('#daypick-canvas');assert.ok(preview.h>=120&&preview.w<=width-32,'preview fits with 16px sides');assert.equal(Object.keys(await slots()).length,new Date(year,month,0).getDate(),'every date of the month is on the preview');
- assert.match(await p.locator('.daypick-preview-button').getAttribute('aria-label'),/0일 채움, 지금 1일. 눌러서 크게 보기/);
+ assert.match(await p.locator('.daypick-preview-button').getAttribute('aria-label'),/0일 채움, 지금 1일. 날짜를 누르면 그 날로 이동/);
  assert.equal(await p.locator('.daypick-photo').count(),3);assert.equal((await box('.daypick-grid')).x,16);assert.equal((await box('.daypick-day-head h2')).x,16);
  assert.ok(await p.locator('.daypick-photo,.daypick-nav button').evaluateAll(b=>b.every(e=>e.getBoundingClientRect().height>=48)),'targets ≥48');
  assert.equal(await p.getByRole('button',{name:'사진이 있는 이전 날'}).isDisabled(),true);assert.equal(await p.locator('.daypick-footer .primary').isDisabled(),true);
@@ -41,11 +41,14 @@ for(const [width,height] of [[390,844],[320,568]]){const ctx=await browser.newCo
  assert.equal(await p.locator('.daypick-photo').last().getAttribute('data-id'),'p5-0','screenshots go last');
  await p.locator('.daypick-photo').nth(2).click();await p.waitForFunction(()=>document.querySelector('#daypick-title')?.textContent.startsWith('9일'),null,{timeout:5000});
  assert.equal((await p.locator('.daypick-footer .primary').textContent()).trim(),'달력에 넣기 · 3일');
- // 4. Tap the preview → the whole calendar enlarged; tap a date there to jump; tap the picked photo again to undo
+ // 4. Tap a date on the calendar → that day opens right here; two fingers apart → the whole calendar enlarged; tap a date there to jump; tap the picked photo again to undo
  assert.equal(await p.locator('.daypick-preview-hint').count(),1,'first-time hint on the preview');
+ const openZoom=async()=>{await p.evaluate(()=>{const b=document.querySelector('.daypick-preview-button'),r=b.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,t=(id,dx)=>new Touch({identifier:id,target:b,clientX:cx+dx,clientY:cy}),fire=(type,list)=>b.dispatchEvent(new TouchEvent(type,{touches:list,targetTouches:list,changedTouches:list,bubbles:true,cancelable:true}));fire('touchstart',[t(1,-20),t(2,20)]);fire('touchmove',[t(1,-40),t(2,40)]);fire('touchend',[])})};
+ {const at=async day=>{const s=(await slots())[day];await p.mouse.click(s.x,s.y)};await at(14);await p.waitForFunction(()=>document.querySelector('#daypick-title')?.textContent.startsWith('14일'));assert.equal(await p.locator('.daypick-zoom').count(),0,'a tap does not enlarge');await p.waitForFunction(()=>!document.querySelector('.daypick-preview-hint'));
+  await at(4);await p.waitForFunction(()=>/4일에는 찍은 사진이 없어요/.test(document.querySelector('#toast')?.textContent||''));assert.ok((await p.locator('#daypick-title').textContent()).startsWith('14일'),'a date without photos stays put');
+  await at(9);await p.waitForFunction(()=>document.querySelector('#daypick-title')?.textContent.startsWith('9일'));assert.equal(await p.evaluate(()=>localStorage.getItem('lookback.previewTapHint')),'1')}
  const zoom=p.getByRole('dialog',{name:`${month}월 달력`}),zoomSlots=()=>p.evaluate(()=>window.__sofar.dayPickZoomSlots);
- await p.locator('.daypick-preview-button').click();await zoom.waitFor();await p.waitForFunction(()=>window.__sofar.dayZoom?.fresh===false&&!document.querySelector('.daypick-zoom.entering'));
- assert.equal(await p.locator('.daypick-preview-hint').count(),0,'hint goes away after the first look');
+ await openZoom();await zoom.waitFor();await p.waitForFunction(()=>window.__sofar.dayZoom?.fresh===false&&!document.querySelector('.daypick-zoom.entering'));
  const zs=await p.evaluate(()=>{const r=document.querySelector('#daypick-zoom-canvas').getBoundingClientRect(),st=document.querySelector('.daypick-zoom-stage').getBoundingClientRect();return {area:r.width*r.height,s:window.__sofar.dayZoom.s,transform:getComputedStyle(document.querySelector('#daypick-zoom-canvas')).transform,stage:{x:st.left,w:st.width}}});
  assert.ok(zs.area>=preview.w*preview.h*1.4,`enlarged view is clearly bigger (${Math.round(zs.area)} vs ${preview.w*preview.h})`);assert.ok(zs.s>=1.5,'a landscape calendar opens zoomed in');{const m=zs.transform.match(/matrix\(([^)]+)\)/)?.[1].split(',').map(Number);assert.ok(m&&m[1]===0&&m[2]===0,'not rotated')}assert.equal(Math.round(zs.stage.x),16,'stage keeps 16px sides');
  assert.equal(await p.evaluate(()=>document.activeElement.textContent),'닫기');assert.equal(await p.evaluate(()=>document.querySelector('#app').inert),true);
@@ -55,10 +58,10 @@ for(const [width,height] of [[390,844],[320,568]]){const ctx=await browser.newCo
  if(width===390){await p.waitForTimeout(400);await p.screenshot({path:__dirname+'/day-picker-zoom.png'})}
  {const st=await box('.daypick-zoom-stage');await p.mouse.move(st.x+st.w/2,st.y+st.h/2);await p.mouse.wheel(0,2000);await p.waitForFunction(()=>window.__sofar.dayZoom?.s===1,null,{timeout:3000});await p.mouse.wheel(0,-200);await p.waitForFunction(()=>window.__sofar.dayZoom?.s>1.3,null,{timeout:3000})}
  await p.keyboard.press('Escape');await zoom.waitFor({state:'detached'});assert.equal(await p.evaluate(()=>document.activeElement.className),'daypick-preview-button');assert.equal(await p.evaluate(()=>document.querySelector('#app').inert),false);
- await p.locator('.daypick-preview-button').click();await zoom.waitFor();await p.waitForFunction(()=>window.__sofar.dayZoom?.fresh===false);{const st=await box('.daypick-zoom-stage');await p.mouse.move(st.x+st.w/2,st.y+st.h/2);await p.mouse.wheel(0,2000);await p.waitForFunction(()=>window.__sofar.dayZoom?.s===1,null,{timeout:3000})}
+ await p.locator('.daypick-preview-button').focus();await p.keyboard.press('Enter');await zoom.waitFor();await p.waitForFunction(()=>window.__sofar.dayZoom?.fresh===false);{const st=await box('.daypick-zoom-stage');await p.mouse.move(st.x+st.w/2,st.y+st.h/2);await p.mouse.wheel(0,2000);await p.waitForFunction(()=>window.__sofar.dayZoom?.s===1,null,{timeout:3000})}
  const z4=(await zoomSlots())[4];await p.mouse.click(z4.x,z4.y);await p.waitForTimeout(250);assert.equal(await zoom.count(),1,'a date without photos keeps the view open');
  const z1=(await zoomSlots())[1];await p.mouse.click(z1.x,z1.y);await zoom.waitFor({state:'detached'});await p.waitForFunction(()=>document.querySelector('#daypick-title')?.textContent.startsWith('1일'));
- await p.locator('.daypick-preview-button').click();await zoom.waitFor();await p.getByRole('button',{name:'닫기',exact:true}).click();await zoom.waitFor({state:'detached'});
+ await openZoom();await zoom.waitFor();await p.getByRole('button',{name:'닫기',exact:true}).click();await zoom.waitFor({state:'detached'});
  assert.equal(await p.locator('.daypick-photo[aria-pressed=true]').getAttribute('data-id'),'p1-1');await p.locator('.daypick-photo[aria-pressed=true]').click();assert.equal(await p.locator('.daypick-photo[aria-pressed=true]').count(),0);await p.waitForTimeout(700);assert.ok((await p.locator('#daypick-title').textContent()).startsWith('1일'),'undo does not jump away');assert.equal((await p.locator('.daypick-footer .primary').textContent()).trim(),'달력에 넣기 · 2일');
  await p.waitForFunction(()=>document.querySelector('.daypick-preview-button')?.getAttribute('aria-label').includes('2일 채움'));
  // 5. Leaving with picks asks first

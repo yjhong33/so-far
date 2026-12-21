@@ -1,3 +1,15 @@
+# Current verification — tap a date on the calendar to go there; view switch under the calendar (2026-12-21)
+
+User feedback from the iPhone:
+- "달력을 누르면 확대되지 말고 바로 그 날짜로 이동" → a tap on the picker's calendar now goes straight to that date (photos below, pick/change right there; the cursor glides). A date without photos shows "N일에는 찍은 사진이 없어요" (or "‘앨범’에 N일 사진이 없어요") and stays put; tapping the current date pulses the cursor. First-time hint now says "날짜를 누르면 바로 이동".
+- The large calendar view is still there: two fingers apart on the calendar (direct pinch, no button), or Enter/keyboard activation of the calendar.
+- "표시한 버튼이 너무 떨어져 있어 눈에 안 들어옴" → the lone 모아/넘겨 보기 icon in the top-right corner is replaced by a labelled segmented switch "넘겨 보기 | 모아 보기" right under the calendar (sliding pill). Compact sizing below 700px height.
+Tests: day-picker.cjs (tap 14 → day 14, no zoom; tap 4 → toast and stays; tap 9; pinch → zoom; keyboard → zoom), day-flow.cjs (switch sits ≤24px under the calendar, no corner icon, tap 5 → day 5 centred in the row), motion-pass.cjs (switch icon + pill slide). Unit 44/44; all 19 browser tests pass.
+NOT RUN: real iPhone tap accuracy on small 16:9 calendars, two-finger gesture in WKWebView.
+
+Exact deployment marker: `sofar-shell-20261221-tap-date`.
+
+---
 # Current verification — album filter in the day picker (2026-12-21)
 
 Request: pick an album (Favorites, my albums, shared albums) and see its photos by day.
