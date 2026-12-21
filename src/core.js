@@ -1,9 +1,9 @@
-import {monthlyBackground,monthlyDim} from './backgrounds.js';
+import {tr,isKo,LANG,LOCALE} from './i18n.js';import {monthlyBackground,monthlyDim} from './backgrounds.js';
 export const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 export const fullMonths=['January','February','March','April','May','June','July','August','September','October','November','December'];
 export const formats={'9:16':[1080,1920],'3:2':[1620,1080],'16:9':[1920,1080],'4:5':[1080,1350],'1:1':[1080,1080]};
 export const imageFormats=Object.fromEntries(Object.entries(formats).map(([key,size])=>[key,size.map(n=>n*2)]));
-export const shapes=[['square','사각'],['circle','원형'],['round','라운드'],['stamp','사각 우표'],['cstamp','원형 우표']];
+export const shapes=[['square',tr('사각')],['circle',tr('원형')],['round',tr('라운드')],['stamp',tr('사각 우표')],['cstamp',tr('원형 우표')]];
 export function days(y,m){return new Date(Date.UTC(y,m,0)).getUTCDate()}
 export function offset(y,m){return (new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7}
 export function dateParts(key){if(!/^\d{4}-\d{2}-\d{2}$/.test(key||''))return null;const [year,month,day]=key.split('-').map(Number);return year>=1900&&year<=2200&&month>=1&&month<=12&&day>=1&&day<=days(year,month)?{year,month,day}:null}
@@ -35,13 +35,13 @@ export function exifDate(buffer){try{const v=new DataView(buffer),n=v.byteLength
 
 // Plan before mutating: overflow never assigns only part of the selection.
 export function planBatchDates(p,assetIds,{mode='same',startDay=1}={}){
- if(!['same','consecutive'].includes(mode))throw Error('날짜 지정 방식을 선택해 주세요.');
+ if(!['same','consecutive'].includes(mode))throw Error(tr('날짜 지정 방식을 선택해 주세요.'));
  const selected=new Set(assetIds),known=new Set(p.photos.map(a=>a.assetId));
- if(!selected.size)throw Error('날짜를 지정할 사진을 선택해 주세요.');
- if([...selected].some(id=>!known.has(id)))throw Error('선택한 사진을 찾을 수 없습니다. 목록을 다시 열어 주세요.');
- if(!Number.isInteger(startDay)||startDay<1||startDay>days(p.year,p.month))throw Error('이 달 안의 시작 날짜를 선택해 주세요.');
+ if(!selected.size)throw Error(tr('날짜를 지정할 사진을 선택해 주세요.'));
+ if([...selected].some(id=>!known.has(id)))throw Error(tr('선택한 사진을 찾을 수 없습니다. 목록을 다시 열어 주세요.'));
+ if(!Number.isInteger(startDay)||startDay<1||startDay>days(p.year,p.month))throw Error(tr('이 달 안의 시작 날짜를 선택해 주세요.'));
  const photos=p.photos.filter(a=>selected.has(a.assetId));
- if(mode==='consecutive'&&startDay+photos.length-1>days(p.year,p.month))throw Error('이 달의 마지막 날을 넘습니다. 시작일을 앞당기거나 같은 날짜로 지정해 주세요.');
+ if(mode==='consecutive'&&startDay+photos.length-1>days(p.year,p.month))throw Error(tr('이 달의 마지막 날을 넘습니다. 시작일을 앞당기거나 같은 날짜로 지정해 주세요.'));
  return photos.map((a,i)=>({assetId:a.assetId,from:a.day||null,day:mode==='consecutive'?startDay+i:startDay}));
 }
 export function applyBatchDates(p,assetIds,options){
@@ -69,9 +69,9 @@ export function groupPhotosByMonth(assets){
 // Planning is side-effect free; all selected months are saved in one IndexedDB transaction.
 export function planMonthlyImport(existing,assets,{selectedKeys,unknownMonth,preferredId}={}){
  const groups=groupPhotosByMonth(assets),selected=new Set(selectedKeys||groups.map(g=>g.key)),chosen=groups.filter(g=>selected.has(g.key));
- if(!chosen.length)throw Error('저장할 월을 하나 이상 선택해 주세요.');
+ if(!chosen.length)throw Error(tr('저장할 월을 하나 이상 선택해 주세요.'));
  const unknown=chosen.some(g=>g.key==='undated'),fallback=unknown?dateParts(`${unknownMonth}-01`):null;
- if(unknown&&!fallback)throw Error('촬영일 없는 사진을 보관할 월을 선택해 주세요.');
+ if(unknown&&!fallback)throw Error(tr('촬영일 없는 사진을 보관할 월을 선택해 주세요.'));
  const touched=new Map(),records=[],savedAssets=[],now=Date.now();
  for(const group of chosen){const year=group.year||fallback.year,month=group.month||fallback.month,key=`${year}-${String(month).padStart(2,'0')}`;let p=touched.get(key);
   if(!p){const candidates=existing.filter(p=>p.year===year&&p.month===month).sort((a,b)=>(b.id===preferredId)-(a.id===preferredId)||b.updatedAt-a.updatedAt);p=candidates.length?structuredClone(candidates[0]):createProject(year,month);p.updatedAt=now;touched.set(key,p);records.push({key,id:p.id,added:0,undated:0,isNew:!candidates.length})}
@@ -97,11 +97,11 @@ export function movePhoto(p,assetId,day,{makeRepresentative=true}={}){
 
 // One chosen calendar, two explicit fill modes. Originals/capture dates stay intact.
 export function planPhotoFill(existing,assets,{year,month,mode,preferredId,replace=false}={}){
- if(!Number.isInteger(year)||year<1900||year>2200||!Number.isInteger(month)||month<1||month>12)throw Error('사진을 넣을 달을 골라주세요.');
- if(!['auto','manual'].includes(mode))throw Error('사진을 넣는 방법을 골라주세요.');
- if(!assets.length||new Set(assets.map(a=>a.id)).size!==assets.length)throw Error('선택한 사진을 다시 확인해주세요.');
+ if(!Number.isInteger(year)||year<1900||year>2200||!Number.isInteger(month)||month<1||month>12)throw Error(tr('사진을 넣을 달을 골라주세요.'));
+ if(!['auto','manual'].includes(mode))throw Error(tr('사진을 넣는 방법을 골라주세요.'));
+ if(!assets.length||new Set(assets.map(a=>a.id)).size!==assets.length)throw Error(tr('선택한 사진을 다시 확인해주세요.'));
  const previous=existing.find(p=>p.id===preferredId&&p.year===year&&p.month===month),p=previous?structuredClone(previous):createProject(year,month);
- const used=new Set(p.photos.map(a=>a.assetId));if(assets.some(a=>!a.id||used.has(a.id)))throw Error('이미 추가한 사진입니다.');
+ const used=new Set(p.photos.map(a=>a.assetId));if(assets.some(a=>!a.id||used.has(a.id)))throw Error(tr('이미 추가한 사진입니다.'));
  let placed=0;
  for(const a of assets){const date=dateParts(a.dateKey),day=mode==='auto'&&date?.year===year&&date.month===month?date.day:null;p.photos.push({assetId:a.id,dateKey:a.dateKey||null,day});if(day){placed++;if(replace||!p.placements[day])p.placements[day]={assetId:a.id,crop:null}}}
  p.placementMode=mode;p.updatedAt=Date.now();return {projects:[p],assets:assets.map(a=>({...a,owner:p.id})),records:[{id:p.id,key:`${year}-${String(month).padStart(2,'0')}`,added:assets.length,undated:assets.length-placed,isNew:!previous}],placed,needsDay:assets.length-placed};

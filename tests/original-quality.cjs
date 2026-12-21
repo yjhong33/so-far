@@ -1,3 +1,5 @@
+// Korean UI unless the test asks otherwise: Chromium takes its language from LANG.
+process.env.LANG=process.env.TEST_LANG||'ko_KR.UTF-8';
 // Real original-pixel PNG comparison and decoded multi-count MP4 checks. No personal photos.
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),{spawnSync}=require('node:child_process');
 (async()=>{const out=process.env.REVIEW_DIR||require('node:path').join(__dirname,'../test-results/original-quality');fs.mkdirSync(out,{recursive:true});await require('esbuild').build({stdin:{contents:"export * from './core.js';export * from './render.js';export * from './video.js';export {openDB} from './storage.js';",resolveDir:require('node:path').join(__dirname,'../src')},outfile:require('node:path').join(__dirname,'../dist/quality-review.js'),bundle:true,format:'esm'});const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']}),page=await browser.newPage({viewport:{width:1000,height:800},acceptDownloads:true,serviceWorkers:'block'}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:3001');

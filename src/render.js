@@ -1,19 +1,19 @@
-import {defaultBackgroundURL} from './backgrounds.js';
+import {tr,isKo,LANG,LOCALE} from './i18n.js';import {defaultBackgroundURL} from './backgrounds.js';
 import {getAsset} from './storage.js';
 import {geometry,months,fullMonths,calendarCrop,cropRatio,clampCrop,appearance} from './core.js';
 const defaultImages=new Map();
-export async function defaultScenery(p){const path=defaultBackgroundURL(p);if(!defaultImages.has(path))defaultImages.set(path,(async()=>{const response=await fetch(path);if(!response.ok)throw Error('기본 배경을 읽지 못했습니다. 새로고침 후 다시 시도해 주세요.');return imageBlob(await response.blob())})().catch(error=>{defaultImages.delete(path);throw error}));return defaultImages.get(path)}
+export async function defaultScenery(p){const path=defaultBackgroundURL(p);if(!defaultImages.has(path))defaultImages.set(path,(async()=>{const response=await fetch(path);if(!response.ok)throw Error(tr('기본 배경을 읽지 못했습니다. 새로고침 후 다시 시도해 주세요.'));return imageBlob(await response.blob())})().catch(error=>{defaultImages.delete(path);throw error}));return defaultImages.get(path)}
 const media=new Map(),urls=new Map(),tiles=new Map();
 export async function assetURL(id){if(urls.has(id))return urls.get(id);const a=await getAsset(id);if(!a)return '';const url=URL.createObjectURL(a.preview);urls.set(id,url);return url}
 export async function imageBlob(blob){const url=URL.createObjectURL(blob);try{const image=new Image();image.src=url;await image.decode();return image}finally{URL.revokeObjectURL(url)}}
-export async function loadMedia(id){if(!id)return null;if(media.has(id))return media.get(id);const a=await getAsset(id);if(!a)throw Error('사진 사본을 찾을 수 없습니다. 사진을 다시 선택해 주세요.');let source;
- if(a.kind==='video'){const video=document.createElement('video');video.muted=true;video.playsInline=true;video.preload='auto';const url=URL.createObjectURL(a.blob);video.src=url;await new Promise((resolve,reject)=>{video.onloadeddata=resolve;video.onerror=()=>reject(Error('이 영상은 브라우저에서 재생할 수 없습니다.'))});if(!Number.isFinite(video.duration)||video.duration<=0)throw Error('영상 길이를 확인할 수 없습니다.');source={a,video,url}}
+export async function loadMedia(id){if(!id)return null;if(media.has(id))return media.get(id);const a=await getAsset(id);if(!a)throw Error(tr('사진 사본을 찾을 수 없습니다. 사진을 다시 선택해 주세요.'));let source;
+ if(a.kind==='video'){const video=document.createElement('video');video.muted=true;video.playsInline=true;video.preload='auto';const url=URL.createObjectURL(a.blob);video.src=url;await new Promise((resolve,reject)=>{video.onloadeddata=resolve;video.onerror=()=>reject(Error(tr('이 영상은 브라우저에서 재생할 수 없습니다.')))});if(!Number.isFinite(video.duration)||video.duration<=0)throw Error(tr('영상 길이를 확인할 수 없습니다.'));source={a,video,url}}
  else source={a,image:await imageBlob(a.preview)};
  media.set(id,source);return source}
 export async function prepareMedia(p,loader=loadMedia){if(!p.background&&p.defaultBackground!=='plain')await defaultScenery(p);for(const id of new Set([...Object.values(p.placements).map(x=>x.assetId),p.background].filter(Boolean)))await loader(id)}
 export function clearCache(){for(const v of media.values())if(v.video){v.video.pause();v.video.removeAttribute('src');v.video.load();URL.revokeObjectURL(v.url)}for(const url of urls.values())URL.revokeObjectURL(url);media.clear();urls.clear();tiles.clear()}
-export async function makePhoto(file,background=false){if(file.size>50*1024*1024)throw Error('사진은 50MB 이하로 선택해 주세요.');const image=await imageBlob(file),limit=background?3072:768,s=Math.min(1,limit/Math.max(image.naturalWidth,image.naturalHeight)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*s));canvas.height=Math.max(1,Math.round(image.naturalHeight*s));canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);const preview=await canvasBlob(canvas,'image/jpeg',.88);return {id:crypto.randomUUID(),kind:'image',blob:file,preview,width:canvas.width,height:canvas.height,createdAt:Date.now()}}
-export function canvasBlob(canvas,type='image/png',quality){return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('이미지를 만들지 못했습니다.')),type,quality))}
+export async function makePhoto(file,background=false){if(file.size>50*1024*1024)throw Error(tr('사진은 50MB 이하로 선택해 주세요.'));const image=await imageBlob(file),limit=background?3072:768,s=Math.min(1,limit/Math.max(image.naturalWidth,image.naturalHeight)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*s));canvas.height=Math.max(1,Math.round(image.naturalHeight*s));canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);const preview=await canvasBlob(canvas,'image/jpeg',.88);return {id:crypto.randomUUID(),kind:'image',blob:file,preview,width:canvas.width,height:canvas.height,createdAt:Date.now()}}
+export function canvasBlob(canvas,type='image/png',quality){return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error(tr('이미지를 만들지 못했습니다.'))),type,quality))}
 function basePath(ctx,shape,x,y,w,h){ctx.beginPath();if(shape==='circle'||shape==='cstamp')ctx.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2);else if(shape==='round')ctx.roundRect(x,y,w,h,.12*Math.min(w,h));else ctx.rect(x,y,w,h);ctx.clip()}
 // Inset on both axes by the same proportion: crop aspect and position stay intact.
 export const STAMP_PHOTO_INSET=.035;
@@ -58,10 +58,10 @@ export async function sceneCanvas(p,W,H,time=Infinity,loader=loadMedia){await Pr
 // cache only output-sized tiles, and release originals when their pixels are drawn.
 export async function createExportSession(p,{cancelled=()=>false}={}){
  let background=null,closed=false;const cache=new Map();
- const check=()=>{if(closed||cancelled())throw new DOMException('출력을 취소했습니다.','AbortError')};
+ const check=()=>{if(closed||cancelled())throw new DOMException(tr('출력을 취소했습니다.'),'AbortError')};
  const loader=async id=>{
   check();if(id===p.background&&background)return {...background,release:undefined};
-  const a=await getAsset(id);if(!a)throw Error('원본 사진을 찾을 수 없습니다. 사진을 다시 선택해 주세요.');
+  const a=await getAsset(id);if(!a)throw Error(tr('원본 사진을 찾을 수 없습니다. 사진을 다시 선택해 주세요.'));
   if(a.kind==='video')return loadMedia(id);
   const blob=a.blob||a.preview;let image;
   try{image=await createImageBitmap(blob)}catch{image=await imageBlob(blob)}

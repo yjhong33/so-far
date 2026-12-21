@@ -1,3 +1,5 @@
+// Korean UI unless the test asks otherwise: Chromium takes its language from LANG.
+process.env.LANG=process.env.TEST_LANG||'ko_KR.UTF-8';
 // Calendar text color: picked in the month display sheet, saved with the project, drawn on the calendar; old projects stay white.
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),{seed}=require('./usability-fixture.cjs');
 const shots=process.env.SHOTS;

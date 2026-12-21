@@ -1,3 +1,5 @@
+// Korean UI unless the test asks otherwise: Chromium takes its language from LANG.
+process.env.LANG=process.env.TEST_LANG||'ko_KR.UTF-8';
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs');
 (async()=>{
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']}),context=await browser.newContext({viewport:{width:393,height:852},hasTouch:true}),page=await context.newPage(),checks=[],errors=[];

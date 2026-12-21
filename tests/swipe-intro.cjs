@@ -1,3 +1,5 @@
+// Korean UI unless the test asks otherwise: Chromium takes its language from LANG.
+process.env.LANG=process.env.TEST_LANG||'ko_KR.UTF-8';
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{seedTray}=require('./swipe-tray-fixture.cjs'),{goHome}=require('./usability-fixture.cjs');
 (async()=>{const {geometry}=await import('../src/core.js'),out=process.env.REVIEW_DIR||'/workspace/artifacts/swipe-intro',browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']}),ctx=await browser.newContext({viewport:{width:393,height:700},hasTouch:true,serviceWorkers:'block'}),errors=[],checks=[];let p=await ctx.newPage();fs.mkdirSync(out,{recursive:true});p.on('pageerror',e=>errors.push(e.message));await seedTray(p);
  const saved=()=>p.evaluate(()=>JSON.stringify(window.__sofar.project)),initial=await saved();

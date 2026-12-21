@@ -1,3 +1,5 @@
+// Korean UI unless the test asks otherwise: Chromium takes its language from LANG.
+process.env.LANG=process.env.TEST_LANG||'ko_KR.UTF-8';
 // Settings: the iPhone app (native photo plugin) shows only what applies there — photo access status with actions,
 // backup/restore, about (intro, privacy policy, open-source licenses) and the credit with the version. Web keeps the install / photo-guide help. Also checks the
 // day picker heading keeps "5일" one size (the weekday rule used to shrink the number).

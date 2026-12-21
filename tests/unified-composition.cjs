@@ -1,3 +1,5 @@
+// Korean UI unless the test asks otherwise: Chromium takes its language from LANG.
+process.env.LANG=process.env.TEST_LANG||'ko_KR.UTF-8';
 // Real application and shared-renderer review using only bundled example media.
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{seed,openFirstRecord}=require('./usability-fixture.cjs');
 const output=process.env.REVIEW_DIR||'/workspace/artifacts/unified-review';

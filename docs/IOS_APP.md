@@ -187,3 +187,9 @@ Xcode가 열리면 ▶를 누릅니다.
 - 개인정보 처리방침 URL: `https://so-far.pages.dev/privacy.html` (앱 안 설정 › 개인정보 처리방침과 같은 내용, 원본 `src/legal.js`).
 - App Privacy(개인정보 라벨): 코드 기준으로 수집하는 데이터가 없으므로 "데이터를 수집하지 않음"에 해당합니다. 기능을 추가해 외부 전송이 생기면 정책과 라벨을 함께 고쳐야 합니다.
 - 지원 연락처(이메일 또는 지원 URL)는 아직 정하지 않았습니다. App Store 제출 전에 정해서 정책에 추가해야 합니다.
+
+## 언어 (한국어 / English)
+
+- 앱 언어는 아이폰 언어를 따릅니다. 앱별로 바꾸려면 **설정 › Lookback › 언어**에서 고릅니다 (`CFBundleLocalizations`에 ko, en 등록).
+- 웹 화면은 `ios/App/App/CapacitorView.swift`의 `LookbackBridgeViewController`가 넣어 주는 언어 값을 따르고, 사진 권한 안내는 `en.lproj`/`ko.lproj`의 `InfoPlist.strings`를 씁니다.
+- 영어 문구는 `src/en.js`에 있습니다. 한국어 문구를 바꾸면 같은 키로 영어도 고쳐야 하며, `node tests/english.cjs`가 빠진 문구를 찾아 줍니다.

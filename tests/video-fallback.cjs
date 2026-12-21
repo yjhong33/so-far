@@ -1,3 +1,5 @@
+// Korean UI unless the test asks otherwise: Chromium takes its language from LANG.
+process.env.LANG=process.env.TEST_LANG||'ko_KR.UTF-8';
 // Video export fallbacks: iPhone-class devices start at 1080p, a failing encoder size retries smaller,
 // no WebCodecs → MediaRecorder recording, nothing available → a clear error, and the iPhone app sends
 // large videos to the share sheet in pieces. Chromium only; real iPhone/WKWebView NOT RUN.

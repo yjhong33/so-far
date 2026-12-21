@@ -1,3 +1,5 @@
+// Korean UI unless the test asks otherwise: Chromium takes its language from LANG.
+process.env.LANG=process.env.TEST_LANG||'ko_KR.UTF-8';
 // Regression: a photo background chosen in the background sheet must appear in the saved image and video.
 // Exports decode originals as ImageBitmap (width/height, no naturalWidth); preview uses <img>.
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),{seedTray}=require('./swipe-tray-fixture.cjs');

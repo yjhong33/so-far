@@ -1,3 +1,5 @@
+// Korean UI unless the test asks otherwise: Chromium takes its language from LANG.
+process.env.LANG=process.env.TEST_LANG||'ko_KR.UTF-8';
 // Motion pass ("디자인은 그대로, 움직임만"): checks that each motion runs and leaves no residue.
 // Native photo plugin mocked as in day-picker.cjs. Feel on a real iPhone is NOT covered.
 const assert=require('node:assert/strict');const {chromium}=require('playwright');const fs=require('fs');

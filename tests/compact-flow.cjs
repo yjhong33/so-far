@@ -1,3 +1,5 @@
+// Korean UI unless the test asks otherwise: Chromium takes its language from LANG.
+process.env.LANG=process.env.TEST_LANG||'ko_KR.UTF-8';
 const {goHome,openFirstRecord}=require('./usability-fixture.cjs');
 const{chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs'),path=require('path');
 (async()=>{const{geometry}=await import('../src/core.js'),b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']}),ctx=await b.newContext({viewport:{width:393,height:700},hasTouch:true,userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1',serviceWorkers:'block',acceptDownloads:true}),p=await ctx.newPage(),checks=[],errors=[],out=process.env.REVIEW_DIR||'/workspace/artifacts/compact-flow';fs.mkdirSync(out,{recursive:true});p.on('pageerror',e=>errors.push(e.message));await p.clock.setFixedTime(new Date('2026-12-14T09:00:00Z'));
