@@ -11,7 +11,7 @@ for(const reduced of [false,true]){const ctx=await browser.newContext({viewport:
  await p.evaluate(()=>{window.__seen.entering=[]});await p.locator('.home-calendar-picker').click();
  if(!reduced){assert.equal(await p.evaluate(()=>window.__seen.ghost),1,'a copy of the card flies');await p.evaluate(()=>{window.__clicked=true});}
  if(!reduced){const seen=await p.evaluate(async()=>{let shown=0;for(let i=0;i<90&&!window.__cursorDone;i++){await new Promise(requestAnimationFrame);const c=document.querySelector('.daypick-cursor'),g=document.querySelector('.motion-ghost');if(c&&g&&document.body.classList.contains('ghost-flying')&&+getComputedStyle(c).opacity>0.05)shown++;if(!g&&c)break}return shown});assert.equal(seen,0,'the day cursor stays hidden while the calendar copy flies in')}
- await p.locator('.daypick-flow .daypick-photo').first().waitFor();await p.waitForFunction(()=>!document.querySelector('.motion-ghost'),null,{timeout:3000});
+ await p.locator('.daypick-flow .flow-stack').first().waitFor();await p.waitForFunction(()=>!document.querySelector('.motion-ghost'),null,{timeout:3000});
  if(reduced)assert.equal(await p.evaluate(()=>window.__seen.ghost),0,'reduced motion: no flying copy');else{const e=await p.evaluate(()=>window.__seen.entering);assert.equal(e.at(-1),'morph',`the picker fades in under the copy instead of sliding (${e})`)}
  await p.waitForTimeout(600);
  // 05 커서 미끄러짐: the current-day outline is one layer over the calendar, sitting on a date cell
@@ -22,7 +22,9 @@ for(const reduced of [false,true]){const ctx=await browser.newContext({viewport:
  assert.match(await p.locator('.daypick-nav .icon-button').last().evaluate(b=>getComputedStyle(b).transitionTimingFunction),reduced?/./:/cubic-bezier\(0\.34, 1\.4/);
  // 08 + 03: the same commit button opens up on the first pick, then its count rolls
  await p.evaluate(()=>{window.__commit=document.querySelector('.daypick-commit')});assert.equal(await p.locator('.daypick-commit').isDisabled(),true);
- await p.locator('.flow-item.center .daypick-photo').click();
+ await p.locator('.flow-item.center .flow-stack-card').click();await p.locator('.flow-stage.open .daypick-photo').first().waitFor();
+ if(!reduced)assert.ok(await p.evaluate(()=>[...document.querySelectorAll('.flow-stage.open .daypick-photo')].some(e=>e.getAnimations().length)),'tapping a day fans its photos out');else assert.equal(await p.evaluate(()=>[...document.querySelectorAll('.flow-stage.open .daypick-photo')].filter(e=>e.getAnimations().length).length),0,'reduced motion: no fan-out');
+ await p.waitForTimeout(reduced?100:750);await p.locator('.flow-item.center .daypick-photo').click();
  if(!reduced)assert.equal(await p.locator('.daypick-photo.just-picked .daypick-check path').evaluate(e=>getComputedStyle(e).animationName),'m-check-draw','07: the check draws itself');
  await p.waitForFunction(()=>document.querySelector('.daypick-commit')?.disabled===false);assert.equal(await p.evaluate(()=>document.querySelector('.daypick-commit')===window.__commit),true,'same button, not replaced');
  assert.equal(await p.locator('.commit-n').textContent(),'1');
@@ -32,12 +34,12 @@ for(const reduced of [false,true]){const ctx=await browser.newContext({viewport:
  assert.equal(roll,reduced?0:1,'day number rolls in');
  {const g=await p.evaluate(()=>{const c=document.querySelector('.daypick-cursor');return {gliding:c.getAnimations().some(a=>a.transitionProperty==='transform'),one:document.querySelectorAll('.daypick-cursor').length}});assert.equal(g.one,1,'one cursor, kept across day changes');if(!reduced)assert.equal(g.gliding,true,'the cursor glides to the new date')}
  await p.waitForTimeout(450);{const c=await p.locator('.daypick-cursor').boundingBox();assert.ok(Math.abs(c.x-cur0.x)>4||Math.abs(c.y-cur0.y)>4,'the cursor moved to day 5')}
- await p.waitForTimeout(400);await p.locator('.flow-item.center .daypick-photo').click();await p.waitForFunction(()=>document.querySelector('.commit-n')?.textContent==='2');
+ await p.waitForTimeout(400);await p.locator('.flow-item.center .flow-stack-card').click();await p.locator('.flow-stage.open .daypick-photo').first().waitFor();await p.waitForTimeout(reduced?100:750);await p.locator('.flow-item.center .daypick-photo').click();await p.waitForFunction(()=>document.querySelector('.commit-n')?.textContent==='2');
  assert.equal(await p.evaluate(()=>document.querySelector('.daypick-commit')===window.__commit),true);
  // 07 아이콘 변신: the view icon turns into the other one
  await p.waitForTimeout(900);await p.locator('.daypick-views [data-view=grid]').click();if(!reduced){assert.equal(await p.locator('.daypick-views [data-view=grid] svg').evaluate(s=>s.getAnimations().length),1);assert.equal(await p.locator('.daypick-views .seg-thumb').evaluate(s=>s.getAnimations().length),1,'the switch pill slides')}
  await p.locator('.daypick-grid').waitFor();assert.ok(await p.locator('#daypick-canvas').evaluate(c=>c.width>0),'the calendar keeps its pixels across the re-render');
- await p.locator('.daypick-views [data-view=flow]').click();await p.locator('.daypick-flow').waitFor();await p.waitForTimeout(500);
+ await p.locator('.daypick-views [data-view=flow]').click();await p.locator('.daypick-flow').waitFor();await p.waitForTimeout(500);await p.locator('.flow-item.center .flow-stack-card').click();await p.locator('.flow-stage.open .daypick-photo').first().waitFor();await p.waitForTimeout(reduced?100:750);
  // 12 중간에 되돌리기: closing the preview while it is still opening reverses from where it is
  {await p.evaluate(()=>{window.__rate=null;const mo=new MutationObserver(()=>{const box=document.querySelector('.daypick-peek-photo');if(!box)return;mo.disconnect();setTimeout(()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));setTimeout(()=>{const a=box.getAnimations()[0];window.__rate=a?a.playbackRate:0},40)},120)});mo.observe(document.body,{childList:true})});
   const b=await p.locator('.flow-item.center .daypick-photo').boundingBox();await p.mouse.move(b.x+b.width/2,b.y+b.height/2);await p.mouse.down();await p.waitForFunction(()=>window.__rate!==null,null,{timeout:3000});await p.mouse.up();
