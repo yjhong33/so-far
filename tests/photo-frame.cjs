@@ -1,3 +1,5 @@
+// Korean UI unless the test asks otherwise: Chromium takes its language from LANG.
+process.env.LANG=process.env.TEST_LANG||'ko_KR.UTF-8';
 // Day picker: subtle centred dots mark days with photos; the large view lets you zoom/move the part of the photo that goes on the calendar.
 // Native plugin mocked (as in day-picker.cjs). Real iPhone pinch in WKWebView is NOT covered (mouse drag + wheel here).
 const assert=require('node:assert/strict');const {chromium}=require('playwright');const fs=require('fs');

@@ -1,3 +1,14 @@
+# Current verification — English version (2026-12-21)
+
+User request: a full English version.
+- Language follows the device: Korean when the first preferred language is Korean, English otherwise. In the iPhone app the native shell injects the app's own localization (`Bundle.main.preferredLocalizations`), so the iOS per-app language (Settings › Lookback › Language) switches the web screens too. `?lang=en|ko` overrides it for checks. No in-app language switch.
+- Mechanism: Korean source text stays the key (`tr('…')`, tagged `tr\`…${n}…\``); `src/en.js` holds ~550 English entries (strings with `{0}` placeholders, or functions for month names and plurals). Missing entries fall back to Korean and are collected in `__i18nMissing`.
+- Covered: onboarding, home, month picker, settings, privacy policy (English text), licenses, day picker (dates, spread day, grid, commit), editor and its sheets, save results, records and delete dialog, toasts and errors (including the photo plugin's messages), web install help, iPhone photo-picker tip, the static loading shell. Weekdays/months/time use English formats (`en-US`).
+- iOS: permission prompts localized (`en.lproj` / `ko.lproj` `InfoPlist.strings`), `CFBundleLocalizations` ko+en, development region en (fallback English like the web). `/privacy.html` carries Korean and English.
+- Tests: `tests/english.cjs` (new) walks 27 screens at 375×667 in English and fails on any visible Korean text or attribute, any missing entry, clipped labels, or screen pages on one-screen pages. Unit `tests/i18n.test.mjs` checks placeholders. Browser tests pin Korean through `LANG`; unit tests through `tests/setup-ko.mjs`. Korean behavior unchanged (all existing tests pass).
+- NOT RUN: Xcode build of the new `LookbackBridgeViewController` and `InfoPlist.strings`, physical iPhone language switching, English App Store screenshots.
+- Cache: `sofar-shell-20261221-english`.
+
 # Current verification — Settings review: privacy policy, open-source licenses, version in the footer, AGPL font removed (2026-12-21)
 
 User question: is this settings screen really the best? Compared with how iOS apps usually lay out settings (grouped rows, value + chevron, an About group with the privacy policy and acknowledgements, version at the bottom).

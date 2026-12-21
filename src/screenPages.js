@@ -1,4 +1,4 @@
-import {icon} from './icons.js';
+import {tr,isKo,LANG,LOCALE} from './i18n.js';import {icon} from './icons.js';
 // Page genuinely overflowing content; leave naturally sized dialogs untouched.
 export function mountScreenPages(root){
  const disposers=[];
@@ -12,7 +12,7 @@ export function mountScreenPages(root){
    if(!body){
     if(container.scrollHeight<=container.clientHeight+1)return;
     body=document.createElement('div');body.className='screen-page-body';body.append(...nodes);container.append(body);
-    nav=document.createElement('nav');nav.className='screen-pages';nav.setAttribute('aria-label','화면 페이지');nav.hidden=true;nav.innerHTML=`<button type="button" data-screen-turn="-1" aria-label="이전 화면">${icon('back')}</button><span aria-live="polite"></span><button type="button" data-screen-turn="1" aria-label="다음 화면">${icon('next')}</button>`;container.append(nav);
+    nav=document.createElement('nav');nav.className='screen-pages';nav.setAttribute('aria-label',tr('화면 페이지'));nav.hidden=true;nav.innerHTML=`<button type="button" data-screen-turn="-1" aria-label="${tr('이전 화면')}">${icon('back')}</button><span aria-live="polite"></span><button type="button" data-screen-turn="1" aria-label="${tr('다음 화면')}">${icon('next')}</button>`;container.append(nav);
     nav.onclick=e=>{const b=e.target.closest('[data-screen-turn]');if(!b)return;e.preventDefault();index=Math.max(0,Math.min(pages.length-1,index+Number(b.dataset.screenTurn)));paint()};
    }
    nodes.forEach(n=>n.hidden=false);

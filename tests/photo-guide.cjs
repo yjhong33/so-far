@@ -1,3 +1,5 @@
+// Korean UI unless the test asks otherwise: Chromium takes its language from LANG.
+process.env.LANG=process.env.TEST_LANG||'ko_KR.UTF-8';
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs');
 const iPhoneUA='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 (async()=>{const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']}),checks=[],errors=[];const ok=(name,value)=>{assert.ok(value,name);checks.push(name)};async function setup(options={}){const context=await browser.newContext({viewport:{width:393,height:852},userAgent:iPhoneUA,hasTouch:true,...options}),page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.addInitScript(()=>localStorage.setItem('sofar.intro.v1','done'));await page.goto('http://127.0.0.1:3001');await page.getByLabel('사진 선택하기',{exact:true}).waitFor();return{context,page}};

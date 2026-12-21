@@ -1,3 +1,5 @@
+// Korean UI unless the test asks otherwise: Chromium takes its language from LANG.
+process.env.LANG=process.env.TEST_LANG||'ko_KR.UTF-8';
 // Home shows recent edits with a labeled entry; a calendar can be deleted from the editor and from the saved list; app name is Lookback.
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),{seed,goHome}=require('./usability-fixture.cjs');
 (async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']}),checks=[];

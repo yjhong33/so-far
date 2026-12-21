@@ -1,3 +1,5 @@
+// Korean UI unless the test asks otherwise: Chromium takes its language from LANG.
+process.env.LANG=process.env.TEST_LANG||'ko_KR.UTF-8';
 // Layout rules: spacing 8/16/24, one 16px left line, buttons >=48 with 8 between, one dominant action,
 // ratio choices behind a single tool, auto-place as a quiet tile, and a video preview before saving.
 const assert=require('node:assert/strict');const {chromium}=require('playwright');const {seedTray}=require('./swipe-tray-fixture.cjs');const {goHome}=require('./usability-fixture.cjs');

@@ -1,3 +1,5 @@
+// Korean UI unless the test asks otherwise: Chromium takes its language from LANG.
+process.env.LANG=process.env.TEST_LANG||'ko_KR.UTF-8';
 // Date flow in the day picker (iPhone app, default view), two levels:
 //  - dates: one stacked card per day with photos on an arc; the middle one is the current day;
 //  - one day: tapping a stack fans that day's photos out; picking one folds back to the dates and moves to the next day.

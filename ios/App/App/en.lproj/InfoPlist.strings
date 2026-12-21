@@ -1,0 +1,3 @@
+/* Photo permission prompts (English). Korean is in ko.lproj; Info.plist keeps the Korean text as a fallback. */
+"NSPhotoLibraryUsageDescription" = "Lookback reads your photo library to show your photos grouped by the date they were taken, so you can fill your calendar. Photos never leave this device.";
+"NSPhotoLibraryAddUsageDescription" = "Used to save the calendar photos and videos you make to the Photos app.";

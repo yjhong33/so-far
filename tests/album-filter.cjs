@@ -1,3 +1,5 @@
+// Korean UI unless the test asks otherwise: Chromium takes its language from LANG.
+process.env.LANG=process.env.TEST_LANG||'ko_KR.UTF-8';
 // Album filter in the day picker: header title opens an album sheet (모든 사진 / 즐겨찾기 / 나의 앨범 / 공유 앨범),
 // the picker then shows only that album's photos by day; picks made before switching are kept; the choice is remembered.
 // Native plugin mocked (as in day-picker.cjs) plus albums(). Real PhotoKit albums on an iPhone are NOT covered.

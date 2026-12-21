@@ -1,9 +1,9 @@
-import {previewResolution} from './previewResolution.js';
+import {tr,isKo,LANG,LOCALE} from './i18n.js';import {previewResolution} from './previewResolution.js';
 // View-only zoom. It never changes project size, crops or exported output.
 export function mountCalendarViewport(host,canvas,state,{isPhoto=()=>false,cancelDrag=()=>{},ratio='9:16',renderAt=null}={}){
  const pointers=new Map(),listeners=[];let last=null,handling=false,panStart=null,releaseTimer,resolutionTimer,revision=0,disposed=false;
  const sample=()=>{const p=[...pointers.values()];return p.length>1?{x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2,d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}:p[0]?{...p[0],d:0}:null};
- host.tabIndex=0;host.setAttribute('aria-label','달력. 두 손가락으로 확대하고 빈 곳을 끌어 이동할 수 있어요.');
+ host.tabIndex=0;host.setAttribute('aria-label',tr('달력. 두 손가락으로 확대하고 빈 곳을 끌어 이동할 수 있어요.'));
  function paint(){state.zoom=Math.max(1,Math.min(5,state.zoom));const mx=Math.max(0,(canvas.offsetWidth*state.zoom-host.clientWidth)/2),my=Math.max(0,(canvas.offsetHeight*state.zoom-host.clientHeight)/2);state.x=Math.max(-mx,Math.min(mx,state.x));state.y=Math.max(-my,Math.min(my,state.y));canvas.style.transform=`translate(${state.x}px,${state.y}px) scale(${state.zoom})`;host.dataset.zoom=String(state.zoom);requestResolution()}
  function zoomAt(zoom,point){const b=host.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2,ratio=Math.max(1,Math.min(5,zoom))/state.zoom;state.x=point.x-cx-(point.x-cx-state.x)*ratio;state.y=point.y-cy-(point.y-cy-state.y)*ratio;state.zoom*=ratio;paint()}
  function requestResolution(){

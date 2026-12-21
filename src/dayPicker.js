@@ -1,4 +1,4 @@
-// Pure helpers for the native day-by-day photo picker (iPhone app only).
+import {tr,isKo,LANG,LOCALE} from './i18n.js';// Pure helpers for the native day-by-day photo picker (iPhone app only).
 // Photos come from the LookbackPhotos plugin: {id, day, time, favorite, screenshot}.
 
 /** Groups a month's photos by day. Within a day: favorites first, screenshots last, then by time. */
@@ -26,5 +26,5 @@ export function startDay(days,total,requested){
 
 export function dayKey(year,month,day){return `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`}
 
-export const WEEKDAYS=['일','월','화','수','목','금','토'];
+export const WEEKDAYS=isKo?['일','월','화','수','목','금','토']:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 export function weekday(year,month,day){return WEEKDAYS[new Date(year,month-1,day).getDay()]}

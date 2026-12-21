@@ -1,3 +1,5 @@
+// Korean UI unless the test asks otherwise: Chromium takes its language from LANG.
+process.env.LANG=process.env.TEST_LANG||'ko_KR.UTF-8';
 // Drag-to-delete: photos in the editor (undoable) and calendar cards on home / saved list (long-press, confirm). Emulated touch + mouse in Chromium.
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),{seed,goHome}=require('./usability-fixture.cjs');
 const shots=process.env.SHOTS,sleep=ms=>new Promise(r=>setTimeout(r,ms));

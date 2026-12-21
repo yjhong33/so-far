@@ -10,6 +10,17 @@ export const PRIVACY=[
  ['어린이','어린이의 정보를 따로 수집하지 않아요. 애초에 어떤 개인정보도 수집하지 않아요.'],
  ['바뀌는 경우','이 방침이 바뀌면 앱과 이 페이지에 날짜와 함께 알려 드려요.']
 ];
+export const PRIVACY_UPDATED_EN='December 21, 2026';
+export const PRIVACY_EN=[
+ ['In short','Lookback doesn’t send your photos or calendars to a server. There’s no account, and it doesn’t collect personal data or track you.'],
+ ['What we collect','Nothing. There’s no sign-up or login, and Lookback doesn’t collect names, contact details, device identifiers or location. It uses no analytics or ad-tracking tools.'],
+ ['Photo access','Photo library access is used only to show the photos of the month you choose, grouped by the date they were taken. You can change the access level (full or selected photos) anytime in iPhone Settings.'],
+ ['Where data is stored','Copies of the photos you pick and your calendars are stored only in the app’s storage on this device. Deleting the app deletes them too, and you can delete calendars one by one in the app.'],
+ ['When data leaves your device','Only when you save or share a photo, video or backup file yourself. You choose where it goes, and Lookback never receives it.'],
+ ['Web version','In the browser, photos and calendars are also stored only in that browser. The hosting provider that serves the website (Cloudflare) may process standard access logs.'],
+ ['Children','Lookback doesn’t collect children’s data — it doesn’t collect any personal data at all.'],
+ ['Changes','If this policy changes, we’ll post the update with its date in the app and on this page.']
+];
 export const LICENSES=[
  ['Pretendard','© 2021 Kil Hyung-jin','SIL Open Font License 1.1','UI-FONT-LICENSE.txt'],
  ['Cormorant','© 2015 the Cormorant Project Authors','SIL Open Font License 1.1','DISPLAY-FONT-LICENSE.txt'],
@@ -17,4 +28,5 @@ export const LICENSES=[
  ['mp4-muxer','© Vanilagy','MIT License','MP4-MUXER-LICENSE.txt'],
  ['Capacitor','© Ionic','MIT License',null]
 ];
-export function privacyHTML(){return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lookback 개인정보 처리방침</title><style>body{margin:0;background:#151719;color:#eceae6;font:16px/1.65 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif}main{max-width:640px;margin:0 auto;padding:48px 24px 64px}h1{font-size:28px;margin:0 0 8px}p.date{color:#9aa1a8;margin:0 0 32px}h2{font-size:17px;margin:32px 0 8px}p{margin:0;color:#c9cdd1;word-break:keep-all}</style></head><body><main><h1>Lookback 개인정보 처리방침</h1><p class="date">시행일 ${PRIVACY_UPDATED}</p>${PRIVACY.map(([h,b])=>`<h2>${h}</h2><p>${b}</p>`).join('')}</main></body></html>`}
+const section=(id,lang,title,date,label,items)=>`<section id="${id}" lang="${lang}"><h1>${title}</h1><p class="date">${label} ${date}</p>${items.map(([h,b])=>`<h2>${h}</h2><p>${b}</p>`).join('')}</section>`;
+export function privacyHTML(){return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lookback 개인정보 처리방침 · Privacy Policy</title><style>body{margin:0;background:#151719;color:#eceae6;font:16px/1.65 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif}main{max-width:640px;margin:0 auto;padding:48px 24px 64px}nav{margin:0 0 32px}nav a{color:#b4cadd;margin-right:16px}h1{font-size:28px;margin:0 0 8px}p.date{color:#9aa1a8;margin:0 0 32px}h2{font-size:17px;margin:32px 0 8px}p{margin:0;color:#c9cdd1;word-break:keep-all}section+section{margin-top:64px;padding-top:48px;border-top:1px solid #ffffff1f}</style></head><body><main><nav><a href="#ko">한국어</a><a href="#en">English</a></nav>${section('ko','ko','Lookback 개인정보 처리방침',PRIVACY_UPDATED,'시행일',PRIVACY)}${section('en','en','Lookback Privacy Policy',PRIVACY_UPDATED_EN,'Effective',PRIVACY_EN)}</main></body></html>`}

@@ -1,3 +1,5 @@
+// Korean UI unless the test asks otherwise: Chromium takes its language from LANG.
+process.env.LANG=process.env.TEST_LANG||'ko_KR.UTF-8';
 // Day-by-day photo picker (iPhone app). The native LookbackPhotos plugin is replaced by an in-page mock,
 // so this checks the web UI and data flow only. Grid view (모아 보기); the date flow is in tests/day-flow.cjs. Real PhotoKit/iPhone behaviour is NOT covered here.
 const assert=require('node:assert/strict');const {chromium}=require('playwright');
