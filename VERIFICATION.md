@@ -1,3 +1,14 @@
+# Current verification — subtle centred dots; calmer large view (2026-12-21)
+
+User feedback: "점이 너무 도드라짐. 은은하게, 조금만 더 잘 보이게, 대칭적으로, 아이폰에서 자주 쓰는 방식으로. 크게 보기도 마찬가지."
+- Dots (picker calendar and its large view): the white dot on a dark ring is replaced by an iPhone-Calendar-style dot — small (≈0.4× the date font), in the calendar's text colour, centred under the date number (landscape left-aligned dates included), soft shadow only for legibility on bright photos.
+- Large view (크게 보고 맞추기): iOS Photos crop look — outside the frame dimmed 50% (was 65%), a thin 1px frame line with short white corner brackets (round shapes: line only), thirds grid shown only while a finger is on the photo. Actions laid out symmetrically: hint line, one primary button, then 선택 취소 | 원래대로 as an equal two-column row (원래대로 dimmed/disabled until something changes, instead of popping in).
+tests/photo-frame.cjs now checks each dot is small (≤12% of a cell) and centred under its number (±1.5px) on days 2, 3, 5, 9, 14 — this fails on the previous dot; 원래대로 checked via disabled state. Unit 44/44; all 20 browser tests pass.
+NOT RUN: how the dot reads on the user's own photos on an iPhone; pinch in the large view on an iPhone.
+
+Exact deployment marker: `sofar-shell-20261221-subtle-dots`.
+
+---
 # Current verification — stronger photo dots; large view with framing (2026-12-21)
 
 User feedback from the iPhone:
