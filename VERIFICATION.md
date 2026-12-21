@@ -1,3 +1,9 @@
+# Current verification — iOS build fix: PhotosUI import (2026-12-21)
+
+First Xcode build on the user's Mac failed: `LookbackPhotosPlugin.swift:65 Value of type 'PHPhotoLibrary' has no member 'presentLimitedLibraryPicker'`. That method is declared in PhotosUI, not Photos; added `import PhotosUI`. Native-only change, web app unchanged (no service worker bump).
+Rest of the plugin re-read against the iOS 16 SDK API names; nothing else found. NOT RUN here: Xcode build (Linux container); the user rebuilds on the Mac.
+
+---
 # Current verification — smoother motion: no stalls during transitions (2026-12-20)
 
 Profiling (Chromium, CDP, 390×844) showed the stutter came from background work, not from the animations:
