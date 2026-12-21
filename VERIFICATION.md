@@ -1,3 +1,13 @@
+# Current verification — open day runs in time order; the axis follows the row (2026-12-21)
+
+User feedback from the iPhone (143 photos in a day): scrolling the photos did not move the time axis to the photo's time.
+- Cause: each day's list is ordered favourites first (then non-screenshots, then time) for the grid. The open row used that order while the axis is a clock, so the handle jumped back and forth (a 9:17 PM favourite sat 33rd and the next photo was early afternoon). The open row now runs in capture-time order (favourites keep their heart; grid and card cover unchanged), and the axis reads the row's tracked centre instead of querying the .center class.
+tests/day-flow.cjs: open day 2 (favourite taken at 12:00) → it sits 4th; scrolling the row to photos 3, 5, 2, 4 moves aria-valuenow, the handle (±2px of that photo's tick) and the highlighted tick. Fails on the previous build. Unit 44/44; all 21 browser tests pass.
+NOT RUN: a real iPhone day with 143 photos.
+
+Exact deployment marker: `sofar-shell-20261221-time-order`.
+
+---
 # Current verification — open day: time axis with a small preview (2026-12-21)
 
 User feedback from the iPhone: the thumbnail strip under an open day sliced 34 photos into thin strips ("징그러움"). Four options were mocked (dots, 7 thumbnails, time axis, slider); the user chose the time axis + a small preview.
