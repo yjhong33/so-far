@@ -16,7 +16,8 @@ for(const [width,height] of [[390,844],[320,568]]){const ctx=await browser.newCo
  assert.equal(await p.locator('.daypick-grid').count(),0);assert.equal(await p.locator('.flow-item').count(),26,'all 26 photos of the month in one row');
  assert.equal(await p.locator('.flow-item.first').count(),8,'8 days with photos → 8 groups');
  assert.equal((await p.locator('.flow-item .flow-cap b').first().textContent()).trim(),`${month}.1`);
- const toggle=p.getByRole('button',{name:'모아 보기',exact:true});assert.equal(await toggle.count(),1);assert.ok((await box('.daypick-view')).h>=44);
+ const toggle=p.getByRole('button',{name:'모아 보기',exact:true});assert.equal(await toggle.count(),1);assert.ok((await box('.daypick-views button')).h>=36);assert.equal(await p.locator('.daypick-views [aria-pressed=true]').textContent(),'넘겨 보기');assert.equal(await p.locator('header .daypick-view').count(),0,'no lone icon in the corner');
+ {const s=await p.evaluate(()=>window.__sofar.dayPickSlots);const pv=await box('#daypick-canvas'),vw=await box('.daypick-views');assert.ok(vw.y>=pv.b&&vw.y-pv.b<=24,'view switch sits right under the calendar');await p.mouse.click(s[5].x,s[5].y);await p.waitForFunction(()=>document.querySelector('#daypick-title')?.textContent.startsWith('5일'));await p.waitForFunction(()=>document.querySelector('.flow-item.center')?.dataset.day==='5',null,{timeout:3000}).catch(()=>assert.fail('tapping 5 on the calendar brings day 5 to the middle'));await settle();const s2=await p.evaluate(()=>window.__sofar.dayPickSlots);await p.mouse.click(s2[1].x,s2[1].y);await p.waitForFunction(()=>document.querySelector('#daypick-title')?.textContent.startsWith('1일'));await p.waitForFunction(()=>document.querySelector('.flow-item.center')?.dataset.day==='1',null,{timeout:3000});await settle()}
  assert.equal(await centerDay(),1);assert.ok((await title()).startsWith('1일'));
  {const g=await p.evaluate(()=>{const items=[...document.querySelectorAll('.flow-item')],c=document.querySelector('.flow-item.center'),i=items.indexOf(c);const sc=e=>new DOMMatrix(getComputedStyle(e).transform).a;return {c:sc(c),n:sc(items[i+1]),gap:items[3].getBoundingClientRect().left-items[2].getBoundingClientRect().right,same:items[1].getBoundingClientRect().left-items[0].getBoundingClientRect().right}});assert.ok(g.c>g.n,'the middle photo is larger than its neighbour');}
  // the row rides an arc: neighbours sit lower and lean outwards (left −, right +); the light behind takes the middle photo's colour
@@ -53,7 +54,7 @@ for(const [width,height] of [[390,844],[320,568]]){const ctx=await browser.newCo
  await p.waitForTimeout(1200);assert.equal((await p.locator('.daypick-footer .primary').textContent()).trim(),'달력에 넣기 · 2일');
  // 6. 모아 보기 ↔ 넘겨 보기 keeps picks and the current day, and is remembered
  await settle();const before=await title();await toggle.click();await p.locator('.daypick-grid').waitFor();assert.equal(await p.locator('.flow-item').count(),0);assert.equal(await title(),before);
- assert.equal(await p.evaluate(()=>localStorage.getItem('lookback.dayView')),'grid');assert.equal(await p.evaluate(()=>document.activeElement?.getAttribute('aria-label')),'넘겨 보기');
+ assert.equal(await p.evaluate(()=>localStorage.getItem('lookback.dayView')),'grid');assert.equal(await p.evaluate(()=>document.activeElement?.textContent.trim()),'모아 보기');
  await p.getByRole('button',{name:'넘겨 보기',exact:true}).click();await p.locator('.daypick-flow').waitFor();await settle();assert.equal(await title(),before);
  assert.equal(await p.locator(`.daypick-photo[data-id="${other}"]`).getAttribute('aria-pressed'),'true');
  // 7. Long-press a photo in the row → large preview; 이 사진 고르기 picks it for that photo's day

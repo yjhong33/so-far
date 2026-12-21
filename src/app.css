@@ -797,3 +797,10 @@ body.ghost-flying .daypick-cursor{opacity:0;transition:none}
 .album-on svg{display:block;width:22px;height:22px;color:var(--accent)}
 .album-row[aria-pressed=true] b{color:#d1e0ee}
 .album-note{margin-top:16px}
+/* View switch sits right under the calendar (was a lone icon in the corner); tap a date on the calendar to go there */
+.daypick-views{margin:16px 16px 0;flex-shrink:0}
+.daypick-views button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-size:14px;color:var(--muted)}
+.daypick-views button[aria-pressed=true]{color:var(--text)}
+.daypick-views svg{width:18px;height:18px;flex-shrink:0}
+.daypick-preview-button{touch-action:pan-x pan-y;cursor:pointer}
+@media(max-height:700px){.daypick-views{margin-top:8px}.daypick-views button{min-height:36px;font-size:13px}.daypick-day.flow{padding-top:8px}.daypick-day-head p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}

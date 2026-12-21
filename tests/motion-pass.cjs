@@ -19,7 +19,7 @@ for(const reduced of [false,true]){const ctx=await browser.newContext({viewport:
  assert.ok(cur0.w>8&&cur0.inside,`cursor sits on a cell (${JSON.stringify(cur0)})`);
  if(!reduced)await p.screenshot({path:__dirname+'/motion-pass-cursor.png'});
  // 01 버튼 눌림: release springs back
- assert.match(await p.locator('.daypick-view').evaluate(b=>getComputedStyle(b).transitionTimingFunction),reduced?/./:/cubic-bezier\(0\.34, 1\.4/);
+ assert.match(await p.locator('.daypick-nav .icon-button').last().evaluate(b=>getComputedStyle(b).transitionTimingFunction),reduced?/./:/cubic-bezier\(0\.34, 1\.4/);
  // 08 + 03: the same commit button opens up on the first pick, then its count rolls
  await p.evaluate(()=>{window.__commit=document.querySelector('.daypick-commit')});assert.equal(await p.locator('.daypick-commit').isDisabled(),true);
  await p.locator('.flow-item.center .daypick-photo').click();
@@ -35,9 +35,9 @@ for(const reduced of [false,true]){const ctx=await browser.newContext({viewport:
  await p.waitForTimeout(400);await p.locator('.flow-item.center .daypick-photo').click();await p.waitForFunction(()=>document.querySelector('.commit-n')?.textContent==='2');
  assert.equal(await p.evaluate(()=>document.querySelector('.daypick-commit')===window.__commit),true);
  // 07 아이콘 변신: the view icon turns into the other one
- await p.waitForTimeout(900);await p.locator('.daypick-view').click();if(!reduced)assert.equal(await p.locator('.daypick-view svg').evaluate(s=>s.getAnimations().length),1);
+ await p.waitForTimeout(900);await p.locator('.daypick-views [data-view=grid]').click();if(!reduced){assert.equal(await p.locator('.daypick-views [data-view=grid] svg').evaluate(s=>s.getAnimations().length),1);assert.equal(await p.locator('.daypick-views .seg-thumb').evaluate(s=>s.getAnimations().length),1,'the switch pill slides')}
  await p.locator('.daypick-grid').waitFor();assert.ok(await p.locator('#daypick-canvas').evaluate(c=>c.width>0),'the calendar keeps its pixels across the re-render');
- await p.locator('.daypick-view').click();await p.locator('.daypick-flow').waitFor();await p.waitForTimeout(500);
+ await p.locator('.daypick-views [data-view=flow]').click();await p.locator('.daypick-flow').waitFor();await p.waitForTimeout(500);
  // 12 중간에 되돌리기: closing the preview while it is still opening reverses from where it is
  {await p.evaluate(()=>{window.__rate=null;const mo=new MutationObserver(()=>{const box=document.querySelector('.daypick-peek-photo');if(!box)return;mo.disconnect();setTimeout(()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));setTimeout(()=>{const a=box.getAnimations()[0];window.__rate=a?a.playbackRate:0},40)},120)});mo.observe(document.body,{childList:true})});
   const b=await p.locator('.flow-item.center .daypick-photo').boundingBox();await p.mouse.move(b.x+b.width/2,b.y+b.height/2);await p.mouse.down();await p.waitForFunction(()=>window.__rate!==null,null,{timeout:3000});await p.mouse.up();
