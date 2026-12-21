@@ -1,3 +1,16 @@
+# Current verification — date cards with fan-out, fast-scroll bar; home slogan (2026-12-21)
+
+User feedback from the iPhone: "사진이 많으니 스크롤이 불편함. 날짜로 스크롤하고, 날짜를 누르면 펼쳐져서 사진을 스크롤. 빠르게 넘길 수 있는 아래 내비게이션 바." / "어느 달을 남길까요?" → slogan.
+- 넘겨 보기 now has two levels. Dates: one stacked card per day with photos (cover = picked photo, else the first non-screenshot), date + count under it, same arc/glow. Tap a card → that day's photos fan out from the card (spring, staggered). Picking a photo flies it into the calendar, folds back to the cards (the card shows the pick with a check) and glides to the next open day. ‹ › or a calendar tap while open opens that day in place. 날짜 button returns to the cards.
+- Fast-scroll bar under the row: day scale for the month (bar height ∝ √photos, picked days in accent, handle on the current day; drag/tap jumps with a "12.14 · 6장" bubble and a tick haptic; arrow keys step days). When a day is open: thumbnail strip of that day (drag to jump, current cell raised) + "‹ 날짜".
+- Fix found while testing: the arc transform on the scroll-snap items made Chromium snap ~18px short on narrow screens and made a half-pixel centre flip-flop forever (1028↔1029). The transform now sits on an inner .flow-body and sub-pixel offsets are treated as centred.
+- Home title "어느 달을 남길까요?" → "하루 한 장, 돌아보는 한 달" (user's choice).
+tests/day-flow.cjs rewritten for the two levels (8 cards not 26 photos, stack layers, arc, scale drag + bubble + handle position + keys, fan-out with 6 photos and strip jump to 6/6, ‹ › while open, 날짜 back, pick → fold → next day + picked card/tick, long-press pick, view switch, commit [3,9], touch scroll and touch scale); motion-pass.cjs opens a card before picking and checks the fan-out runs (none with reduced motion). Unit 44/44; all 21 browser tests pass.
+NOT RUN: the feel of the fan-out and the scale drag on a real iPhone with hundreds of photos in a day.
+
+Exact deployment marker: `sofar-shell-20261221-date-stacks`.
+
+---
 # Current verification — app-only settings, credit, day heading size (2026-12-21)
 
 User feedback from the iPhone: "5일 토요일 부분 이상함" / "앱에서는 필요 없는 설정(홈 화면 설치 안내, 아이폰 사진 선택 안내) 지우고 필요한 설정으로 다시 구성" / "만든 사람·카피라이트".
