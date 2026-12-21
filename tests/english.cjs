@@ -47,7 +47,7 @@ const src=fs.readFileSync(__dirname+'/day-picker.cjs','utf8');const mock=eval('(
  p=w;await p.goto(BASE);await p.waitForFunction(()=>window.__sofar?.page==='home');await check('web-home',{fit:true});
  await p.getByRole('button',{name:'Settings',exact:true}).click();await check('web-settings',{fit:true});
  await p.getByRole('button',{name:'Add to Home Screen'}).click();await check('web-install');await p.locator('header [data-action="back"]').click();
- await p.getByRole('button',{name:'iPhone Photo Picker Tips'}).click();await check('web-photo-guide');
+ await p.getByRole('button',{name:'Photo Picker Tips'}).click();await check('web-photo-guide');
  await p.goto(BASE);await p.waitForFunction(()=>window.__sofar?.page==='home');
  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8DAwMDAxMDAwMDAAAANHQEDK+mmyAAAAABJRU5ErkJggg==','base64');
  await p.locator('input[data-file="photos"]').first().setInputFiles([{name:'a.png',mimeType:'image/png',buffer:png},{name:'b.png',mimeType:'image/png',buffer:png}]);await p.waitForTimeout(1500);await check('web-import');

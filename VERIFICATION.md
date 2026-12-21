@@ -1,3 +1,7 @@
+# Current verification — English copy rewrite (2026-12-21)
+
+User feedback: the English text was long and read like a translation. Rewrote ~150 entries in `src/en.js` to iOS English conventions: short Title Case buttons (Export Backup, Replay Intro, Fill Manually, Auto-Place by Date), one-line sentence-case hints (Tap to edit · Drag to move or delete), short toasts (Placed by date taken. / Photo deleted. Tap Undo to restore.), shorter onboarding (Sorted by day. Pick one each. / Style it. Share it. Month wrapped.) and home line (Your month, one photo a day.). Permission prompt text shortened. `tests/english.cjs` passes (27 screens, no Korean, no misses, no clipping, one-screen fit at 375×667). Korean unchanged. Cache: `sofar-shell-20261221-english-copy`.
+
 # Current verification — English version (2026-12-21)
 
 User request: a full English version.
