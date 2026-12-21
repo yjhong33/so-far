@@ -51,6 +51,13 @@ for(const [width,height] of [[390,844],[320,568]]){const ctx=await browser.newCo
  await p.getByRole('button',{name:'사진이 있는 이전 날',exact:true}).click();await p.waitForFunction(()=>document.querySelector('#daypick-title')?.textContent.startsWith('9일'));await settle();assert.equal(await p.locator('.flow-item .daypick-photo').count(),2);assert.ok(await p.locator('.flow-stage.open').count());
  // 6. 날짜 → back to the cards, same day
  await close.click();await p.locator('.flow-stack').first().waitFor();await settle();assert.equal(await centerDay(),9);assert.equal(await p.locator('.flow-stack').count(),8);
+ // 6b. Day 2 has a favourite taken at 12:00 (the grid lists it first): the open row runs in time order, and scrolling the row moves the time-axis handle with it
+ await scrollTo('.flow-stack[data-day="2"]');await settle();await p.locator('.flow-stack[data-day="2"] .flow-stack-card').click();await p.locator('.flow-stage.open').waitFor();await settle();
+ {const caps=await p.locator('.flow-item .daypick-photo').evaluateAll(b=>b.map(e=>e.getAttribute('aria-label')));assert.ok(/즐겨찾기/.test(caps[3])&&!/즐겨찾기/.test(caps[0]),`favourite sits at its time (4th), not first (${caps})`);
+  const dots=await p.locator('.flow-time-dot').evaluateAll(c=>c.map(e=>{const r=e.getBoundingClientRect();return r.left+r.width/2}));
+  for(const k of [2,4,1,3]){await p.evaluate(k=>{const f=document.querySelector('.daypick-flow'),it=document.querySelectorAll('.flow-item')[k];f.scrollTo({left:it.offsetLeft+it.offsetWidth/2-f.clientWidth/2})},k);await settle();await p.waitForTimeout(350);
+   assert.equal(await p.locator('.flow-time').getAttribute('aria-valuenow'),String(k+1),`scrolling the row to photo ${k+1} updates the axis`);const th=await box('.flow-time .flow-scrub-thumb');assert.ok(Math.abs(th.x+th.w/2-dots[k])<2,`handle follows the row to photo ${k+1} (${Math.round(th.x+th.w/2)} vs ${Math.round(dots[k])})`);assert.ok(await p.locator('.flow-time-dot').nth(k).evaluate(e=>e.classList.contains('on')))}}
+ await close.click();await p.locator('.flow-stack').first().waitFor();await settle();
  // 7. Open 3, pick → flies into the calendar, folds back, glides to the next open day; the card shows the pick
  await p.locator('.flow-stack[data-day="3"] .flow-stack-card').click();await p.locator('.flow-stage.open').waitFor();await settle();
  const midId=await p.locator('.flow-item.center .daypick-photo').getAttribute('data-id');await p.locator('.flow-item.center .daypick-photo').click();
