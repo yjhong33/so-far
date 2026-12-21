@@ -1,3 +1,14 @@
+# Current verification — introduction page 2: tap a date, its photos spread out, pick one, it drops into the calendar (2026-12-21)
+
+User feedback: the introduction did not make it clear that a date's photos spread out and that you pick one from there.
+- Page 2 now plays four beats per date, on a loop: a tap ripple on the date stack → that day's 3–4 example photos fan out over the row (other dates dim, the label reads "12.N · 한 장만 톡") → a tap on one photo (ring, others dim) → the rest fold back into the stack, the chosen photo flies into its day on the real rendered calendar, the stack shows it with a tick. Body copy: "펼쳐서 한 장 누르면 그날 칸에 쏙." The loop restart now fades the calendar out and in instead of blanking it.
+- Reduced motion: the finished state only (three ticks, picked photos on the stacks and in the calendar). Leaving the page cancels timers/animations and removes the fan.
+- tests/redesign-v1.cjs waits for the fanned photos (.sort-fan) and a completed date. Unit 44/44; all 21 browser tests pass. Screens checked at 393×852 and 320×568 (fan fits the row on the small screen).
+NOT RUN: iPhone Safari / the Capacitor app.
+
+Exact deployment marker: `sofar-shell-20261221-intro-tap-cue`.
+
+---
 # Current verification — introduction page 2: photos sorted by date, one tap fills the calendar (2026-12-21)
 
 User request: the introduction should show that photos are already split by date and that the calendar fills from there with a tap.
