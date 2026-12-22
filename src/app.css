@@ -968,11 +968,12 @@ body.ghost-flying .daypick-cursor{opacity:0;transition:none}
 /* A quick repaint should not flash the loading text; it only shows when loading really takes a while */
 .canvas-stage>.muted{animation:stage-wait .25s .9s both}
 @keyframes stage-wait{from{opacity:0}to{opacity:1}}
-/* Home: 배경 꾸미기 is a chip that shows the month's current background */
-.month-bg-button{gap:0;padding:0;margin:0}
-.month-bg-button .bg-chip{display:flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 5px;border-radius:18px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);font-size:14px;font-weight:500;letter-spacing:-.1px;transition:transform .2s cubic-bezier(.32,.72,0,1),background-color .2s ease}
-.month-bg-button:active .bg-chip{transform:scale(.96);background:rgba(255,255,255,.12)}
-.bg-swatch{width:26px;height:26px;border-radius:50%;flex-shrink:0;background:#263c4b center/cover no-repeat;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 1px 3px rgba(0,0,0,.35)}
+/* Home: 배경 꾸미기 is just a small round thumbnail of the month's background, quiet, centered on the month line and in the gear's column */
+.month-bg-button{display:flex;align-items:center;justify-content:center;width:48px;min-width:48px;height:48px;min-height:48px;padding:0;margin:0 -12px 0 0;gap:0;background:none;border-radius:50%}
+.month-bg-button:hover{background:none}
+.bg-swatch{width:24px;height:24px;border-radius:50%;flex-shrink:0;background:#263c4b center/cover no-repeat;opacity:.78;box-shadow:0 0 0 1px rgba(255,255,255,.16);transition:opacity .2s ease,transform .2s cubic-bezier(.32,.72,0,1)}
+.month-bg-button:active .bg-swatch{transform:scale(.9);opacity:1}
+@media(hover:hover){.month-bg-button:hover .bg-swatch{opacity:1}}
 /* Home: the hint belongs to the calendar, so it sits right under the card; card and hint are centered together */
 .month-carousel{--help:30px;--card-h:min(calc(var(--card-w)/1.5),calc(100cqh - 16px - var(--help)))}
 .month-carousel .month-card,.month-carousel .month-side,.month-carousel .month-arrow{top:calc(50% - var(--help)/2)}
