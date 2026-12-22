@@ -1,3 +1,14 @@
+# Current verification — Smoother, iOS-style intro pages; softer home background label (2026-12-22)
+
+User request: the intro animation looked choppy; check the frames and make it smooth and iPhone-like. Also a softer label than "배경".
+- Frame check (CDP screencast, 393×852, also at 4× CPU throttle): before, each page change re-rendered the whole screen (backdrop, header, dots and button blinked), the two pages crossfaded on top of each other, and the calendar card started its entrance before its canvas was drawn, so it slid in empty and the picture popped in. The backdrop was a live `filter: blur(34px)` over the full screen.
+- Now: the backdrop is a pre-blurred 288-byte image (`intro-bg.webp`, no live blur). Header, dots and button stay; only the page content slides, both pages side by side like an iOS pager (`cubic-bezier(.32,.72,0,1)`), with no overlap. The page follows the finger, settles back on a short drag, turns past a quarter of the width or on a quick flick, and only stretches a little past the first and last page. The artwork waits for its first frame before its entrance plays (fallback after 0.9s). The first page fades in from the start screen. Reduced motion changes pages at once.
+- Rapid taps: a page still leaving is removed before the next turn (no stacked pages). Focus stays on the button that turned the page; after a swipe it moves to the new page.
+- Home: the button reads 배경 꾸미기 (label "12월 배경 꾸미기"); fits at 320px.
+- Tests: new `tests/intro-motion.cjs` (no live blur, chrome kept across turns, two pages during the slide, drag follows the finger, short drag settles, long drag turns, rubber band at the end, reduced motion). `swipe-intro` and `redesign-v1` wait for the slide to finish before reading the page.
+- NOT RUN: physical iPhone. Frame smoothness on device is not measured.
+- Cache: `sofar-shell-20261222-intro-motion`.
+
 # Current verification — Home: change the month's background before adding photos (2026-12-22)
 
 User request: on the screen where the month is chosen, add a way to change only the background, so the background comes first and the photos fill it afterwards.
