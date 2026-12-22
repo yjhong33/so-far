@@ -1,7 +1,7 @@
 import {tr,isKo,LANG,LOCALE} from './i18n.js';import {defaultBackgroundURL} from './backgrounds.js';
 import {getAsset} from './storage.js';
 import {geometry,months,fullMonths,calendarCrop,cropRatio,clampCrop,appearance} from './core.js';
-import {themeOf} from './themes.js';
+import {themeOf,SEASONS,seasonOf,FILM_ACCENT,COVER_PAPER} from './themes.js';
 const defaultImages=new Map();
 export async function defaultScenery(p){const path=defaultBackgroundURL(p);if(!defaultImages.has(path))defaultImages.set(path,(async()=>{const response=await fetch(path);if(!response.ok)throw Error(tr('기본 배경을 읽지 못했습니다. 새로고침 후 다시 시도해 주세요.'));return imageBlob(await response.blob())})().catch(error=>{defaultImages.delete(path);throw error}));return defaultImages.get(path)}
 const media=new Map(),urls=new Map(),tiles=new Map();
@@ -36,7 +36,7 @@ export function photoTile(image,original,w,h){
 }
 // Fill + scenery or photo background. Exports cache this as one output-sized layer so a large
 // original is not redrawn every video frame (heavy on iPhone).
-async function paintBackground(ctx,p,W,H,loader){ctx.fillStyle=plainInk(p);ctx.fillRect(0,0,W,H);
+async function paintBackground(ctx,p,W,H,loader){if(themeOf(p)==='cover'){ctx.fillStyle=COVER_PAPER;ctx.fillRect(0,0,W,H);const heroH=geometry(p,W,H).heroH;ctx.save();ctx.beginPath();ctx.rect(0,0,W,heroH);ctx.clip();await paintBackground(ctx,{...p,theme:null},W,heroH,loader);ctx.restore();return}ctx.fillStyle=plainInk(p);ctx.fillRect(0,0,W,H);
  if(!p.background&&p.defaultBackground!=='plain'){const image=await defaultScenery(p),s=Math.max(W/image.naturalWidth,H/image.naturalHeight)*Math.max(1,Math.min(5,Number(p.backgroundCrop?.zoom)||1));ctx.drawImage(image,(W-image.naturalWidth*s)/2+(p.backgroundCrop?.x||0)*(image.naturalWidth*s-W)/2,(H-image.naturalHeight*s)/2+(p.backgroundCrop?.y||0)*(image.naturalHeight*s-H)/2,image.naturalWidth*s,image.naturalHeight*s)}
  if(p.background){const bg=await loader(p.background);let image=bg.image;if(bg.video)image=bg.video;const sw=image.videoWidth||image.naturalWidth||image.width,sh=image.videoHeight||image.naturalHeight||image.height,s=Math.max(W/sw,H/sh)*Math.max(1,Math.min(5,Number(p.backgroundCrop?.zoom)||1));ctx.drawImage(image,(W-sw*s)/2+(p.backgroundCrop?.x||0)*(sw*s-W)/2,(H-sh*s)/2+(p.backgroundCrop?.y||0)*(sh*s-H)/2,sw*s,sh*s)}
 }
@@ -46,22 +46,75 @@ export const PLAIN_DEFAULT='#263c4b';
 export function plainInk(p){return /^#[0-9a-f]{6}$/i.test(p?.plainColor||'')?p.plainColor:PLAIN_DEFAULT}
 export function textInk(p){return /^#[0-9a-f]{6}$/i.test(p?.textColor||'')?p.textColor:'#ffffff'}
 function isDarkInk(hex){const n=parseInt(hex.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return .2126*r+.7152*g+.0722*b<110}
+// ---- Themes (see themes.js). 'basic' draws exactly as before; the others change paper, type and how photos sit.
+const MONO_FONT="ui-monospace,SFMono-Regular,Menlo,'DejaVu Sans Mono',monospace";
+function rng(seed){let x=seed>>>0||1;return ()=>((x=Math.imul(x^x>>>15,2246822507)^Math.imul(x^x>>>13,3266489909),x^=x>>>16)>>>0)/4294967296}
 // 모눈 노트: graph-paper lines over the plain paper color.
 function gridPaper(ctx,W,H,ink){const step=Math.max(6,Math.min(W,H)*.038);ctx.save();ctx.strokeStyle=ink;ctx.globalAlpha=.09;ctx.lineWidth=Math.max(1,Math.min(W,H)*.0012);ctx.beginPath();for(let x=step/2;x<W;x+=step){ctx.moveTo(Math.round(x)+.5,0);ctx.lineTo(Math.round(x)+.5,H)}for(let y=step/2;y<H;y+=step){ctx.moveTo(0,Math.round(y)+.5);ctx.lineTo(W,Math.round(y)+.5)}ctx.stroke();ctx.restore()}
-// 모눈 노트: a photo pasted on the page: white border on square shapes, soft shadow, a slight tilt, tape on some days.
-function notePhoto(ctx,tile,slot,sw,sh,shape,W){const cx=slot.x+slot.w/2,cy=slot.y+slot.h/2,angle=((slot.day*37)%7-3)*.011,framed=shape==='square'||shape==='round',border=framed?Math.max(1.5,sw*.055):0;
- ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);ctx.shadowColor='rgba(30,40,60,.26)';ctx.shadowBlur=sw*.08;ctx.shadowOffsetY=sw*.03;
- if(framed){ctx.fillStyle='#ffffff';ctx.beginPath();if(shape==='round')ctx.roundRect(-sw/2-border,-sh/2-border,sw+2*border,sh+2*border,.12*Math.min(sw,sh));else ctx.rect(-sw/2-border,-sh/2-border,sw+2*border,sh+2*border);ctx.fill();ctx.shadowColor='transparent'}
- ctx.drawImage(tile,-sw/2,-sh/2,sw,sh);ctx.shadowColor='transparent';
- if(slot.day%6===3){ctx.rotate(-angle*2.5);ctx.fillStyle='rgba(232,210,160,.82)';const tw=sw*.42,th=Math.max(3,sw*.12);ctx.fillRect(-tw/2,-sh/2-border-th*.55,tw,th)}
+// 인스턴트: warm kraft board with a soft light falloff.
+function kraft(ctx,W,H){ctx.save();const g=ctx.createRadialGradient(W*.5,H*.35,0,W*.5,H*.5,Math.hypot(W,H)*.62);g.addColorStop(0,'rgba(255,240,210,.22)');g.addColorStop(1,'rgba(60,35,10,.22)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore()}
+// 계절: a light scatter of the season's motif (snow, petals, sun dots, leaves), the same for a month every time.
+function seasonMotif(ctx,W,H,p){const s=SEASONS[seasonOf(p.month)],r=rng(p.month*7919+(p.year||0)),m=Math.min(W,H),n=Math.round(34*Math.max(W,H)/m);ctx.save();
+ for(let i=0;i<n;i++){const x=r()*W,y=r()*H,z=.6+r()*.8,a=r()*Math.PI*2;ctx.save();ctx.translate(x,y);ctx.rotate(a);
+  if(s.motif==='snow'){ctx.globalAlpha=.25+r()*.45;ctx.fillStyle=i%9===0?s.accent:'#ffffff';if(i%5===0){ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=m*.0024;ctx.lineCap='round';ctx.beginPath();for(let k=0;k<6;k++){const t=k*Math.PI/3,L=m*.011*z;ctx.moveTo(0,0);ctx.lineTo(Math.cos(t)*L,Math.sin(t)*L)}ctx.stroke()}else{ctx.beginPath();ctx.arc(0,0,m*.0042*z,0,Math.PI*2);ctx.fill()}}
+  else if(s.motif==='petal'){ctx.globalAlpha=.35+r()*.35;ctx.fillStyle=i%4?s.accent:'#ffffff';ctx.beginPath();ctx.ellipse(0,0,m*.012*z,m*.0062*z,0,0,Math.PI*2);ctx.fill()}
+  else if(s.motif==='sun'){ctx.globalAlpha=.35+r()*.35;ctx.fillStyle=i%3?s.accent:'#ffffff';ctx.beginPath();ctx.arc(0,0,m*.0045*z,0,Math.PI*2);ctx.fill();if(i%7===0){ctx.strokeStyle=s.accent;ctx.lineWidth=m*.002;ctx.beginPath();for(let k=0;k<8;k++){const t=k*Math.PI/4;ctx.moveTo(Math.cos(t)*m*.008,Math.sin(t)*m*.008);ctx.lineTo(Math.cos(t)*m*.013,Math.sin(t)*m*.013)}ctx.stroke()}}
+  else{ctx.globalAlpha=.4+r()*.35;ctx.fillStyle=i%3?s.accent:'#a8452a';ctx.beginPath();ctx.ellipse(0,0,m*.013*z,m*.0065*z,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=m*.0016;ctx.beginPath();ctx.moveTo(m*.013*z,0);ctx.lineTo(m*.019*z,0);ctx.stroke()}
+  ctx.restore()}
  ctx.restore()}
-async function drawSceneUnqueued(p,canvas,time=Infinity,loader=loadMedia){const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height,l=geometry(p,W,H);ctx.imageSmoothingQuality='high';ctx.clearRect(0,0,W,H);
+function grayscale(canvas){const c=canvas.getContext('2d'),d=c.getImageData(0,0,canvas.width,canvas.height),a=d.data;for(let i=0;i<a.length;i+=4){let y=.2126*a[i]+.7152*a[i+1]+.0722*a[i+2];y=Math.max(0,Math.min(255,(y-128)*1.08+132));a[i]=a[i+1]=a[i+2]=y}c.putImageData(d,0,0);return canvas}
+// A photo pasted on paper: white border (square/rounded shapes, ring for circles), soft shadow, optional tilt and tape.
+function pastedPhoto(ctx,tile,rect,shape,{tilt=0,tape=false,border=.055,shadow=.26}={}){const {x,y,w,h}=rect,cx=x+w/2,cy=y+h/2,framed=shape==='square'||shape==='round'||shape==='circle',b=framed?Math.max(1.5,w*border):0;
+ ctx.save();ctx.translate(cx,cy);ctx.rotate(tilt);ctx.shadowColor=`rgba(30,40,60,${shadow})`;ctx.shadowBlur=w*.08;ctx.shadowOffsetY=w*.03;
+ if(framed){ctx.fillStyle='#ffffff';ctx.beginPath();if(shape==='circle')ctx.ellipse(0,0,w/2+b,h/2+b,0,0,Math.PI*2);else if(shape==='round')ctx.roundRect(-w/2-b,-h/2-b,w+2*b,h+2*b,.12*Math.min(w,h));else ctx.rect(-w/2-b,-h/2-b,w+2*b,h+2*b);ctx.fill();ctx.shadowColor='transparent'}
+ ctx.drawImage(tile,-w/2,-h/2,w,h);ctx.shadowColor='transparent';
+ if(tape){ctx.rotate(-tilt*2.5);ctx.fillStyle='rgba(232,210,160,.82)';const tw=w*.42,th=Math.max(3,w*.12);ctx.fillRect(-tw/2,-h/2-b-th*.55,tw,th)}
+ ctx.restore()}
+function cellTop(l,slot){return l.titleH+l.gap+l.weekdayH+l.gridGap+slot.row*l.rowH}
+// 인스턴트: the print (card) and the photo inside it, fitted to the cell.
+function instantCard(l,slot){const cw=Math.min(.9*l.cell,.92*l.rowH/1.2),ch=cw*1.2,x=l.x0+slot.col*l.cell+(l.cell-cw)/2,y=cellTop(l,slot)+(l.rowH-ch)/2,ps=cw*.86;return {card:{x,y,w:cw,h:ch},photo:{x:x+cw*.07,y:y+cw*.07,w:ps,h:ps}}}
+// 필름: each week is a strip; frames sit between the sprocket rows.
+function filmBand(l,row){const y=l.titleH+l.gap+l.weekdayH+l.gridGap+row*l.rowH;return {x:l.x0-l.cell*.06,y:y+l.rowH*.03,w:l.cell*7.12,h:l.rowH*.94}}
+function filmFrame(l,slot){const band=filmBand(l,slot.row),fw=Math.min(.86*l.cell,band.h*.6*(l.landscape?4/3:1)),fh=l.landscape?fw*.75:fw;return {x:l.x0+slot.col*l.cell+(l.cell-fw)/2,y:band.y+band.h*.2,w:fw,h:fh}}
+function photoRect(theme,l,slot){if(theme==='instant')return instantCard(l,slot).photo;if(theme==='film')return filmFrame(l,slot);return {x:slot.x,y:slot.y,w:slot.w,h:slot.h}}
+function themeCrop(theme,crop){if(theme==='instant')return {...crop,shape:'square',ratio:'1:1'};if(theme==='film')return {...crop,shape:'square'};return crop}
+async function drawSceneUnqueued(p,canvas,time=Infinity,loader=loadMedia){const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height,l=geometry(p,W,H),theme=themeOf(p);ctx.imageSmoothingQuality='high';ctx.clearRect(0,0,W,H);
  const layer=loader.backgroundLayer?.(W,H);if(layer)ctx.drawImage(layer,0,0);else await paintBackground(ctx,p,W,H,loader);
- ctx.fillStyle=`rgba(0,0,0,${p.dim})`;ctx.fillRect(0,0,W,H);const theme=themeOf(p),note=theme==='note';if(note&&!p.background&&p.defaultBackground==='plain')gridPaper(ctx,W,H,textInk(p));const ink=textInk(p),darkInk=isDarkInk(ink);ctx.save();ctx.translate(W*(1-l.scale)/2,l.top);ctx.scale(l.scale,l.scale);ctx.fillStyle=ink;ctx.textAlign='center';ctx.textBaseline='alphabetic';const fullTitle=p.title===months[p.month-1]?fullMonths[p.month-1]:p.title;if(note){ctx.font=`italic 500 ${(l.landscape?.036:.13)*W}px SoFarSerif,Georgia,serif`;label(fullTitle,W/2,l.titleH*.86)}else{ctx.font=`500 ${(l.landscape?.028:.12)*W}px ${l.landscape?'SoFarUI,Arial,sans-serif':'SoFarSerif,Georgia,serif'}`;label(l.landscape?fullTitle.toUpperCase():p.title,W/2,l.titleH*.8)}
- if(p.weekdays){ctx.font=`500 ${(l.landscape?.014:.026)*W}px SoFarUI,Arial,sans-serif`;const names=note?['M','T','W','T','F','S','S']:l.landscape?['MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY','SUNDAY']:['MON','TUE','WED','THU','FRI','SAT','SUN'];names.forEach((s,i)=>label(s,l.x0+(i+.5)*l.cell,l.titleH+l.gap+l.weekdayH*.65))}
+ const paper=!p.background&&p.defaultBackground==='plain';
+ if(theme==='cover'){ctx.fillStyle=`rgba(0,0,0,${p.dim})`;ctx.fillRect(0,0,W,l.heroH);const g=ctx.createLinearGradient(0,l.heroH*.45,0,l.heroH);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.42)');ctx.fillStyle=g;ctx.fillRect(0,0,W,l.heroH)}
+ else{ctx.fillStyle=`rgba(0,0,0,${p.dim})`;ctx.fillRect(0,0,W,H)}
+ if(paper&&theme==='note')gridPaper(ctx,W,H,textInk(p));if(paper&&theme==='instant')kraft(ctx,W,H);if(paper&&theme==='seasons')seasonMotif(ctx,W,H,p);
+ const ink=textInk(p),darkInk=isDarkInk(ink),fullTitle=p.title===months[p.month-1]?fullMonths[p.month-1]:p.title,custom=p.title!==months[p.month-1],m=Math.min(W,H);
+ // 커버: the month name sits on the cover photo, outside the calendar's own transform.
+ if(theme==='cover'){ctx.save();ctx.fillStyle='#ffffff';ctx.textAlign='center';ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=m*.02;const big=(W>H?.085:.14)*m;ctx.font=`500 ${big}px SoFarSerif,Georgia,serif`;ctx.fillText(fullTitle,W/2,l.heroH-m*.06);ctx.font=`600 ${big*.17}px SoFarUI,Arial,sans-serif`;ctx.globalAlpha=.9;ctx.fillText(String(p.year).split('').join(' '),W/2,l.heroH-m*.06-big*.95);ctx.restore()}
+ ctx.save();ctx.translate(W*(1-l.scale)/2,l.top);ctx.scale(l.scale,l.scale);ctx.fillStyle=ink;ctx.textAlign='center';ctx.textBaseline='alphabetic';
  function label(text,x,y,shadow=false){ctx.save();if(shadow){ctx.shadowColor=darkInk?'#fff6':'#0008';ctx.shadowBlur=.0018*W;ctx.shadowOffsetY=.0008*W}ctx.fillText(text,x,y);ctx.restore()}
+ const gridL=l.x0,gridR=l.x0+7*l.cell,count=Object.keys(p.placements).length;
+ if(theme==='note'||theme==='seasons'){ctx.font=`italic 500 ${(l.landscape?.036:.13)*W}px SoFarSerif,Georgia,serif`;label(fullTitle,W/2,l.titleH*.86)}
+ else if(theme==='film'){const t=custom?p.title.toUpperCase():`${months[p.month-1].toUpperCase()} '${String(p.year).slice(-2)}`;ctx.fillStyle=FILM_ACCENT;ctx.textAlign='left';ctx.font=`700 ${(l.landscape?.03:.085)*W}px ${MONO_FONT}`;ctx.fillText(t,gridL,l.titleH*.78);ctx.fillStyle=ink;ctx.globalAlpha=.7;ctx.textAlign='right';ctx.font=`400 ${(l.landscape?.013:.024)*W}px ${MONO_FONT}`;if(!l.landscape)ctx.fillText('LOOKBACK 400',gridR,l.titleH*.5);ctx.fillText(`${count} / ${l.slots.length} FRAMES`,gridR,l.titleH*.78);ctx.globalAlpha=1}
+ else if(theme==='instant'){const size=(l.landscape?.02:.05)*W;ctx.font=`600 ${size}px SoFarUI,Arial,sans-serif`;const t=fullTitle.toUpperCase(),tw=ctx.measureText(t).width,pw=tw+size*1.6,ph=size*2.1;ctx.save();ctx.translate(W/2,l.titleH*.55);ctx.rotate(-.025);ctx.shadowColor='rgba(60,35,10,.3)';ctx.shadowBlur=size*.4;ctx.shadowOffsetY=size*.12;ctx.fillStyle='#fbf8f1';ctx.fillRect(-pw/2,-ph/2,pw,ph);ctx.shadowColor='transparent';ctx.fillStyle='#2b2420';ctx.textAlign='center';ctx.fillText(t,0,size*.36);ctx.restore()}
+ else if(theme==='mono'){ctx.textAlign='left';ctx.font=`600 ${(l.landscape?.03:.075)*W}px SoFarUI,Arial,sans-serif`;ctx.fillText(fullTitle,gridL,l.titleH*.72);ctx.textAlign='right';ctx.font=`400 ${(l.landscape?.014:.032)*W}px SoFarUI,Arial,sans-serif`;ctx.fillText(String(p.year),gridR,l.titleH*.72);ctx.fillRect(gridL,l.titleH*.86,gridR-gridL,Math.max(1,W*.0018))}
+ else if(theme==='cover'){}
+ else{ctx.font=`500 ${(l.landscape?.028:.12)*W}px ${l.landscape?'SoFarUI,Arial,sans-serif':'SoFarSerif,Georgia,serif'}`;label(l.landscape?fullTitle.toUpperCase():p.title,W/2,l.titleH*.8)}
+ if(p.weekdays){const letters=['note','film','instant','seasons'].includes(theme);ctx.font=`${theme==='instant'||theme==='mono'?600:500} ${(l.landscape?.014:.026)*W}px SoFarUI,Arial,sans-serif`;ctx.textAlign='center';ctx.save();if(theme==='film'){ctx.fillStyle='#8b8378'}else if(theme==='cover'){ctx.globalAlpha=.55}else if(letters){ctx.globalAlpha=.8}
+  const names=letters?['M','T','W','T','F','S','S']:l.landscape?['MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY','SUNDAY']:['MON','TUE','WED','THU','FRI','SAT','SUN'];names.forEach((s,i)=>label(s,l.x0+(i+.5)*l.cell,l.titleH+l.gap+l.weekdayH*.65));ctx.restore()}
+ if(theme==='film'){for(let row=0;row<l.rows;row++){const b=filmBand(l,row);ctx.save();ctx.translate(b.x+b.w/2,b.y+b.h/2);ctx.rotate((row%2?.004:-.004));ctx.fillStyle='#1f1e1c';ctx.fillRect(-b.w/2,-b.h/2,b.w,b.h);ctx.fillStyle='#3a3835';const hw=b.w/48,hh=b.h*.065;for(let i=0;i<48;i+=1){if(i%2)continue;const hx=-b.w/2+i*b.w/48+hw*.5;ctx.fillRect(hx,-b.h/2+b.h*.05,hw,hh);ctx.fillRect(hx,b.h/2-b.h*.05-hh,hw,hh)}ctx.restore()}}
  const sorted=Object.keys(p.placements).map(Number).sort((a,b)=>a-b);
- for(const slot of l.slots){const placement=p.placements[slot.day];if(p.dates&&note){ctx.textAlign='left';ctx.font=`400 ${(l.landscape?.013:.024)*W}px SoFarUI,Arial,sans-serif`;ctx.fillStyle=ink;ctx.save();ctx.globalAlpha=.72;ctx.fillText(String(slot.day),l.landscape?slot.dateX:slot.x,l.landscape?slot.dateY:slot.y-.06*l.cell);ctx.restore()}else if(p.dates&&(!l.landscape||!placement)){ctx.textAlign=l.landscape?'left':'center';ctx.font=`400 ${(l.landscape?.014:.027)*W}px SoFarUI,Arial,sans-serif`;ctx.fillStyle=ink;label(String(slot.day),slot.dateX,slot.dateY,true)}if(!placement)continue;const motion=appearance(time,sorted.indexOf(slot.day),sorted.length,p.duration,p.motion);if(motion.alpha===0)continue;const crop=calendarCrop(p,placement.crop,l.landscape),key=JSON.stringify([placement.assetId,crop,Math.round(slot.w),Math.round(slot.h)]),cache=loader.tileCache||tiles;let tile=cache.get(key);if(!tile){const source=await loader(placement.assetId);if(!source.image)continue;try{tile=photoTile(source.image,crop,slot.w,slot.h)}finally{source.release?.()}if(cache.size>160)cache.clear();cache.set(key,tile)}ctx.globalAlpha=motion.alpha;const sw=slot.w*motion.scale,sh=slot.h*motion.scale;if(note)notePhoto(ctx,tile,slot,sw,sh,crop.shape,W);else ctx.drawImage(tile,slot.x+(slot.w-sw)/2,slot.y+(slot.h-sh)/2,sw,sh);ctx.globalAlpha=1}
+ for(const slot of l.slots){const placement=p.placements[slot.day],rect=photoRect(theme,l,slot);
+  if(theme==='film'){const f=rect;if(!placement){ctx.save();ctx.strokeStyle='#3b3936';ctx.lineWidth=Math.max(1,W*.0015);ctx.setLineDash([W*.006,W*.005]);ctx.strokeRect(f.x,f.y,f.w,f.h);ctx.restore()}if(p.dates){ctx.save();ctx.fillStyle=FILM_ACCENT;ctx.textAlign='left';ctx.font=`500 ${(l.landscape?.011:.022)*W}px ${MONO_FONT}`;ctx.fillText(String(slot.day).padStart(2,'0'),f.x,f.y+f.h+(l.landscape?.016:.032)*W);ctx.restore()}}
+  else if(theme==='instant'){const {card,photo}=instantCard(l,slot);if(!placement){ctx.save();ctx.strokeStyle='rgba(255,250,240,.6)';ctx.lineWidth=Math.max(1,W*.0015);ctx.setLineDash([W*.006,W*.005]);ctx.strokeRect(card.x,card.y,card.w,card.h);if(p.dates){ctx.fillStyle='rgba(255,250,240,.8)';ctx.textAlign='center';ctx.font=`italic 400 ${card.w*.13}px SoFarSerif,Georgia,serif`;ctx.fillText(`${p.month}.${String(slot.day).padStart(2,'0')}`,card.x+card.w/2,photo.y+photo.h+(card.y+card.h-photo.y-photo.h)*.62)}ctx.restore()}}
+  else if(theme==='note'||theme==='seasons'||theme==='mono'||theme==='cover'){if(p.dates){ctx.save();ctx.textAlign='left';ctx.font=`${theme==='mono'?600:400} ${(l.landscape?.013:.024)*W}px SoFarUI,Arial,sans-serif`;ctx.fillStyle=ink;ctx.globalAlpha=theme==='mono'?1:.72;ctx.fillText(String(slot.day),l.landscape?slot.dateX:slot.x,l.landscape?slot.dateY:slot.y-.06*l.cell);ctx.restore()}}
+  else if(p.dates&&(!l.landscape||!placement)){ctx.textAlign=l.landscape?'left':'center';ctx.font=`400 ${(l.landscape?.014:.027)*W}px SoFarUI,Arial,sans-serif`;ctx.fillStyle=ink;label(String(slot.day),slot.dateX,slot.dateY,true)}
+  if(!placement)continue;const motion=appearance(time,sorted.indexOf(slot.day),sorted.length,p.duration,p.motion);if(motion.alpha===0)continue;
+  const crop=themeCrop(theme,calendarCrop(p,placement.crop,l.landscape)),key=JSON.stringify([placement.assetId,crop,Math.round(rect.w),Math.round(rect.h),theme==='mono']),cache=loader.tileCache||tiles;let tile=cache.get(key);
+  if(!tile){const source=await loader(placement.assetId);if(!source.image)continue;try{tile=photoTile(source.image,crop,rect.w,rect.h);if(theme==='mono')grayscale(tile)}finally{source.release?.()}if(cache.size>160)cache.clear();cache.set(key,tile)}
+  ctx.globalAlpha=motion.alpha;const sw=rect.w*motion.scale,sh=rect.h*motion.scale,r={x:rect.x+(rect.w-sw)/2,y:rect.y+(rect.h-sh)/2,w:sw,h:sh};
+  if(theme==='note')pastedPhoto(ctx,tile,r,crop.shape==='circle'?'none':crop.shape,{tilt:((slot.day*37)%7-3)*.011,tape:slot.day%6===3});
+  else if(theme==='seasons')pastedPhoto(ctx,tile,r,crop.shape,{border:.045,shadow:.3});
+  else if(theme==='instant'){const {card}=instantCard(l,slot),k=motion.scale,c={x:card.x+card.w*(1-k)/2,y:card.y+card.h*(1-k)/2,w:card.w*k,h:card.h*k},tilt=((slot.day*53)%5-2)*.018;ctx.save();ctx.translate(c.x+c.w/2,c.y+c.h/2);ctx.rotate(tilt);ctx.shadowColor='rgba(60,35,10,.32)';ctx.shadowBlur=c.w*.07;ctx.shadowOffsetY=c.w*.03;ctx.fillStyle='#fdfbf6';ctx.fillRect(-c.w/2,-c.h/2,c.w,c.h);ctx.shadowColor='transparent';ctx.drawImage(tile,-c.w/2+c.w*.07,-c.h/2+c.w*.07,c.w*.86,c.w*.86);if(p.dates){ctx.fillStyle='#5b4c40';ctx.textAlign='center';ctx.font=`italic 400 ${c.w*.13}px SoFarSerif,Georgia,serif`;ctx.fillText(`${p.month}.${String(slot.day).padStart(2,'0')}`,0,-c.h/2+c.w*.93+(c.h-c.w*.93)*.62)}ctx.restore()}
+  else if(theme==='cover'||theme==='mono'){ctx.drawImage(tile,r.x,r.y,r.w,r.h)}
+  else ctx.drawImage(tile,r.x,r.y,r.w,r.h);
+  ctx.globalAlpha=1}
  ctx.restore();return l}
 let renderQueue=Promise.resolve();
 export function drawScene(p,canvas,time=Infinity,loader=loadMedia){const job=renderQueue.then(()=>drawSceneUnqueued(p,canvas,time,loader));renderQueue=job.catch(()=>{});return job}
