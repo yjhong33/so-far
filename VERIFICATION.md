@@ -1,3 +1,14 @@
+# Current verification — Plain background color (2026-12-22)
+
+User request: the plain (단색) background must be changeable too.
+- Choosing 단색 (home 배경 꾸미기 or the editor's background sheet) shows a 배경 색 row: deep blue (the original), charcoal, forest, wine, cream, blush, sky, and a custom color. One row; the sheet fits 375×667.
+- The plain color is shown at full brightness (brightness slider still available); the 단색 thumbnail follows the color.
+- A light color switches white calendar text to charcoal; a dark color or leaving plain in the same visit puts it back. A text color the user picks is left alone.
+- Stored as optional `plainColor` on the project (and in the month look with `textColor`). Projects and backups without it keep `#263c4b`; no schema change.
+- Tests: new `tests/plain-color.cjs` (row only for plain, 7 swatches + custom, one row and fits, preview/home card pixel colors, auto text color and its undo, saved look, cancel keeps the saved look).
+- NOT RUN: physical iPhone (native color picker for the custom swatch).
+- Cache: `sofar-shell-20261222-plain-color`.
+
 # Current verification — Smoother, iOS-style intro pages; softer home background label (2026-12-22)
 
 User request: the intro animation looked choppy; check the frames and make it smooth and iPhone-like. Also a softer label than "배경".

@@ -35,11 +35,14 @@ export function photoTile(image,original,w,h){
 }
 // Fill + scenery or photo background. Exports cache this as one output-sized layer so a large
 // original is not redrawn every video frame (heavy on iPhone).
-async function paintBackground(ctx,p,W,H,loader){ctx.fillStyle='#263c4b';ctx.fillRect(0,0,W,H);
+async function paintBackground(ctx,p,W,H,loader){ctx.fillStyle=plainInk(p);ctx.fillRect(0,0,W,H);
  if(!p.background&&p.defaultBackground!=='plain'){const image=await defaultScenery(p),s=Math.max(W/image.naturalWidth,H/image.naturalHeight)*Math.max(1,Math.min(5,Number(p.backgroundCrop?.zoom)||1));ctx.drawImage(image,(W-image.naturalWidth*s)/2+(p.backgroundCrop?.x||0)*(image.naturalWidth*s-W)/2,(H-image.naturalHeight*s)/2+(p.backgroundCrop?.y||0)*(image.naturalHeight*s-H)/2,image.naturalWidth*s,image.naturalHeight*s)}
  if(p.background){const bg=await loader(p.background);let image=bg.image;if(bg.video)image=bg.video;const sw=image.videoWidth||image.naturalWidth||image.width,sh=image.videoHeight||image.naturalHeight||image.height,s=Math.max(W/sw,H/sh)*Math.max(1,Math.min(5,Number(p.backgroundCrop?.zoom)||1));ctx.drawImage(image,(W-sw*s)/2+(p.backgroundCrop?.x||0)*(sw*s-W)/2,(H-sh*s)/2+(p.backgroundCrop?.y||0)*(sh*s-H)/2,sw*s,sh*s)}
 }
 // Calendar text color (title, weekdays, dates). Projects without textColor keep the original white.
+/** Plain background color; projects without plainColor keep the original deep blue. */
+export const PLAIN_DEFAULT='#263c4b';
+export function plainInk(p){return /^#[0-9a-f]{6}$/i.test(p?.plainColor||'')?p.plainColor:PLAIN_DEFAULT}
 export function textInk(p){return /^#[0-9a-f]{6}$/i.test(p?.textColor||'')?p.textColor:'#ffffff'}
 function isDarkInk(hex){const n=parseInt(hex.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return .2126*r+.7152*g+.0722*b<110}
 async function drawSceneUnqueued(p,canvas,time=Infinity,loader=loadMedia){const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height,l=geometry(p,W,H);ctx.imageSmoothingQuality='high';ctx.clearRect(0,0,W,H);
