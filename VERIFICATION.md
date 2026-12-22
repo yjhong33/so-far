@@ -1,3 +1,13 @@
+# Current verification — Portrait theme cards, 크리스마스 theme, credit (2026-12-23)
+
+User feedback: the landscape previews with few photos looked worse than before; go back to portrait cards like the editor renders (the user circled 커버, 필름, 인스턴트, 모노, 모눈 노트, 계절 at 9:16), add a Christmas edition (snowman welcome, can be one theme), and credit only 「Yongju Hong」.
+- 테마 sheet: eight portrait 9:16 cards in a 4 + 4 grid (the large preview is gone). Each card is the example calendar (bundled sample photos only) with most days filled; each theme leaves a different handful of days empty. 커버's card keeps the breakfast sample as its hero photo.
+- New theme 크리스마스 / Christmas: cranberry paper, cream ink, soft snow, a string of colored lights along the top, a snowman on a snowbank in the bottom-right corner (under the photos), white-framed photos with a slight tilt, single-letter weekdays; gold 「MERRY CHRISTMAS」 under the month name in December (the year in other months; at the left of the title line in landscape). Works in every month and ratio, in saved photos and videos (same renderer). Home 테마 glyph has its own colors.
+- English name of 모눈 노트 is now 「Notebook」 (「Graph Note」 was cut off at 320 wide).
+- Settings credit: 「만든 사람 Yongju Hong」 / 「Made by Yongju Hong」.
+- Checked in Chromium: all eight themes at 9:16, 4:5 and 3:2; sheet fits 375×667 (Korean) and 320×568 (English) without scrolling; npm test; browser tests. NOT RUN: physical iPhone.
+- Cache: `sofar-shell-20261223-theme-christmas`.
+
 # Current verification — 테마 sheet previews and credit name (2026-12-23)
 
 User feedback: the theme previews were almost full of photos in the same places (unpleasant to look at); make them landscape with about 12 photos spread out, on different days per theme, and give 커버 a hero photo other than the December scenery so the theme shows what it is for. Also the credit should read LAYMOND / YONGJU HONG in English.
