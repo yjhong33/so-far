@@ -1,9 +1,9 @@
 // The look chosen on the home screen for a month before any photo is added (background, its framing, brightness,
-// the plain color and the text color that goes with it).
+// the plain color and the text color that goes with it, and the theme).
 // Kept per month in localStorage; a background photo itself is an asset in IndexedDB owned by `home-YYYY-M`.
 // A calendar made for that month starts with this look.
 const KEY='lookback.monthLook';
-export const LOOK_FIELDS=['defaultBackground','background','backgroundCrop','dim','plainColor','textColor'];const FIELDS=LOOK_FIELDS;
+export const LOOK_FIELDS=['defaultBackground','background','backgroundCrop','dim','plainColor','textColor','theme'];const FIELDS=LOOK_FIELDS;
 function all(){try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');return v&&typeof v==='object'?v:{}}catch{return {}}}
 export const monthLookKey=(year,month)=>`${year}-${month}`;
 export const monthLookOwner=(year,month)=>`home-${year}-${month}`;

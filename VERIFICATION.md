@@ -1,3 +1,24 @@
+# Current verification — Seven calendar themes, 테마 in the editor, pre-release UI review (2026-12-23)
+
+User request: more themes than 모눈 노트 (film, instant, black-and-white, seasonal, a magazine-style hero photo over the calendar), working for every month, chosen from a theme browser; then a full pre-release review of every screen in Korean and English with captures, and fix what is found.
+- Themes (`src/themes.js`): 기본 · 커버 · 필름 · 인스턴트 · 모눈 노트 · 모노 · 계절 (English: Classic, Cover, Film, Instant, Graph Note, Mono, Seasons). 커버 puts the month's scenery or photo background in a hero band with the month name over it and the calendar on paper below; 필름 draws film strips with sprocket holes and frame numbers; 인스턴트 pastes square white-bordered prints on kraft; 모노 turns the photos black and white (pixel conversion, since iOS 16 has no canvas filter) with a plain headline; 계절 picks colors and a motif from the month (winter snow, spring petals, summer sun, autumn leaves). Every theme works for all 12 months and all four ratios, in saved photos and videos (same renderer). The old big 「12」 and 「DECEMBER」 mockup styles were not used.
+- Choosing: home 테마 button (with 배경 on the month line, one-time hint) and a new 테마 tool in the editor toolbar (6 tools). The sheet shows each theme drawn with the built-in sample photos (never the user's), 4 + 3 grid. 적용 keeps it; 취소 keeps nothing; 기본 clears the look. Editor taps still land on the right day in 커버 (geometry shared with the renderer).
+- Review fixes found in the captures (375×667, 393×852, 320×568; Korean and English): the first-time hint covered the English home title → now sits below the buttons, shorter English copy; English toolbar labels ran together (「Add Photos」, 「Background」) → 「Add」 and label-width columns; English month line pushed the buttons out of the gear column at 320 → it shrinks; English editor title wrapped to two lines at 320 → one line; 테마 sheet help text was cut at 320×568 → 4-column grid; Settings 「언어」 wrapped at 320; licenses page 1 at 320 showed only the intro sentence → each license is two lines; dark pages (필름) got a hairline edge. Copy: 캘린더 → 달력 everywhere for one word; Instagram/Reels names removed from ratio hints and the video toast (trademarks); intro page 3 mentions 테마.
+- Compatibility: `theme` is optional; projects, month looks and `sofar-backup` files without it (or with an unknown id) render as 기본.
+- Checked: npm test (51), full browser suite incl. new `tests/home-theme.cjs` and `tests/editor-theme.cjs`, captures of every screen and sheet in both languages. NOT RUN: physical iPhone, Safari/WebKit.
+- Cache: `sofar-shell-20261223-themes-review`.
+
+# Current verification — Home 배경 · 테마 pair and the 모눈 노트 theme (2026-12-22, candidate for 1.1)
+
+User request: a 테마 button next to the 배경 thumbnail, with a way to tell the two apart (option B of three mockups: different shapes + a one-time bubble).
+- Home: 배경 (round thumbnail of the month's background) and 테마 (a tiny calendar card) share one quiet pill on the month line; each target is 44×48; the 테마 button sits in the settings gear's column. On the first visit a bubble 「배경 · 테마를 바꿀 수 있어요」 points at them, never blocks taps, leaves after ~5 s or the first touch, and is not shown again (`lookback.coach.look`).
+- 테마 sheet: 기본 / 모눈 노트 drawn with the built-in sample photos (never the user's), 적용 keeps the theme for that month (month look field `theme`), redraws the home card and is carried to a new calendar for that month; 취소 keeps nothing; 기본 with the default look clears the month look. A theme sets the look that suits it (모눈 노트: paper #f5f2ea, navy ink, no dimming); the 배경 button can still change the background afterwards.
+- 모눈 노트 rendering: graph-paper lines on the paper background, italic serif month name, single-letter weekdays, small dates at each photo's top-left, photos pasted with a white border (square/rounded shapes), soft shadow, a slight tilt and tape on some days. Works in 9:16, 4:5 and the 3:2 home card, with circle shapes, and in saved photos and videos (same renderer).
+- Compatibility: `theme` is optional; existing projects, month looks and `sofar-backup` files without it (or with an unknown id) render exactly as before (basic).
+- Not in this change: choosing a theme inside the editor for an existing calendar; paid themes / purchases.
+- Checked: npm test (unit `tests/themes.test.mjs`), new browser test `tests/home-theme.cjs`, full browser suite. NOT RUN: physical iPhone.
+- Cache: `sofar-shell-20261222-theme-note`.
+
 # Current verification — Home background button: thumbnail only (2026-12-22)
 
 User feedback (iPhone screenshot): the 배경 꾸미기 chip stood out (label size and position differed from the month line).

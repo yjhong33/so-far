@@ -3,7 +3,7 @@ import {tr,isKo,LANG,LOCALE} from './i18n.js';import {icon} from './icons.js';
 export function mountScreenPages(root){
  const disposers=[];
  for(const container of root.querySelectorAll('.scroll:not(.collection-screen),.sheet-content')){
-  if(container.closest('.sheet-crop,.sheet-background,.sheet-photo-viewer,.sheet-save-settings,.sheet-save-result,.sheet-share-ready'))continue;
+  if(container.closest('.sheet-crop,.sheet-theme,.sheet-background,.sheet-photo-viewer,.sheet-save-settings,.sheet-save-result,.sheet-share-ready'))continue;
   const nodes=[...container.children];if(!nodes.length)continue;
   let body=null,nav=null,pages=[nodes],index=0;
   const paint=()=>{nodes.forEach(n=>n.hidden=!pages[index]?.includes(n));nav.hidden=pages.length<=1;nav.querySelector('span').textContent=`${index+1} / ${pages.length}`;nav.firstElementChild.disabled=index===0;nav.lastElementChild.disabled=index===pages.length-1};
