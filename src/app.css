@@ -965,3 +965,6 @@ body.ghost-flying .daypick-cursor{opacity:0;transition:none}
 .intro-sort .sort-stack span{opacity:0;transition:opacity .3s ease}
 .intro-sort.tiles-ready .sort-stack span{opacity:1}
 .intro-story .intro-main{will-change:auto}
+/* A quick repaint should not flash the loading text; it only shows when loading really takes a while */
+.canvas-stage>.muted{animation:stage-wait .25s .9s both}
+@keyframes stage-wait{from{opacity:0}to{opacity:1}}
