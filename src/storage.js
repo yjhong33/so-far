@@ -11,3 +11,5 @@ export async function exportBackup(projects,{cancelled=()=>false}={}){const ids=
 export function restoreAll(assets,projects){return tx(['projects','assets'],'readwrite',t=>{for(const a of assets)t.objectStore('assets').put(a);for(const p of projects)t.objectStore('projects').put(p)})}
 
 export function saveMonthlyImport(assets,projects){return tx(['projects','assets'],'readwrite',t=>{for(const a of assets)t.objectStore('assets').put(a);for(const p of projects)t.objectStore('projects').put(p)})}
+export function saveAssets(assets){return tx(['assets'],'readwrite',t=>{for(const a of assets)t.objectStore('assets').put(a)})}
+export const deleteAsset=id=>tx(['assets'],'readwrite',t=>t.objectStore('assets').delete(id));
