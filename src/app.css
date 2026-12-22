@@ -992,3 +992,28 @@ body.ghost-flying .daypick-cursor{opacity:0;transition:none}
 .lang-switch{isolation:isolate}
 .settings-page .lang-row{padding:0}
 @media(max-height:720px){.settings-page .settings-group{padding:0 14px}.settings-page h2{margin:10px 4px 4px}.settings-page .settings-footnote{margin:4px 4px}.settings-page .lang-group{margin-top:6px}}
+/* Home: 배경 · 테마 pair in one quiet pill. Background = round swatch of the month's background; theme = a tiny calendar card.
+   Each button keeps a 48px target; the pill itself is drawn 40px tall behind them. */
+.look-pill{position:relative;display:flex;align-items:center;flex-shrink:0;margin:0 -12px 0 0;padding:0 2px}
+.look-pill:before{content:'';position:absolute;inset:4px 0;border-radius:999px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);pointer-events:none}
+.look-pill .month-bg-button,.month-theme-button{position:relative;display:flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:48px;min-height:48px;padding:0;margin:0;background:none;border-radius:50%}
+.month-theme-button:hover{background:none}
+.look-sep{position:relative;width:1px;height:16px;background:rgba(255,255,255,.14);flex-shrink:0}
+.theme-glyph{width:19px;height:23px;border-radius:5px;opacity:.82;background:#d9dde2;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:5px 1fr 1fr;gap:2px;padding:3px;box-sizing:border-box;box-shadow:0 0 0 1px rgba(255,255,255,.16);transition:opacity .2s ease,transform .2s cubic-bezier(.32,.72,0,1)}
+.theme-glyph b{grid-column:1/3;background:#55606d;border-radius:1px}.theme-glyph i{background:#8a97a8;border-radius:1px}
+.theme-glyph[data-theme=note]{background:#f5f2ea}.theme-glyph[data-theme=note] b{background:#1f3550}.theme-glyph[data-theme=note] i{background:#b9c4d1;box-shadow:0 0 0 1px #fff}
+.month-theme-button:active .theme-glyph{transform:scale(.9);opacity:1}
+@media(hover:hover){.month-theme-button:hover .theme-glyph{opacity:1}}
+.look-coach{position:absolute;right:2px;bottom:calc(100% + 2px);z-index:3;background:#f3f1ec;color:#15181d;font-size:12px;font-weight:600;line-height:1.2;padding:7px 10px;border-radius:9px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.35);pointer-events:none;animation:coach-in .32s cubic-bezier(.32,.72,0,1) .4s both}
+.look-coach:after{content:'';position:absolute;right:38px;bottom:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#f3f1ec}
+.look-coach.leaving{animation:coach-out .24s ease both}
+@keyframes coach-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}@keyframes coach-out{to{opacity:0;transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.look-coach,.look-coach.leaving{animation:none}}
+/* Theme sheet */
+.theme-options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 12px}
+.theme-options button{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:6px;border:1.5px solid transparent;border-radius:14px;background:var(--elevated)}
+.theme-options button[aria-checked=true]{border-color:var(--accent)}
+.theme-thumb{display:block;aspect-ratio:4/5;border-radius:9px;overflow:hidden;background:#101214}
+.theme-thumb canvas{display:block;width:100%;height:100%}
+.theme-name{font-size:.875rem;font-weight:500;text-align:center;padding-bottom:2px}
+.theme-help{font-size:.75rem;color:var(--muted);line-height:1.6;margin:0}

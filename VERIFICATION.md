@@ -1,3 +1,14 @@
+# Current verification — Home 배경 · 테마 pair and the 모눈 노트 theme (2026-12-22, candidate for 1.1)
+
+User request: a 테마 button next to the 배경 thumbnail, with a way to tell the two apart (option B of three mockups: different shapes + a one-time bubble).
+- Home: 배경 (round thumbnail of the month's background) and 테마 (a tiny calendar card) share one quiet pill on the month line; each target is 44×48; the 테마 button sits in the settings gear's column. On the first visit a bubble 「배경 · 테마를 바꿀 수 있어요」 points at them, never blocks taps, leaves after ~5 s or the first touch, and is not shown again (`lookback.coach.look`).
+- 테마 sheet: 기본 / 모눈 노트 drawn with the built-in sample photos (never the user's), 적용 keeps the theme for that month (month look field `theme`), redraws the home card and is carried to a new calendar for that month; 취소 keeps nothing; 기본 with the default look clears the month look. A theme sets the look that suits it (모눈 노트: paper #f5f2ea, navy ink, no dimming); the 배경 button can still change the background afterwards.
+- 모눈 노트 rendering: graph-paper lines on the paper background, italic serif month name, single-letter weekdays, small dates at each photo's top-left, photos pasted with a white border (square/rounded shapes), soft shadow, a slight tilt and tape on some days. Works in 9:16, 4:5 and the 3:2 home card, with circle shapes, and in saved photos and videos (same renderer).
+- Compatibility: `theme` is optional; existing projects, month looks and `sofar-backup` files without it (or with an unknown id) render exactly as before (basic).
+- Not in this change: choosing a theme inside the editor for an existing calendar; paid themes / purchases.
+- Checked: npm test (unit `tests/themes.test.mjs`), new browser test `tests/home-theme.cjs`, full browser suite. NOT RUN: physical iPhone.
+- Cache: `sofar-shell-20261222-theme-note`.
+
 # Current verification — Home background button: thumbnail only (2026-12-22)
 
 User feedback (iPhone screenshot): the 배경 꾸미기 chip stood out (label size and position differed from the month line).
