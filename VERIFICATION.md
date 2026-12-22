@@ -1,3 +1,14 @@
+# Current verification — Home: change the month's background before adding photos (2026-12-22)
+
+User request: on the screen where the month is chosen, add a way to change only the background, so the background comes first and the photos fill it afterwards.
+- Home: a 배경 button on the month line (right of "2026년 12월 · 이번 달", ≥48px, label "12월 배경 바꾸기"). It opens the same background sheet as the editor (이번 달 풍경 / 단색 / 사진 선택, drag and pinch, brightness) for the selected month, with no calendar needed.
+- 적용 keeps the look for that month only (localStorage `lookback.monthLook`, per year-month; a chosen photo is an asset in IndexedDB owned by `home-YYYY-M`; no schema change), redraws the home card, and shows a short toast. Choosing the defaults again clears the entry.
+- A calendar made for that month (day picker from home, or photos added on the web) starts with the look; the day picker preview shows it too. Existing calendars are not changed.
+- Cleanup: a photo chosen and then cancelled, or replaced, is removed unless a calendar uses it; deleting a calendar keeps the photo the month's look still uses. If a look's photo is missing, the home card falls back to the month's scenery.
+- Tests: `tests/home-background.cjs` (new) checks the button position and label, one-screen home, plain background saved and redrawn, per-month scope, cancel removes the photo, photo look carried into a new calendar from the day picker, and the photo kept after that calendar is deleted.
+- NOT RUN: physical iPhone (photo picker for the background file input inside the app shell).
+- Cache: `sofar-shell-20261222-month-background`.
+
 # Current verification — Day picker: larger photos, one-line heading, rolling date, grid switch scrolls away (2026-12-22)
 
 User feedback (real iPhone): the photo cards in the day picker were small; keep the 넘겨 보기 / 모아 보기 buttons where they are, tighten the spacing, enlarge the photos without hiding the scrub bubble, drop the "사진 N장 · …" line (the count is already under the card), make the date change roll only the digits and then the weekday in both views, and in the grid let the view switch scroll away for more room.

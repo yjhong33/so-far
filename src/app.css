@@ -935,3 +935,8 @@ body.ghost-flying .daypick-cursor{opacity:0;transition:none}
 .daypick-day:not(.flow) .daypick-day-head{position:sticky;top:0;z-index:3;margin:0 -16px 0;background:var(--bg)}
 .daypick-day:not(.flow) .daypick-day-head::after{content:"";position:absolute;left:0;right:0;top:100%;height:8px;background:linear-gradient(var(--bg),transparent);pointer-events:none}
 .daypick-day:not(.flow) .daypick-grid{padding-top:8px}
+/* Home: month label on the left, the month's background button on the right */
+.month-home-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.month-bg-button{display:flex;align-items:center;gap:8px;flex-shrink:0;width:auto;min-height:48px;margin:0 -8px 0 0;padding:0 8px;background:none;color:var(--text);font-size:14px;font-weight:500}
+.month-bg-button:hover{background:none}
+.month-bg-button svg{width:20px;height:20px;padding:6px;box-sizing:content-box;border-radius:50%;background:var(--surface)}
