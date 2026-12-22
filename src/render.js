@@ -76,6 +76,11 @@ export async function createExportSession(p,{cancelled=()=>false}={}){
  let layer=null,staticBackground=!p.background;
  if(p.background){const bg=await loader(p.background);staticBackground=!bg.video}
  loader.backgroundLayer=(W,H)=>layer&&layer.width===W&&layer.height===H?layer:null;
- return {render:async(canvas,time=Infinity)=>{check();if(staticBackground&&!loader.backgroundLayer(canvas.width,canvas.height)){const next=document.createElement('canvas');next.width=canvas.width;next.height=canvas.height;const c=next.getContext('2d');c.imageSmoothingQuality='high';await paintBackground(c,p,next.width,next.height,loader);check();layer=next;background?.release();background=null}return drawScene(p,canvas,time,loader)},close:()=>{closed=true;background?.release();background=null;layer=null;cache.clear()}};
+ return {render:async(canvas,time=Infinity)=>{check();if(staticBackground&&!loader.backgroundLayer(canvas.width,canvas.height)){const next=document.createElement('canvas');next.width=canvas.width;next.height=canvas.height;const c=next.getContext('2d');c.imageSmoothingQuality='high';await paintBackground(c,p,next.width,next.height,loader);check();layer=next;background?.release();background=null}await drawScene(p,canvas,time,loader);drawBrandMark(canvas,p)},close:()=>{closed=true;background?.release();background=null;layer=null;cache.clear()}};
 }
+/** Saved photos and videos carry a small Lookback wordmark in the bottom-right corner (brand / word of mouth). Not drawn in the editor preview. */
+export function drawBrandMark(canvas,p){const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height,size=Math.max(12,Math.round(Math.min(W,H)*.03)),pad=Math.round(size*.95);
+ ctx.save();ctx.font=`500 ${size}px SoFarSerif, Georgia, serif`;ctx.textAlign='right';ctx.textBaseline='alphabetic';ctx.globalAlpha=.62;ctx.fillStyle=textInk(p);
+ const dark=textInk(p).toLowerCase()!=='#ffffff'&&parseInt(textInk(p).slice(1,3),16)<128;ctx.shadowColor=dark?'rgba(255,255,255,.35)':'rgba(0,0,0,.45)';ctx.shadowBlur=size*.35;
+ ctx.fillText('Lookback',W-pad,H-pad);ctx.restore()}
 export async function renderExportImage(p,width,height,options){const session=await createExportSession(p,options);try{const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;await session.render(canvas);return canvas}finally{session.close()}}
