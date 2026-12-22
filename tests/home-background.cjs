@@ -19,7 +19,7 @@ const src=fs.readFileSync(__dirname+'/day-picker.cjs','utf8');const mock=eval('(
  // the button: on the month line, right side, ≥48 tall, names the month
  const btn=p.locator('.month-bg-button');const bb=await btn.boundingBox(),lb=await p.locator('.month-selection-label').boundingBox();
  assert.ok(bb.height>=48&&bb.x>lb.x+lb.width&&Math.abs((bb.y+bb.height/2)-(lb.y+lb.height/2))<2,'배경 button on the month line, to the right');
- assert.equal(await btn.getAttribute('aria-label'),`${month}월 배경 바꾸기`);
+ assert.equal(await btn.getAttribute('aria-label'),`${month}월 배경 꾸미기`);
  assert.equal(await p.evaluate(()=>{const m=document.querySelector('main');return m.scrollHeight-m.clientHeight}),0,'home still fits one screen');
  // plain background
  const before=await cardPixel();await btn.click();await p.locator('#background-preview canvas').waitFor();

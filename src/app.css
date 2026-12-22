@@ -940,3 +940,18 @@ body.ghost-flying .daypick-cursor{opacity:0;transition:none}
 .month-bg-button{display:flex;align-items:center;gap:8px;flex-shrink:0;width:auto;min-height:48px;margin:0 -8px 0 0;padding:0 8px;background:none;color:var(--text);font-size:14px;font-weight:500}
 .month-bg-button:hover{background:none}
 .month-bg-button svg{width:20px;height:20px;padding:6px;box-sizing:content-box;border-radius:50%;background:var(--surface)}
+/* Intro motion: a pre-blurred backdrop (no live full-screen blur), iOS spring curves, and the art waits for its first frame */
+.intro-story::before{inset:0;background:#28303f url('/intro-bg.webp') center/cover;filter:none}
+.intro-story .intro-main{will-change:transform,opacity}
+.intro-story .intro-main.paging{pointer-events:none}
+.intro-story .intro-copy h1{animation:intro-rise .7s cubic-bezier(.32,.72,0,1) both}
+.intro-story .intro-copy p{animation:intro-rise .7s .06s cubic-bezier(.32,.72,0,1) both}
+.intro-story .intro-wide-calendar{animation:intro-wide-in .9s .1s cubic-bezier(.32,.72,0,1) both}
+.intro-story .intro-stamp-card.first{animation:intro-card-left .85s .1s cubic-bezier(.32,.72,0,1) both}
+.intro-story .intro-stamp-card.second{animation:intro-card-right .85s .18s cubic-bezier(.32,.72,0,1) both}
+.intro-story .intro-reels{animation:intro-reel-in .85s .1s cubic-bezier(.32,.72,0,1) both}
+.intro-story .intro-art:not(.ready) *{animation-play-state:paused!important}
+.intro-story .intro-pagination span{transition:opacity .35s cubic-bezier(.32,.72,0,1)}
+@keyframes intro-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes intro-wide-in{from{opacity:0;transform:translateY(36px) rotate(-8deg) scale(.92)}to{opacity:1;transform:rotate(-5deg)}}
+.intro-story .intro-main.paged .intro-copy h1,.intro-story .intro-main.paged .intro-copy p{animation:none}
