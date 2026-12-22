@@ -1,3 +1,11 @@
+# Current verification — 「불러오는 중…」 flash after 달력에 넣기 (2026-12-22)
+
+Found while recording the promo videos: after picking all 31 days and tapping 달력에 넣기, the editor showed 「불러오는 중…」 for a moment between the preview flight and the painted calendar.
+- Cause: the flying preview faded out after at most 0.9 s, but painting the editor's calendar with many photos took longer, so the empty stage showed through.
+- Fix: the flown preview now stays in the editor (as a still copy) until the real calendar is painted, however long the photos take; a re-render of the editor keeps the current calendar instead of clearing it; the loading text itself only fades in after 0.9 s, so short repaints never flash it.
+- New test `tests/studio-no-flash.cjs` (image decoding delayed 3 s, all days picked): fails on the previous build (「불러오는 중…」 visible for ~1,400 frames), passes now. NOT RUN: physical iPhone.
+- Cache: `sofar-shell-20261222-studio-hold`.
+
 # Current verification — Intro page 2 tiles blank on iPhone (2026-12-22)
 
 User report (iPhone screenshot): on intro page 2 the three date stacks showed empty dark squares while the calendar below had its photos.
