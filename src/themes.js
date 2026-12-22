@@ -3,11 +3,13 @@ import {monthlyBackground,monthlyDim} from './backgrounds.js';
 // (background, text color, brightness); the 배경 button can still change the background afterwards
 // (in 커버 the background is the cover photo).
 // Stored as the optional project/month-look field `theme`. Projects and backups without it, or with an unknown id, are 'basic'.
-export const THEMES=['basic','cover','film','instant','note','mono','seasons'];
-export const THEME_NAMES={basic:'기본',cover:'커버',film:'필름',instant:'인스턴트',note:'모눈 노트',mono:'모노',seasons:'계절'};
+export const THEMES=['basic','cover','film','instant','note','mono','seasons','christmas'];
+export const THEME_NAMES={basic:'기본',cover:'커버',film:'필름',instant:'인스턴트',note:'모눈 노트',mono:'모노',seasons:'계절',christmas:'크리스마스'};
 export const NOTE_PAPER='#f5f2ea',NOTE_INK='#1f3550';
 export const COVER_PAPER='#f7f5f0';
 export const FILM_ACCENT='#ff8a3d';
+// 크리스마스 (with a snowman): cranberry paper, cream ink, gold accents; 「MERRY CHRISTMAS」 only in December.
+export const XMAS={paper:'#7d1b26',ink:'#fbf3e4',gold:'#e5b95c'};
 // 계절: one palette per season so every month gets its own (12–2 winter, 3–5 spring, 6–8 summer, 9–11 autumn).
 export const SEASONS={winter:{paper:'#1f3b33',ink:'#f6f1e7',accent:'#d9b45a',motif:'snow'},spring:{paper:'#f6e7e4',ink:'#6b3b44',accent:'#e9a3b0',motif:'petal'},summer:{paper:'#e4f0f1',ink:'#1d4f5c',accent:'#f2c14e',motif:'sun'},autumn:{paper:'#f1e4d0',ink:'#5a3a1e',accent:'#c8642f',motif:'leaf'}};
 export function seasonOf(month){return month===12||month<=2?'winter':month<=5?'spring':month<=8?'summer':'autumn'}
@@ -17,6 +19,7 @@ const LOOKS={
  instant:()=>({plainColor:'#c6a277',textColor:'#fffaf0'}),
  mono:()=>({plainColor:'#efede8',textColor:'#161616'}),
  seasons:p=>{const s=SEASONS[seasonOf(p.month)];return {plainColor:s.paper,textColor:s.ink}},
+ christmas:()=>({plainColor:XMAS.paper,textColor:XMAS.ink}),
 };
 export function themeOf(p){return THEMES.includes(p?.theme)?p.theme:'basic'}
 /** Sets the theme and the look that goes with it on a project or month-look draft. A photo background is kept for 기본 and 커버. */

@@ -1,7 +1,7 @@
 import {tr,isKo,LANG,LOCALE} from './i18n.js';import {defaultBackgroundURL} from './backgrounds.js';
 import {getAsset} from './storage.js';
 import {geometry,months,fullMonths,calendarCrop,cropRatio,clampCrop,appearance} from './core.js';
-import {themeOf,SEASONS,seasonOf,FILM_ACCENT,COVER_PAPER} from './themes.js';
+import {themeOf,SEASONS,seasonOf,FILM_ACCENT,COVER_PAPER,XMAS} from './themes.js';
 const defaultImages=new Map();
 export async function defaultScenery(p){const path=defaultBackgroundURL(p);if(!defaultImages.has(path))defaultImages.set(path,(async()=>{const response=await fetch(path);if(!response.ok)throw Error(tr('기본 배경을 읽지 못했습니다. 새로고침 후 다시 시도해 주세요.'));return imageBlob(await response.blob())})().catch(error=>{defaultImages.delete(path);throw error}));return defaultImages.get(path)}
 const media=new Map(),urls=new Map(),tiles=new Map();
@@ -78,12 +78,31 @@ function filmBand(l,row){const y=l.titleH+l.gap+l.weekdayH+l.gridGap+row*l.rowH;
 function filmFrame(l,slot){const band=filmBand(l,slot.row),fw=Math.min(.86*l.cell,band.h*.6*(l.landscape?4/3:1)),fh=l.landscape?fw*.75:fw;return {x:l.x0+slot.col*l.cell+(l.cell-fw)/2,y:band.y+band.h*.2,w:fw,h:fh}}
 function photoRect(theme,l,slot){if(theme==='instant')return instantCard(l,slot).photo;if(theme==='film')return filmFrame(l,slot);return {x:slot.x,y:slot.y,w:slot.w,h:slot.h}}
 function themeCrop(theme,crop){if(theme==='instant')return {...crop,shape:'square',ratio:'1:1'};if(theme==='film')return {...crop,shape:'square'};return crop}
+// 크리스마스: soft snow, a string of lights along the top and a snowman on a snowbank in the bottom-right corner
+// (drawn under the photos, so a six-week month simply covers part of it).
+function christmasDecor(ctx,W,H,p){const m=Math.min(W,H),r=rng(p.month*104729+(p.year||0)),n=Math.round(30*Math.max(W,H)/m);ctx.save();
+ const v=ctx.createRadialGradient(W/2,H*.42,m*.2,W/2,H*.5,Math.max(W,H)*.75);v.addColorStop(0,'rgba(255,255,255,0)');v.addColorStop(1,'rgba(40,0,8,.35)');ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
+ for(let i=0;i<n;i++){const x=r()*W,y=r()*H,z=.5+r()*.9;ctx.globalAlpha=.18+r()*.42;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(x,y,m*.004*z,0,Math.PI*2);ctx.fill()}
+ ctx.globalAlpha=1;
+ // lights
+ const y0=m*.028,amp=m*.022,bulbs=Math.round(W/(m*.075)),colors=['#ff5a5f','#ffd166','#7bd389','#8ecdf5','#ffffff'];ctx.strokeStyle='rgba(20,10,10,.55)';ctx.lineWidth=Math.max(1,m*.003);ctx.beginPath();for(let k=0;k<=60;k++){const x=k/60*W,y=y0+Math.abs(Math.sin(k/60*Math.PI*bulbs/2))*amp;k?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();
+ for(let k=0;k<bulbs;k++){const t=(k+.5)/bulbs,x=t*W,y=y0+Math.abs(Math.sin(t*Math.PI*bulbs/2))*amp+m*.012,c=colors[k%colors.length];ctx.save();ctx.shadowColor=c;ctx.shadowBlur=m*.03;ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,m*.0075,m*.011,0,0,Math.PI*2);ctx.fill();ctx.restore();ctx.fillStyle='#2b1a14';ctx.fillRect(x-m*.004,y-m*.016,m*.008,m*.007)}
+ // snowbank and snowman
+ const s=m*(W>H?.075:.1),bx=W-m*.13,by=H-m*.015;ctx.fillStyle='#f7f3ec';ctx.beginPath();ctx.moveTo(W*.55,H);ctx.quadraticCurveTo(W*.78,H-s*1.3,W,H-s*.9);ctx.lineTo(W,H);ctx.closePath();ctx.fill();
+ const ball=(x,y,rad)=>{const g=ctx.createRadialGradient(x-rad*.35,y-rad*.4,rad*.1,x,y,rad);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#d9e1ea');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,rad,0,Math.PI*2);ctx.fill()};
+ const r1=s*.62,r2=s*.46,r3=s*.33,y1=by-s*.95,y2=y1-r1-r2*.75,y3=y2-r2-r3*.7;ctx.save();ctx.shadowColor='rgba(0,0,0,.25)';ctx.shadowBlur=s*.15;ball(bx,y1,r1);ctx.restore();ball(bx,y2,r2);ball(bx,y3,r3);
+ ctx.strokeStyle='#5a3a24';ctx.lineWidth=s*.045;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(bx-r2*.9,y2-r2*.1);ctx.lineTo(bx-r2*1.9,y2-r2*.8);ctx.moveTo(bx-r2*1.6,y2-r2*.6);ctx.lineTo(bx-r2*1.75,y2-r2*1.05);ctx.moveTo(bx+r2*.9,y2-r2*.1);ctx.lineTo(bx+r2*1.85,y2-r2*.75);ctx.stroke();
+ ctx.fillStyle='#c62f3a';ctx.beginPath();ctx.roundRect(bx-r3*1.05,y3+r3*.62,r3*2.1,r3*.42,r3*.2);ctx.fill();ctx.fillRect(bx+r3*.35,y3+r3*.8,r3*.42,r3*1.05);
+ ctx.fillStyle='#1d1d1f';[[-.38,-.12],[.38,-.12]].forEach(([dx,dy])=>{ctx.beginPath();ctx.arc(bx+dx*r3,y3+dy*r3,r3*.1,0,Math.PI*2);ctx.fill()});[0,.42,.84].forEach(k=>{ctx.beginPath();ctx.arc(bx,y2-r2*.45+k*r2,r2*.09,0,Math.PI*2);ctx.fill()});
+ ctx.fillStyle='#f08a24';ctx.beginPath();ctx.moveTo(bx,y3+r3*.08);ctx.lineTo(bx+r3*.75,y3+r3*.22);ctx.lineTo(bx,y3+r3*.32);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#1d1d1f';ctx.fillRect(bx-r3*1.05,y3-r3*.92,r3*2.1,r3*.2);ctx.fillRect(bx-r3*.68,y3-r3*1.85,r3*1.36,r3*1.0);ctx.fillStyle='#c62f3a';ctx.fillRect(bx-r3*.68,y3-r3*1.05,r3*1.36,r3*.16);
+ ctx.restore()}
 async function drawSceneUnqueued(p,canvas,time=Infinity,loader=loadMedia){const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height,l=geometry(p,W,H),theme=themeOf(p);ctx.imageSmoothingQuality='high';ctx.clearRect(0,0,W,H);
  const layer=loader.backgroundLayer?.(W,H);if(layer)ctx.drawImage(layer,0,0);else await paintBackground(ctx,p,W,H,loader);
  const paper=!p.background&&p.defaultBackground==='plain';
  if(theme==='cover'){ctx.fillStyle=`rgba(0,0,0,${p.dim})`;ctx.fillRect(0,0,W,l.heroH);const g=ctx.createLinearGradient(0,l.heroH*.45,0,l.heroH);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.42)');ctx.fillStyle=g;ctx.fillRect(0,0,W,l.heroH)}
  else{ctx.fillStyle=`rgba(0,0,0,${p.dim})`;ctx.fillRect(0,0,W,H)}
- if(paper&&theme==='note')gridPaper(ctx,W,H,textInk(p));if(paper&&theme==='instant')kraft(ctx,W,H);if(paper&&theme==='seasons')seasonMotif(ctx,W,H,p);
+ if(paper&&theme==='note')gridPaper(ctx,W,H,textInk(p));if(paper&&theme==='instant')kraft(ctx,W,H);if(paper&&theme==='seasons')seasonMotif(ctx,W,H,p);if(paper&&theme==='christmas')christmasDecor(ctx,W,H,p);
  const ink=textInk(p),darkInk=isDarkInk(ink),fullTitle=p.title===months[p.month-1]?fullMonths[p.month-1]:p.title,custom=p.title!==months[p.month-1],m=Math.min(W,H);
  // 커버: the month name sits on the cover photo, outside the calendar's own transform.
  if(theme==='cover'){ctx.save();ctx.fillStyle='#ffffff';ctx.textAlign='center';ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=m*.02;const big=(W>H?.085:.14)*m;ctx.font=`500 ${big}px SoFarSerif,Georgia,serif`;ctx.fillText(fullTitle,W/2,l.heroH-m*.06);ctx.font=`600 ${big*.17}px SoFarUI,Arial,sans-serif`;ctx.globalAlpha=.9;ctx.fillText(String(p.year).split('').join(' '),W/2,l.heroH-m*.06-big*.95);ctx.restore()}
@@ -91,19 +110,20 @@ async function drawSceneUnqueued(p,canvas,time=Infinity,loader=loadMedia){const 
  function label(text,x,y,shadow=false){ctx.save();if(shadow){ctx.shadowColor=darkInk?'#fff6':'#0008';ctx.shadowBlur=.0018*W;ctx.shadowOffsetY=.0008*W}ctx.fillText(text,x,y);ctx.restore()}
  const gridL=l.x0,gridR=l.x0+7*l.cell,count=Object.keys(p.placements).length;
  if(theme==='note'||theme==='seasons'){ctx.font=`italic 500 ${(l.landscape?.036:.13)*W}px SoFarSerif,Georgia,serif`;label(fullTitle,W/2,l.titleH*.86)}
+ else if(theme==='christmas'){ctx.font=`italic 500 ${(l.landscape?.036:.125)*W}px SoFarSerif,Georgia,serif`;label(fullTitle,W/2,l.titleH*.9);ctx.save();ctx.fillStyle=XMAS.gold;ctx.font=`600 ${(l.landscape?.011:.026)*W}px SoFarUI,Arial,sans-serif`;const sub=(p.month===12?'MERRY CHRISTMAS':String(p.year)).split('').join(String.fromCharCode(8202));if(l.landscape){ctx.textAlign='left';ctx.fillText(sub,gridL,l.titleH*.9)}else ctx.fillText(sub,W/2,l.titleH*.9+.046*W);ctx.restore()}
  else if(theme==='film'){const t=custom?p.title.toUpperCase():`${months[p.month-1].toUpperCase()} '${String(p.year).slice(-2)}`;ctx.fillStyle=FILM_ACCENT;ctx.textAlign='left';ctx.font=`700 ${(l.landscape?.03:.085)*W}px ${MONO_FONT}`;ctx.fillText(t,gridL,l.titleH*.78);ctx.fillStyle=ink;ctx.globalAlpha=.7;ctx.textAlign='right';ctx.font=`400 ${(l.landscape?.013:.024)*W}px ${MONO_FONT}`;if(!l.landscape)ctx.fillText('LOOKBACK 400',gridR,l.titleH*.5);ctx.fillText(`${count} / ${l.slots.length} FRAMES`,gridR,l.titleH*.78);ctx.globalAlpha=1}
  else if(theme==='instant'){const size=(l.landscape?.02:.05)*W;ctx.font=`600 ${size}px SoFarUI,Arial,sans-serif`;const t=fullTitle.toUpperCase(),tw=ctx.measureText(t).width,pw=tw+size*1.6,ph=size*2.1;ctx.save();ctx.translate(W/2,l.titleH*.55);ctx.rotate(-.025);ctx.shadowColor='rgba(60,35,10,.3)';ctx.shadowBlur=size*.4;ctx.shadowOffsetY=size*.12;ctx.fillStyle='#fbf8f1';ctx.fillRect(-pw/2,-ph/2,pw,ph);ctx.shadowColor='transparent';ctx.fillStyle='#2b2420';ctx.textAlign='center';ctx.fillText(t,0,size*.36);ctx.restore()}
  else if(theme==='mono'){ctx.textAlign='left';ctx.font=`600 ${(l.landscape?.03:.075)*W}px SoFarUI,Arial,sans-serif`;ctx.fillText(fullTitle,gridL,l.titleH*.72);ctx.textAlign='right';ctx.font=`400 ${(l.landscape?.014:.032)*W}px SoFarUI,Arial,sans-serif`;ctx.fillText(String(p.year),gridR,l.titleH*.72);ctx.fillRect(gridL,l.titleH*.86,gridR-gridL,Math.max(1,W*.0018))}
  else if(theme==='cover'){}
  else{ctx.font=`500 ${(l.landscape?.028:.12)*W}px ${l.landscape?'SoFarUI,Arial,sans-serif':'SoFarSerif,Georgia,serif'}`;label(l.landscape?fullTitle.toUpperCase():p.title,W/2,l.titleH*.8)}
- if(p.weekdays){const letters=['note','film','instant','seasons'].includes(theme);ctx.font=`${theme==='instant'||theme==='mono'?600:500} ${(l.landscape?.014:.026)*W}px SoFarUI,Arial,sans-serif`;ctx.textAlign='center';ctx.save();if(theme==='film'){ctx.fillStyle='#8b8378'}else if(theme==='cover'){ctx.globalAlpha=.55}else if(letters){ctx.globalAlpha=.8}
+ if(p.weekdays){const letters=['note','film','instant','seasons','christmas'].includes(theme);ctx.font=`${theme==='instant'||theme==='mono'?600:500} ${(l.landscape?.014:.026)*W}px SoFarUI,Arial,sans-serif`;ctx.textAlign='center';ctx.save();if(theme==='film'){ctx.fillStyle='#8b8378'}else if(theme==='cover'){ctx.globalAlpha=.55}else if(letters){ctx.globalAlpha=.8}
   const names=letters?['M','T','W','T','F','S','S']:l.landscape?['MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY','SUNDAY']:['MON','TUE','WED','THU','FRI','SAT','SUN'];names.forEach((s,i)=>label(s,l.x0+(i+.5)*l.cell,l.titleH+l.gap+l.weekdayH*.65));ctx.restore()}
  if(theme==='film'){for(let row=0;row<l.rows;row++){const b=filmBand(l,row);ctx.save();ctx.translate(b.x+b.w/2,b.y+b.h/2);ctx.rotate((row%2?.004:-.004));ctx.fillStyle='#1f1e1c';ctx.fillRect(-b.w/2,-b.h/2,b.w,b.h);ctx.fillStyle='#3a3835';const hw=b.w/48,hh=b.h*.065;for(let i=0;i<48;i+=1){if(i%2)continue;const hx=-b.w/2+i*b.w/48+hw*.5;ctx.fillRect(hx,-b.h/2+b.h*.05,hw,hh);ctx.fillRect(hx,b.h/2-b.h*.05-hh,hw,hh)}ctx.restore()}}
  const sorted=Object.keys(p.placements).map(Number).sort((a,b)=>a-b);
  for(const slot of l.slots){const placement=p.placements[slot.day],rect=photoRect(theme,l,slot);
   if(theme==='film'){const f=rect;if(!placement){ctx.save();ctx.strokeStyle='#3b3936';ctx.lineWidth=Math.max(1,W*.0015);ctx.setLineDash([W*.006,W*.005]);ctx.strokeRect(f.x,f.y,f.w,f.h);ctx.restore()}if(p.dates){ctx.save();ctx.fillStyle=FILM_ACCENT;ctx.textAlign='left';ctx.font=`500 ${(l.landscape?.011:.022)*W}px ${MONO_FONT}`;ctx.fillText(String(slot.day).padStart(2,'0'),f.x,f.y+f.h+(l.landscape?.016:.032)*W);ctx.restore()}}
   else if(theme==='instant'){const {card,photo}=instantCard(l,slot);if(!placement){ctx.save();ctx.strokeStyle='rgba(255,250,240,.6)';ctx.lineWidth=Math.max(1,W*.0015);ctx.setLineDash([W*.006,W*.005]);ctx.strokeRect(card.x,card.y,card.w,card.h);if(p.dates){ctx.fillStyle='rgba(255,250,240,.8)';ctx.textAlign='center';ctx.font=`italic 400 ${card.w*.13}px SoFarSerif,Georgia,serif`;ctx.fillText(`${p.month}.${String(slot.day).padStart(2,'0')}`,card.x+card.w/2,photo.y+photo.h+(card.y+card.h-photo.y-photo.h)*.62)}ctx.restore()}}
-  else if(theme==='note'||theme==='seasons'||theme==='mono'||theme==='cover'){if(p.dates){ctx.save();ctx.textAlign='left';ctx.font=`${theme==='mono'?600:400} ${(l.landscape?.013:.024)*W}px SoFarUI,Arial,sans-serif`;ctx.fillStyle=ink;ctx.globalAlpha=theme==='mono'?1:.72;ctx.fillText(String(slot.day),l.landscape?slot.dateX:slot.x,l.landscape?slot.dateY:slot.y-.06*l.cell);ctx.restore()}}
+  else if(theme==='note'||theme==='seasons'||theme==='christmas'||theme==='mono'||theme==='cover'){if(p.dates){ctx.save();ctx.textAlign='left';ctx.font=`${theme==='mono'?600:400} ${(l.landscape?.013:.024)*W}px SoFarUI,Arial,sans-serif`;ctx.fillStyle=ink;ctx.globalAlpha=theme==='mono'?1:.72;ctx.fillText(String(slot.day),l.landscape?slot.dateX:slot.x,l.landscape?slot.dateY:slot.y-.06*l.cell);ctx.restore()}}
   else if(p.dates&&(!l.landscape||!placement)){ctx.textAlign=l.landscape?'left':'center';ctx.font=`400 ${(l.landscape?.014:.027)*W}px SoFarUI,Arial,sans-serif`;ctx.fillStyle=ink;label(String(slot.day),slot.dateX,slot.dateY,true)}
   if(!placement)continue;const motion=appearance(time,sorted.indexOf(slot.day),sorted.length,p.duration,p.motion);if(motion.alpha===0)continue;
   const crop=themeCrop(theme,calendarCrop(p,placement.crop,l.landscape)),key=JSON.stringify([placement.assetId,crop,Math.round(rect.w),Math.round(rect.h),theme==='mono']),cache=loader.tileCache||tiles;let tile=cache.get(key);
@@ -111,6 +131,7 @@ async function drawSceneUnqueued(p,canvas,time=Infinity,loader=loadMedia){const 
   ctx.globalAlpha=motion.alpha;const sw=rect.w*motion.scale,sh=rect.h*motion.scale,r={x:rect.x+(rect.w-sw)/2,y:rect.y+(rect.h-sh)/2,w:sw,h:sh};
   if(theme==='note')pastedPhoto(ctx,tile,r,crop.shape==='circle'?'none':crop.shape,{tilt:((slot.day*37)%7-3)*.011,tape:slot.day%6===3});
   else if(theme==='seasons')pastedPhoto(ctx,tile,r,crop.shape,{border:.045,shadow:.3});
+  else if(theme==='christmas')pastedPhoto(ctx,tile,r,crop.shape,{border:.05,shadow:.4,tilt:((slot.day*29)%5-2)*.01});
   else if(theme==='instant'){const {card}=instantCard(l,slot),k=motion.scale,c={x:card.x+card.w*(1-k)/2,y:card.y+card.h*(1-k)/2,w:card.w*k,h:card.h*k},tilt=((slot.day*53)%5-2)*.018;ctx.save();ctx.translate(c.x+c.w/2,c.y+c.h/2);ctx.rotate(tilt);ctx.shadowColor='rgba(60,35,10,.32)';ctx.shadowBlur=c.w*.07;ctx.shadowOffsetY=c.w*.03;ctx.fillStyle='#fdfbf6';ctx.fillRect(-c.w/2,-c.h/2,c.w,c.h);ctx.shadowColor='transparent';ctx.drawImage(tile,-c.w/2+c.w*.07,-c.h/2+c.w*.07,c.w*.86,c.w*.86);if(p.dates){ctx.fillStyle='#5b4c40';ctx.textAlign='center';ctx.font=`italic 400 ${c.w*.13}px SoFarSerif,Georgia,serif`;ctx.fillText(`${p.month}.${String(slot.day).padStart(2,'0')}`,0,-c.h/2+c.w*.93+(c.h-c.w*.93)*.62)}ctx.restore()}
   else if(theme==='cover'||theme==='mono'){ctx.drawImage(tile,r.x,r.y,r.w,r.h)}
   else ctx.drawImage(tile,r.x,r.y,r.w,r.h);

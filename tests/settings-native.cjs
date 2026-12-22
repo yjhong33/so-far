@@ -14,7 +14,7 @@ const labels=p=>p.locator('.settings-page .settings-label').allTextContents();
 let {ctx,p}=await open(false);let l=await labels(p);
 for(const t of ['전체 기록 백업 저장','백업에서 복원','홈 화면 설치 안내','아이폰 사진 선택 안내 다시 보기','Lookback 소개 다시 보기','개인정보 처리방침','오픈소스 라이선스'])assert.ok(l.includes(t),`web shows ${t}`);
 assert.equal(await p.locator('#settings-access').count(),0,'web has no photo access row');
-assert.match(await p.locator('.settings-credit').textContent(),/만든 사람 레이몬드 \(홍용주\).*© 2026 Moment Lab/);
+assert.match(await p.locator('.settings-credit').textContent(),/만든 사람 Yongju Hong.*© 2026 Moment Lab/);
 assert.match(await p.locator('.settings-credit .settings-version').textContent(),/^\d+\.\d+\.\d+$/);
 // Fits one screen at the smallest supported iPhone (no screen pages), rows keep ≥48px
 await p.setViewportSize({width:375,height:667});await p.waitForTimeout(400);

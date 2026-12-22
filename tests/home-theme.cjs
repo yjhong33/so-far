@@ -30,16 +30,16 @@ const src=fs.readFileSync(__dirname+'/day-picker.cjs','utf8');const mock=eval('(
  assert.equal(await p.evaluate(()=>{const m=document.querySelector('main');return m.scrollHeight-m.clientHeight}),0,'home still fits one screen');
  // sheet
  const before=await cardPixel();
- await p.locator('.month-theme-button').click();await p.locator('.theme-thumb canvas').nth(6).waitFor();
+ await p.locator('.month-theme-button').click();await p.locator('.theme-thumb canvas').nth(7).waitFor();
  assert.equal(await p.locator('.sheet h2').textContent(),'테마');
- assert.deepEqual(await p.locator('[data-action=draft-theme] .theme-name').allTextContents(),['기본','커버','필름','인스턴트','모눈 노트','모노','계절']);assert.equal(await p.locator('.theme-thumb canvas').count(),7,'every theme has a sample');
+ assert.deepEqual(await p.locator('[data-action=draft-theme] .theme-name').allTextContents(),['기본','커버','필름','인스턴트','모눈 노트','모노','계절','크리스마스']);assert.equal(await p.locator('.theme-thumb canvas').count(),8,'every theme has a sample');
  assert.equal(await p.locator('[data-action=draft-theme][aria-checked=true]').getAttribute('data-theme'),'basic');
  assert.match(await p.locator('.theme-help').textContent(),/예시 사진/);
  // cancel keeps nothing
  await p.locator('[data-action=draft-theme][data-theme=note]').click();assert.equal(await p.locator('[data-action=draft-theme][aria-checked=true]').getAttribute('data-theme'),'note');
  await p.locator('[data-action=cancel-sheet]').click();await closed();assert.equal(await look(),null,'cancel stores nothing');
  // apply 모눈 노트
- await p.locator('.month-theme-button').click();await p.locator('.theme-thumb canvas').nth(6).waitFor();await p.locator('[data-action=draft-theme][data-theme=note]').click();await p.locator('[data-action=done-sheet]').click();await closed();
+ await p.locator('.month-theme-button').click();await p.locator('.theme-thumb canvas').nth(7).waitFor();await p.locator('[data-action=draft-theme][data-theme=note]').click();await p.locator('[data-action=done-sheet]').click();await closed();
  const l=await look();assert.equal(l.theme,'note');assert.equal(l.defaultBackground,'plain');assert.equal(l.plainColor,'#f5f2ea');
  await p.waitForFunction(()=>document.querySelector('.theme-glyph')?.dataset.theme==='note');await p.waitForTimeout(700);
  const after=await cardPixel();assert.notDeepEqual(after,before,'home card redrawn');assert.ok(after.every(v=>v>200),`paper card (${after})`);
@@ -47,6 +47,6 @@ const src=fs.readFileSync(__dirname+'/day-picker.cjs','utf8');const mock=eval('(
  // the background button still works on top of the theme
  await p.locator('.month-bg-button').click();await p.locator('#background-preview canvas').waitFor();assert.equal(await p.locator('[data-action=draft-plain]').getAttribute('aria-pressed'),'true');await p.locator('[data-action=cancel-sheet]').first().click();await closed();
  // back to 기본 clears the month look
- await p.locator('.month-theme-button').click();await p.locator('.theme-thumb canvas').nth(6).waitFor();assert.equal(await p.locator('[data-action=draft-theme][aria-checked=true]').getAttribute('data-theme'),'note');
+ await p.locator('.month-theme-button').click();await p.locator('.theme-thumb canvas').nth(7).waitFor();assert.equal(await p.locator('[data-action=draft-theme][aria-checked=true]').getAttribute('data-theme'),'note');
  await p.locator('[data-action=draft-theme][data-theme=basic]').click();await p.locator('[data-action=done-sheet]').click();await closed();assert.equal(await look(),null,'basic + default look clears the month look');
  assert.deepEqual(errors,[]);console.log('home-theme ok');await browser.close()})().catch(e=>{console.error(e);process.exit(1)});
