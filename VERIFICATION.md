@@ -1,3 +1,11 @@
+# Current verification — Intro page 2 tiles blank on iPhone (2026-12-22)
+
+User report (iPhone screenshot): on intro page 2 the three date stacks showed empty dark squares while the calendar below had its photos.
+- Cause (inferred, not reproduced: no WebKit here): the stacks painted a 300%×400% slice of the 3.2 MB `intro-photos.png` as a CSS background; the calendar draws the same sprite through a decoded image, which worked on the phone.
+- Fix: the stacks now get small per-tile images cut from the decoded sprite (the same images the calendar uses) and fade in once painted; the shipped sprite is a 430 KB JPEG (`intro-photos.jpg`; the PNG is still built for tests but no longer cached by the service worker); the intro content no longer keeps a permanent compositing layer.
+- Checked in Chromium: all nine stack tiles have images. NOT RUN: physical iPhone.
+- Cache: `sofar-shell-20261222-intro-tiles`.
+
 # Current verification — Plain background color (2026-12-22)
 
 User request: the plain (단색) background must be changeable too.
