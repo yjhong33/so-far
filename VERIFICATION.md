@@ -1,3 +1,12 @@
+# Current verification — Home chip and hint, Settings language, brand mark (2026-12-22)
+
+User feedback (iPhone screenshots):
+- Home: 배경 꾸미기 is now a chip with a round thumbnail of the month's current background (photo, plain color or built-in scenery) instead of the generic picture icon; the hint 「달력을 누르면 사진을 고를 수 있어요」 sits right under the calendar card (card and hint centered together).
+- Settings (iPhone app): backup save/restore removed at the user's request (the web keeps them: browser data is easy to lose; the editor's 이 달력 백업 저장 stays); 사진 접근 has a lock icon; new 언어 row with 기기 설정 / 한국어 / English (stored in `lookback.lang`, reloads into Settings); credit 「만든 사람 레이몬드 · © 2026 Moment Lab」; version 1.0.0 (matches the Xcode marketing version 1.0).
+- Saved photos and videos carry a small semi-transparent 「Lookback」 wordmark in the bottom-right corner (not in the editor preview).
+- Checked in Chromium: settings fit 375×667 in Korean and English (web and app), language switch round trip, mark visible on an exported 9:16 video frame. NOT RUN: physical iPhone.
+- Cache: `sofar-shell-20261222-settings-brand`.
+
 # Current verification — 「불러오는 중…」 flash after 달력에 넣기 (2026-12-22)
 
 Found while recording the promo videos: after picking all 31 days and tapping 달력에 넣기, the editor showed 「불러오는 중…」 for a moment between the preview flight and the painted calendar.

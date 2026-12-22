@@ -1,7 +1,7 @@
 // Korean UI unless the test asks otherwise: Chromium takes its language from LANG.
 process.env.LANG=process.env.TEST_LANG||'ko_KR.UTF-8';
 // Settings: the iPhone app (native photo plugin) shows only what applies there — photo access status with actions,
-// backup/restore, about (intro, privacy policy, open-source licenses) and the credit with the version. Web keeps the install / photo-guide help. Also checks the
+// language (기기 설정 / 한국어 / English), about (intro, privacy policy, open-source licenses) and the credit with the version (no backup rows: the user chose to drop them in the app). Web keeps the install / photo-guide help. Also checks the
 // day picker heading keeps "5일" one size (the weekday rule used to shrink the number).
 // Native plugin mocked (as in day-picker.cjs). Opening iOS Settings / the limited-library sheet is NOT run here.
 const assert=require('node:assert/strict');const {chromium}=require('playwright');const fs=require('fs');
@@ -14,7 +14,7 @@ const labels=p=>p.locator('.settings-page .settings-label').allTextContents();
 let {ctx,p}=await open(false);let l=await labels(p);
 for(const t of ['전체 기록 백업 저장','백업에서 복원','홈 화면 설치 안내','아이폰 사진 선택 안내 다시 보기','Lookback 소개 다시 보기','개인정보 처리방침','오픈소스 라이선스'])assert.ok(l.includes(t),`web shows ${t}`);
 assert.equal(await p.locator('#settings-access').count(),0,'web has no photo access row');
-assert.match(await p.locator('.settings-credit').textContent(),/만든 사람 홍용주.*© 2026 Yongju Hong/);
+assert.match(await p.locator('.settings-credit').textContent(),/만든 사람 레이몬드.*© 2026 Moment Lab/);
 assert.match(await p.locator('.settings-credit .settings-version').textContent(),/^\d+\.\d+\.\d+$/);
 // Fits one screen at the smallest supported iPhone (no screen pages), rows keep ≥48px
 await p.setViewportSize({width:375,height:667});await p.waitForTimeout(400);
@@ -32,7 +32,9 @@ await ctx.close();
 // App, full access
 ({ctx,p}=await open(true,'authorized'));await p.waitForFunction(()=>document.querySelector('#settings-access-value')?.textContent==='전체 허용');l=await labels(p);
 for(const t of ['홈 화면 설치 안내','아이폰 사진 선택 안내 다시 보기'])assert.ok(!l.includes(t),`app hides ${t}`);
-for(const t of ['사진 접근','백업 파일 저장','백업에서 복원','Lookback 소개 다시 보기','개인정보 처리방침','오픈소스 라이선스'])assert.ok(l.includes(t),`app shows ${t}`);
+for(const t of ['사진 접근','Lookback 소개 다시 보기','개인정보 처리방침','오픈소스 라이선스'])assert.ok(l.includes(t),`app shows ${t}`);
+for(const t of ['백업 파일 저장','백업에서 복원'])assert.ok(!l.includes(t),`app hides ${t}`);
+assert.deepEqual(await p.locator('.lang-switch [role=radio]').allTextContents(),['기기 설정','한국어','English']);assert.equal(await p.locator('.lang-switch [aria-checked=true]').getAttribute('data-lang'),'auto');
 assert.equal(await p.locator('#settings-access-more').isHidden(),true,'no limited-library row with full access');
 for(const b of await p.locator('.settings-page .settings-row:visible').all())assert.ok((await b.boundingBox()).height>=48,'rows ≥48');
 await p.screenshot({path:__dirname+'/settings-native.png',fullPage:true});

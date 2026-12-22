@@ -1,12 +1,15 @@
 // Language: Korean source text is the key; English comes from ./en.js. The device language decides
-// (iOS also offers a per-app language in Settings), `?lang=en|ko` or localStorage `lookback.lang` override it for checks.
+// (iOS also offers a per-app language in Settings). Settings › 언어 stores a choice in localStorage `lookback.lang`
+// (no key = follow the device), which wins over the device; `?lang=en|ko` sets it too (used by checks).
 import {EN} from './en.js';
+const ok=v=>v==='ko'||v==='en';
+function choice(){try{const q=new URLSearchParams(location.search).get('lang');if(ok(q)){localStorage.setItem('lookback.lang',q);return q}}catch{}try{const saved=localStorage.getItem('lookback.lang');if(ok(saved))return saved}catch{}return 'auto'}
+/** 'auto' (follow the device), 'ko' or 'en' — what Settings › 언어 shows as chosen. */
+export const LANG_CHOICE=choice();
 function detect(){
- const ok=v=>v==='ko'||v==='en';
- try{const q=new URLSearchParams(location.search).get('lang');if(ok(q)){localStorage.setItem('lookback.lang',q);return q}}catch{}
+ if(LANG_CHOICE!=='auto')return LANG_CHOICE;
  // iPhone app: the native shell injects the app's language (follows the iOS per-app language).
  if(ok(globalThis.__lookbackLang))return globalThis.__lookbackLang;
- try{const saved=localStorage.getItem('lookback.lang');if(ok(saved))return saved}catch{}
  const first=(navigator.languages&&navigator.languages[0])||navigator.language||'ko';return /^ko\b/i.test(first)?'ko':'en';
 }
 export const LANG=detect();

@@ -10,7 +10,7 @@ const src=fs.readFileSync(__dirname+'/day-picker.cjs','utf8');const mock=eval('(
  const ctx=await browser.newContext({viewport:{width:375,height:667},deviceScaleFactor:SHOTS?2:1});await ctx.addInitScript(()=>localStorage.setItem('mock.status','authorized'));await ctx.addInitScript(mock);
  let p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));
  const korean=()=>p.evaluate(()=>{const H=/[가-힣]/,out=new Set(),vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'};
-  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(walker.nextNode()){const n=walker.currentNode;if(H.test(n.nodeValue)&&n.parentElement&&vis(n.parentElement)&&!n.parentElement.closest('script,style,[hidden]'))out.add(n.nodeValue.trim())}
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(walker.nextNode()){const n=walker.currentNode;if(H.test(n.nodeValue)&&n.parentElement&&vis(n.parentElement)&&!n.parentElement.closest('script,style,[hidden],[lang="ko"]'))out.add(n.nodeValue.trim())}
   for(const e of document.querySelectorAll('[aria-label],[alt],[title],[placeholder],[aria-valuetext]'))for(const a of ['aria-label','alt','title','placeholder','aria-valuetext']){const v=e.getAttribute(a);if(v&&H.test(v)&&!e.closest('[hidden]'))out.add(`${a}: ${v}`)}
   return [...out]});
  const check=async(name,{fit=false}={})=>{await p.waitForTimeout(500);const k=await korean();if(k.length)problems.push(`${name}: Korean ${JSON.stringify(k.slice(0,6))}`);

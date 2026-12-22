@@ -27,7 +27,7 @@ assert.ok(await p.locator('.save-result-preview video').evaluate(v=>v.muted&&v.l
 const share=await box('.save-result-actions .primary'),file=await box('.save-result-actions .text-button');assert.ok(share.h>=48&&file.h>=48);assert.equal(file.y-share.b,8);assert.equal(await p.locator('.save-result-actions .primary').textContent(),'영상 저장·공유');
 await p.getByRole('button',{name:'닫기',exact:true}).click();await p.waitForFunction(()=>!document.querySelector('.scrim'));
 // Home
-await goHome(p);const h1=await box('.month-home-copy h1'),label=await box('.month-selection-label'),help=await box('.month-help');assert.equal(h1.x,16);assert.equal(help.x,16);assert.ok(label.h>=48);assert.equal(label.y,h1.b,'month label sits directly under the title');
+await goHome(p);const h1=await box('.month-home-copy h1'),label=await box('.month-selection-label'),help=await box('.month-help');assert.equal(h1.x,16);const card=await box('.month-card');assert.ok(Math.abs(help.x-card.x)<=1,'hint lines up with the calendar card');assert.ok(help.y>=card.b&&help.y-card.b<=16,'hint sits right under the calendar card');assert.ok(label.h>=48);assert.equal(label.y,h1.b,'month label sits directly under the title');
 const recent=await box('.home-recent-head h2');assert.equal(recent.x,16);
 assert.deepEqual(errors,[]);checks.push(`${width}x${height} ok`);await p.close()}
 await browser.close();console.log(checks)})().catch(e=>{console.error(e);process.exit(1)});
