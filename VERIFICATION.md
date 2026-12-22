@@ -1,3 +1,9 @@
+# Current verification — Home background button: thumbnail only (2026-12-22)
+
+User feedback (iPhone screenshot): the 배경 꾸미기 chip stood out (label size and position differed from the month line).
+- The button is now only a quiet 24px round thumbnail of the month's background (78% opacity, hairline ring), vertically centered on the month label and in the same column as the settings gear (both centers at x=365 at 393 wide). Tap target stays 48×48; the accessible name stays 「N월 배경 꾸미기」.
+- NOT RUN: physical iPhone. Cache: `sofar-shell-20261222-bg-swatch`.
+
 # Current verification — Home chip and hint, Settings language, brand mark (2026-12-22)
 
 User feedback (iPhone screenshots):
