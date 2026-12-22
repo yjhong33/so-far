@@ -1,3 +1,12 @@
+# Current verification — 테마 sheet previews and credit name (2026-12-23)
+
+User feedback: the theme previews were almost full of photos in the same places (unpleasant to look at); make them landscape with about 12 photos spread out, on different days per theme, and give 커버 a hero photo other than the December scenery so the theme shows what it is for. Also the credit should read LAYMOND / YONGJU HONG in English.
+- 테마 sheet: a large preview of the chosen theme on top (home: the example calendar, labelled 「예시」; editor: this calendar itself with the draft theme), seven landscape (3:2) thumbnails below in a 4 + 3 grid. Each sample has 12 photos on days chosen per theme (no two side by side or stacked), so every theme shows a different arrangement. 커버's sample uses the bundled breakfast photo as its hero. Samples use only the bundled example sprite, never the user's photos.
+- Saved calendars are unchanged (rendering, data and backups); only the sheet's previews changed.
+- Settings credit: 「만든 사람 레이몬드 (홍용주)」 / 「Made by LAYMOND (YONGJU HONG)」.
+- Checked in Chromium: home and editor sheets at 375×667 (Korean) and 320×568 (English) fit without scrolling; npm test; browser tests home-theme, editor-theme, settings-native, english, layout-rules. NOT RUN: physical iPhone.
+- Cache: `sofar-shell-20261223-theme-preview`.
+
 # Current verification — Seven calendar themes, 테마 in the editor, pre-release UI review (2026-12-23)
 
 User request: more themes than 모눈 노트 (film, instant, black-and-white, seasonal, a magazine-style hero photo over the calendar), working for every month, chosen from a theme browser; then a full pre-release review of every screen in Korean and English with captures, and fix what is found.
