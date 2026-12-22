@@ -1009,10 +1009,10 @@ body.ghost-flying .daypick-cursor{opacity:0;transition:none}
 .theme-glyph[data-theme=seasons]{background:#1f3b33}.theme-glyph[data-theme=seasons] b{background:#d9b45a}.theme-glyph[data-theme=seasons] i{background:#f6f1e7}
 .month-theme-button:active .theme-glyph{transform:scale(.9);opacity:1}
 @media(hover:hover){.month-theme-button:hover .theme-glyph{opacity:1}}
-.look-coach{position:absolute;right:2px;bottom:calc(100% + 2px);z-index:3;background:#f3f1ec;color:#15181d;font-size:12px;font-weight:600;line-height:1.2;padding:7px 10px;border-radius:9px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.35);pointer-events:none;animation:coach-in .32s cubic-bezier(.32,.72,0,1) .4s both}
-.look-coach:after{content:'';position:absolute;right:38px;bottom:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#f3f1ec}
+.look-coach{position:absolute;right:2px;top:calc(100% + 6px);z-index:3;background:#f3f1ec;color:#15181d;font-size:12px;font-weight:600;line-height:1.2;padding:7px 10px;border-radius:9px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.35);pointer-events:none;animation:coach-in .32s cubic-bezier(.32,.72,0,1) .4s both}
+.look-coach:after{content:'';position:absolute;right:38px;top:-5px;border:5px solid transparent;border-top:0;border-bottom-color:#f3f1ec}
 .look-coach.leaving{animation:coach-out .24s ease both}
-@keyframes coach-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}@keyframes coach-out{to{opacity:0;transform:translateY(-2px)}}
+@keyframes coach-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}@keyframes coach-out{to{opacity:0;transform:translateY(2px)}}
 @media(prefers-reduced-motion:reduce){.look-coach,.look-coach.leaving{animation:none}}
 /* Theme sheet */
 .theme-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;margin:4px 0 12px}
@@ -1022,3 +1022,20 @@ body.ghost-flying .daypick-cursor{opacity:0;transition:none}
 .theme-thumb canvas{display:block;width:100%;height:100%}
 .theme-name{font-size:.8125rem;font-weight:500;text-align:center;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .theme-help{font-size:.75rem;color:var(--muted);line-height:1.6;margin:0}
+/* Long month line (English at 320) shrinks instead of pushing the 배경 · 테마 pair off the gear column. */
+.month-home-row .month-selection-label{flex-shrink:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.month-home-row .look-pill{flex-shrink:0}
+@media(max-width:340px){.month-home-row .month-selection-label{font-size:14px;letter-spacing:-.2px}}
+/* Dark pages (필름) keep a visible edge against the app background. */
+.canvas-stage [data-scene],.month-card canvas{box-shadow:0 0 0 1px rgba(255,255,255,.09)}
+/* Audit fixes: 언어 never wraps; the seven themes sit 4 + 3 so the sheet and its help fit 320×568. */
+.lang-row .settings-label{white-space:nowrap;min-width:0}
+@media(max-width:360px){.lang-switch button{padding:0 6px;font-size:12.5px}}
+.theme-options{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px}
+.theme-options button{padding:4px 4px 6px;gap:5px}
+.theme-options .theme-name{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* English at 320: the month title stays on one line; toolbar columns size to their labels (Background is the widest). */
+.studio-header h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.studio-header h1 small{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:360px){html[lang=en] .studio-header h1{font-size:16px;padding:0 4px}}
+@media(max-width:400px){html[lang=en] .redesign-dock .production-toolbar{grid-template-columns:repeat(6,minmax(44px,auto));justify-content:space-between}html[lang=en] .redesign-dock .production-toolbar button,html[lang=en] .redesign-dock .production-toolbar .file-button{font-size:10.5px;padding:0 2px}}
