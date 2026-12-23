@@ -1,3 +1,13 @@
+# Current verification — 커버 테마 가로 배치와 커버 사진 편집 (2026-12-23)
+
+User feedback (iPhone home screenshot, 3:2 커버): the cover photo was cut to a thin strip and the calendar sat small in the middle of the paper.
+- 커버 at landscape ratios (3:2) now puts the cover photo in a panel on the left (42% of the width, full height) with the month name on it, and the calendar on the paper to the right at full size. Portrait ratios keep the photo band on top.
+- Binder rings along the seam between photo and paper (top edge in portrait, left edge in landscape), with a soft shadow on the paper.
+- `geometry()` now returns `left` (where the calendar drawing starts) and `hero` (the photo panel); every place that maps taps, drags and slot positions uses `left` instead of centering on its own, so taps still land on the right day.
+- The 배경 sheet is titled 「커버 사진」 for this theme, and dragging/pinching the preview is measured against the cover panel, not the whole page.
+- Checked in Chromium: 커버 at 3:2 / 9:16 / 4:5 in several months, editor at 3:2 with the cover sheet (title, drag moves the photo, saved); npm test; full browser suite. NOT RUN: physical iPhone.
+- Cache: `sofar-shell-20261223-cover-landscape`.
+
 # Current verification — 즉석 사진 shape, editor 배경 · 테마 icons, richer 크리스마스 (2026-12-23)
 
 User feedback (iPhone screenshot of the editor with the 크리스마스 theme): add the instant-print look as a photo shape; put 배경 and 테마 as icons like on home instead of toolbar tools; make 크리스마스 more decorated with a tree and ornaments.

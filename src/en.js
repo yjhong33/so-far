@@ -126,6 +126,7 @@ export const EN={
  "계절":"Seasons",
  "크리스마스":"Christmas",
  "즉석 사진":"Snapshot",
+ "커버 사진":"Cover photo",
  "기본":"Classic",
  "배경 · 테마를 바꿀 수 있어요":"Change background and theme",
  "예시 사진으로 보여 드려요. 테마를 고르면 어울리는 배경도 함께 바뀌고, 배경은 따로 다시 바꿀 수 있어요.":"Shown with sample photos. A theme comes with a matching background; you can still change the background on its own.",

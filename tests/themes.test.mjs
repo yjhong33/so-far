@@ -23,8 +23,11 @@ test('every theme gives a complete look; 계절 follows the season; 기본 and �
  assert.deepEqual([12,1,3,6,9].map(seasonOf),['winter','winter','spring','summer','autumn']);
  const dec=applyTheme(createProject(2026,12),'seasons'),jul=applyTheme(createProject(2026,7),'seasons');assert.equal(dec.plainColor,SEASONS.winter.paper);assert.equal(jul.plainColor,SEASONS.summer.paper);
 });
-test('커버 lays the calendar out under the cover photo, in every ratio',async()=>{
+test('커버 puts the cover photo on top (portrait) or on the left (landscape) and keeps the calendar beside it',async()=>{
  const {geometry,formats}=await import('../src/core.js');
- for(const [w,h] of Object.values(formats)){const W=1080,H=Math.round(1080*h/w),p=applyTheme(createProject(2026,12),'cover'),l=geometry(p,W,H);assert.ok(l.heroH>0&&l.top>=l.heroH,'calendar starts below the cover');const last=l.slots.at(-1);assert.ok(l.top+(last.y+last.h)*l.scale<=H+1,'last row inside the page');assert.ok(W*(1-l.scale)/2+l.x0*l.scale>=0)}
- const basic=geometry(createProject(2026,12),1080,1920);assert.equal(basic.heroH,undefined);
+ for(const [w,h] of Object.values(formats)){const W=1080,H=Math.round(1080*h/w),p=applyTheme(createProject(2026,12),'cover'),l=geometry(p,W,H),last=l.slots.at(-1);
+  if(W>H){assert.ok(l.hero.w>0&&l.hero.h===H,'cover panel on the left');assert.ok(l.left+l.x0*l.scale>=l.hero.w,'calendar right of the cover');assert.ok(l.left+(last.x+last.w)*l.scale<=W+1,'calendar inside the page')}
+  else{assert.ok(l.heroH>0&&l.top>=l.heroH,'calendar starts below the cover');assert.ok(l.left+l.x0*l.scale>=0)}
+  assert.ok(l.top+(last.y+last.h)*l.scale<=H+1,'last row inside the page')}
+const basic=geometry(createProject(2026,12),1080,1920);assert.equal(basic.heroH,undefined);
 });
