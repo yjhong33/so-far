@@ -1,10 +1,10 @@
 import {monthlyBackground,monthlyDim} from './backgrounds.js';
 // A theme is the calendar's whole design (paper, type, how photos sit). Choosing one also sets the look that suits it
 // (background, text color, brightness); the 배경 button can still change the background afterwards
-// (in 커버 the background is the cover photo).
+// (in 커버 the background is the cover photo; 다이어리 and 영수증 keep the photo around their paper card).
 // Stored as the optional project/month-look field `theme`. Projects and backups without it, or with an unknown id, are 'basic'.
-export const THEMES=['basic','cover','film','instant','note','mono','seasons','christmas'];
-export const THEME_NAMES={basic:'기본',cover:'커버',film:'필름',instant:'인스턴트',note:'모눈 노트',mono:'모노',seasons:'계절',christmas:'크리스마스'};
+export const THEMES=['basic','cover','diary','receipt','film','instant','note','mono','seasons','christmas'];
+export const THEME_NAMES={basic:'기본',cover:'커버',diary:'다이어리',receipt:'영수증',film:'필름',instant:'인스턴트',note:'모눈 노트',mono:'모노',seasons:'계절',christmas:'크리스마스'};
 export const NOTE_PAPER='#f5f2ea',NOTE_INK='#1f3550';
 export const COVER_PAPER='#f7f5f0';
 export const FILM_ACCENT='#ff8a3d';
@@ -22,10 +22,10 @@ const LOOKS={
  christmas:()=>({plainColor:XMAS.paper,textColor:XMAS.ink}),
 };
 export function themeOf(p){return THEMES.includes(p?.theme)?p.theme:'basic'}
-/** Sets the theme and the look that goes with it on a project or month-look draft. A photo background is kept for 기본 and 커버. */
+/** Sets the theme and the look that goes with it on a project or month-look draft. A photo background is kept for 기본, 커버, 다이어리 and 영수증. */
 export function applyTheme(p,id){id=THEMES.includes(id)?id:'basic';const photo=p.background,crop=p.backgroundCrop;
  if(LOOKS[id])Object.assign(p,{theme:id,defaultBackground:'plain',background:null,backgroundCrop:null,dim:0},LOOKS[id](p));
  else{Object.assign(p,{defaultBackground:monthlyBackground(p.month),background:null,backgroundCrop:null,plainColor:null,dim:monthlyDim(p.month)});
-  if(id==='cover')Object.assign(p,{theme:'cover',textColor:'#1c1c1c',dim:.08});else{p.textColor=null;p.theme=undefined}
+  if(id==='cover')Object.assign(p,{theme:'cover',textColor:'#1c1c1c',dim:.08});else if(id==='diary'||id==='receipt')Object.assign(p,{theme:id,textColor:'#2b2723',dim:.06});else{p.textColor=null;p.theme=undefined}
   if(photo){p.background=photo;p.backgroundCrop=crop}}
  return p}

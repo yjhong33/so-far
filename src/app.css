@@ -1034,7 +1034,7 @@ body.ghost-flying .daypick-cursor{opacity:0;transition:none}
 /* Audit fixes: 언어 never wraps; the seven themes sit 4 + 3 so the sheet and its help fit 320×568. */
 .lang-row .settings-label{white-space:nowrap;min-width:0}
 @media(max-width:360px){.lang-switch button{padding:0 6px;font-size:12.5px}}
-.theme-options{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px}
+.theme-options{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 5px}
 .theme-options button{padding:4px 4px 6px;gap:5px}
 .theme-options .theme-name{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* English at 320: the month title stays on one line; toolbar columns size to their labels (Background is the widest). */
@@ -1051,3 +1051,11 @@ body.ghost-flying .daypick-cursor{opacity:0;transition:none}
 /* Editor: 배경 · 테마 icon pair above the calendar, right-aligned like home (theme button in the ··· column). */
 .studio-look-row{display:flex;justify-content:flex-end;align-items:center;flex-shrink:0;height:44px;margin:-6px 0 -2px;padding:0 16px}
 .studio-look-row .look-pill{margin-right:-10px}
+
+.theme-glyph[data-theme=diary]{background:#6f8bb0;padding:4px}
+.theme-glyph[data-theme=diary] b{background:#3a3631}
+.theme-glyph[data-theme=diary] i{background:#f3eee2}
+.theme-glyph[data-theme=receipt]{background:#c9a27a;padding:3px 4px}
+.theme-glyph[data-theme=receipt] b{background:#2b2723}
+.theme-glyph[data-theme=receipt] i{background:#fbfaf7;border-radius:50%}
+@media (max-width:360px){.theme-options{gap:10px 4px}.theme-options button{padding:3px 3px 5px}.theme-options .theme-name{margin:0 -2px}.theme-options .theme-name{font-size:11px;letter-spacing:-.3px}}
