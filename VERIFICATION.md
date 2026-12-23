@@ -1,3 +1,11 @@
+# Current verification — 편집 아이콘 아래로 · 커버 9:16 달력 확대 (2026-12-23)
+
+User feedback (iPhone): in the editor the 배경 · 테마 icons sat above the calendar; move them under it, the same as on home. In the 9:16 커버 save, move the calendar up, enlarge it and make the day photos bigger.
+- Editor: the hint and the 배경 · 테마 pair now share one row under the calendar (hint left, icons right), as on home. The empty row above the calendar is gone, so the calendar is a little larger.
+- 커버 9:16 only: the calendar starts right under the rings, spans 97% of the width (was 94% × 0.9 scale) and each day photo fills 95% of its cell (was 90%), so photos are about 15–20% larger. 4:5 / 1:1 / 3:2 unchanged. Six-week months still fit.
+- Checked in Chromium: editor at 375×667, 320×568, 390×844 (one-line hint, theme sheet opens, no scroll); 커버 9:16 January and August (6 weeks); npm test; full browser suite. NOT RUN: physical iPhone.
+- Cache: `sofar-shell-20261223-editor-pill-below`.
+
 # Current verification — 커버 세로 비율 사진 반반 (2026-12-23)
 
 User feedback (iPhone, 9:16 커버): the cover photo was too small; make photo and calendar about half and half.
