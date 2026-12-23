@@ -3,7 +3,7 @@ mkdirSync('dist',{recursive:true});await build({entryPoints:['src/app.js'],outfi
 
 copyFileSync('node_modules/exifr/LICENSE','dist/EXIFR-LICENSE.txt');
 // Public privacy policy page (App Store "privacy policy URL"), rendered from the same text as the in-app page.
-const {privacyHTML}=await import('./src/legal.js');writeFileSync('dist/privacy.html',privacyHTML());
+const {privacyHTML,supportHTML}=await import('./src/legal.js');writeFileSync('dist/privacy.html',privacyHTML());writeFileSync('dist/support.html',supportHTML());
 
 // Design-review route is a separate sample-data prototype, not PhotoKit access.
 const {cpSync}=await import('node:fs');cpSync('src/design-review','dist/design-review',{recursive:true});

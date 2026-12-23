@@ -27,7 +27,7 @@ await p.locator('header [data-action="back"]').click();await p.waitForFunction((
 await p.getByRole('button',{name:'오픈소스 라이선스'}).click();await p.waitForFunction(()=>window.__sofar?.page==='licenses');
 const lic=await p.locator('.legal-page').textContent();for(const t of ['Pretendard','Cormorant','exifr','mp4-muxer'])assert.ok(lic.includes(t),`licenses list ${t}`);
 assert.ok(!lic.includes('Capacitor'),'web does not list the iOS-only runtime');
-const r=await p.request.get(BASE+'/privacy.html');assert.equal(r.status(),200);assert.ok((await r.text()).includes('수집하는 정보'),'public privacy page');
+const r=await p.request.get(BASE+'/privacy.html');assert.equal(r.status(),200);assert.ok((await r.text()).includes('수집하는 정보'),'public privacy page');const sup=await p.request.get(BASE+'/support.html');assert.equal(sup.status(),200);const st=await sup.text();assert.ok(st.includes('yongju5138@gmail.com')&&st.includes('Lookback Support')&&st.includes('자주 묻는 질문'),'public support page with contact');
 await ctx.close();
 // App, full access
 ({ctx,p}=await open(true,'authorized'));await p.waitForFunction(()=>document.querySelector('#settings-access-value')?.textContent==='전체 허용');l=await labels(p);
