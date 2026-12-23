@@ -1,7 +1,7 @@
 // Korean UI unless the test asks otherwise: Chromium takes its language from LANG.
 process.env.LANG=process.env.TEST_LANG||'ko_KR.UTF-8';
 // Home: change the month's background before adding photos.
-//  - the 배경 button sits on the month line; it opens the background sheet for the selected month (no calendar needed);
+//  - the 배경 button sits on the hint row under the calendar; it opens the background sheet for the selected month (no calendar needed);
 //  - applying keeps the look for that month only, redraws the home card, and a new calendar for that month starts with it;
 //  - a photo chosen and then cancelled is not kept; deleting a calendar keeps the photo the month's look still uses.
 // The native LookbackPhotos plugin is mocked (same mock as day-picker.cjs). Real iPhone is NOT covered.
@@ -16,9 +16,9 @@ const src=fs.readFileSync(__dirname+'/day-picker.cjs','utf8');const mock=eval('(
  const key=`${year}-${month}`,look=()=>p.evaluate(k=>JSON.parse(localStorage.getItem('lookback.monthLook')||'{}')[k]||null,key);
  const cardPixel=()=>p.evaluate(()=>{const c=document.querySelector('.month-card canvas');return [...c.getContext('2d').getImageData(Math.floor(c.width*.5),Math.floor(c.height*.9),1,1).data].slice(0,3)});
  const assetCount=()=>p.evaluate(()=>new Promise(r=>{const q=indexedDB.open('so-far-monthly');q.onsuccess=()=>{const t=q.result.transaction('assets').objectStore('assets').count();t.onsuccess=()=>{r(t.result);q.result.close()}}}));
- // the button: on the month line, right side, ≥48 tall, names the month
- const btn=p.locator('.month-bg-button');const bb=await btn.boundingBox(),lb=await p.locator('.month-selection-label').boundingBox();
- assert.ok(bb.height>=48&&bb.x>lb.x+lb.width&&Math.abs((bb.y+bb.height/2)-(lb.y+lb.height/2))<2,'배경 button on the month line, to the right');
+ // the button: on the hint row under the calendar, right of the hint, ≥48 tall, names the month
+ const btn=p.locator('.month-bg-button');const bb=await btn.boundingBox(),lb=await p.locator('.month-help').boundingBox();
+ assert.ok(bb.height>=48&&bb.x>lb.x+lb.width&&Math.abs((bb.y+bb.height/2)-(lb.y+lb.height/2))<3,'배경 button on the hint row, to the right of the hint');
  assert.equal(await btn.getAttribute('aria-label'),`${month}월 배경 꾸미기`);
  assert.equal(await p.evaluate(()=>{const m=document.querySelector('main');return m.scrollHeight-m.clientHeight}),0,'home still fits one screen');
  // plain background
