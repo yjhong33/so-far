@@ -17,7 +17,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await page.getByRole('button',{name:'사진 넣기 다시 시도',exact:true}).click();
  await page.waitForFunction('window.__sofar.page==="studio"&&!window.__sofar.busy');
  assert.equal(await page.evaluate('window.__sofar.project.photos.length'),1);checks.push('Retry imports once without duplicate photos');
- assert.equal(await page.evaluate('window.__sofar.project.ratio'),'3:2');await page.getByRole('button',{name:'달력 비율 3:2 변경',exact:true}).click();await page.locator('[data-action=pick-ratio][data-ratio="9:16"]').click();await page.waitForFunction('window.__sofar.project.ratio==="9:16"');
+ assert.equal(await page.evaluate('window.__sofar.project.ratio'),'3:2');await page.locator('.studio-hint-row .month-ratio-button').click();await page.waitForFunction('window.__sofar.project.ratio==="9:16"');
  const downloadPromise=page.waitForEvent('download',{timeout:180000});
  await page.locator('[data-action=save-one][data-kind=video]').click();await page.locator('.save-result-preview video').waitFor({timeout:180000});assert.ok(await page.evaluate(()=>{const v=document.querySelector('.save-result-preview video');return v.muted&&v.loop&&v.autoplay&&v.hasAttribute('playsinline')}),'video preview autoplays muted on loop before saving');await page.getByRole('button',{name:'파일로 저장',exact:true}).click();
  const download=await downloadPromise,video=__dirname+'/redesign-output.mp4';await download.saveAs(video);await page.getByRole('button',{name:'닫기',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('.scrim'));
