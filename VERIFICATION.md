@@ -1,3 +1,10 @@
+# Current verification — 커버 세로 비율 사진 반반 (2026-12-23)
+
+User feedback (iPhone, 9:16 커버): the cover photo was too small; make photo and calendar about half and half.
+- Cover photo band: 9:16 now 50% of the height (was 38%), 4:5 42% (was 36%), 1:1 36% (was 32%); 3:2 keeps the left panel. The calendar below scales to fit, six-week months included (last row stays inside the page, checked by the existing 커버 layout test).
+- Checked in Chromium: 커버 at 9:16 / 4:5 / 1:1 for January and August (6 weeks); npm test; full browser suite. NOT RUN: physical iPhone.
+- Cache: `sofar-shell-20261223-cover-half`.
+
 # Current verification — 홈 비율 버튼 (2026-12-23)
 
 User request: add 비율 to the icon pair under the home calendar; tapping it should change the ratio right away (no popup) and the card above should follow.
