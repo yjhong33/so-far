@@ -4,7 +4,8 @@ import {monthlyBackground,monthlyDim} from './backgrounds.js';
 // (in 커버 the background is the cover photo; 다이어리 and 영수증 keep the photo around their paper card).
 // Stored as the optional project/month-look field `theme`. Projects and backups without it, or with an unknown id, are 'basic'.
 export const THEMES=['basic','cover','diary','receipt','film','instant','note','mono','seasons','christmas'];
-export const THEME_NAMES={basic:'기본',cover:'커버',diary:'다이어리',receipt:'영수증',film:'필름',instant:'인스턴트',note:'모눈 노트',mono:'모노',seasons:'계절',christmas:'크리스마스'};
+// Theme names are shown in English in every language (a design name, like a font name).
+export const THEME_NAMES={basic:'Classic',cover:'Cover',diary:'Journal',receipt:'Receipt',film:'Film',instant:'Instant',note:'Notebook',mono:'Mono',seasons:'Seasons',christmas:'Christmas'};
 export const NOTE_PAPER='#f5f2ea',NOTE_INK='#1f3550';
 export const COVER_PAPER='#f7f5f0';
 export const FILM_ACCENT='#ff8a3d';

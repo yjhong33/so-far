@@ -1,3 +1,12 @@
+# Current verification — 영수증 크게, 테마 이름 영어로 (2026-12-23)
+
+User feedback: the receipt and its photos should be bigger; show every theme name in English.
+- 영수증 card: 94% of the width at 9:16 (was 80%), up to 90% of the height at 4:5 / 1:1, 56% of the width at 3:2; tighter header and footer and a smaller inset, so the round photos are about 25% larger.
+- Theme names are English in both languages: Classic, Cover, Journal, Receipt, Film, Instant, Notebook, Mono, Seasons, Christmas (theme sheet and the 「테마 X 변경」 label).
+- Fixed: the filled-days count (영수증 TOTAL, 다이어리, 필름) counted photos on days the month does not have (e.g. 「29 / 28」 in February); it now counts only that month's days.
+- Checked in Chromium: 영수증 at 9:16 / 4:5 / 1:1 / 3:2; npm test; full browser suite. NOT RUN: physical iPhone.
+- Cache: `sofar-shell-20261223-receipt-en-names`.
+
 # Current verification — 다이어리 · 영수증 테마 (2026-12-23)
 
 User request: more themes where the whole background photo stays and the calendar sits inside a paper card on it (references shared as screenshots; the themes follow the concept, not the reference layouts). Lookback branding stays on every saved file.
