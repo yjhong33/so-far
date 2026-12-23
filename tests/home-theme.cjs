@@ -32,7 +32,7 @@ const src=fs.readFileSync(__dirname+'/day-picker.cjs','utf8');const mock=eval('(
  const before=await cardPixel();
  await p.locator('.month-theme-button').click();await p.locator('.theme-thumb canvas').nth(7).waitFor();
  assert.equal(await p.locator('.sheet h2').textContent(),'테마');
- assert.deepEqual(await p.locator('[data-action=draft-theme] .theme-name').allTextContents(),['기본','커버','다이어리','영수증','필름','인스턴트','모눈 노트','모노','계절','크리스마스']);assert.equal(await p.locator('.theme-thumb canvas').count(),10,'every theme has a sample');
+ assert.deepEqual(await p.locator('[data-action=draft-theme] .theme-name').allTextContents(),['Classic','Cover','Journal','Receipt','Film','Instant','Notebook','Mono','Seasons','Christmas']);assert.equal(await p.locator('.theme-thumb canvas').count(),10,'every theme has a sample');
  assert.equal(await p.locator('[data-action=draft-theme][aria-checked=true]').getAttribute('data-theme'),'basic');
  assert.match(await p.locator('.theme-help').textContent(),/예시 사진/);
  // cancel keeps nothing
