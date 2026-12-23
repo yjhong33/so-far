@@ -1,13 +1,13 @@
 // Korean UI unless the test asks otherwise: Chromium takes its language from LANG.
 process.env.LANG=process.env.TEST_LANG||'ko_KR.UTF-8';
 // Editor: the 테마 tool changes an existing calendar's theme, the canvas redraws, the choice is saved and undoable;
-// back to 기본 clears it. Four tools (배경 · 테마 moved to the icon pair above the calendar) fit the dock at 320 and 390 wide, each ≥48 high.
+// back to 기본 clears it. Three tools (비율 · 배경 · 테마 are the icons under the calendar) fit the dock at 320 and 390 wide, each ≥48 high.
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),{seed}=require('./usability-fixture.cjs');
 (async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']}),checks=[];
  for(const size of [{width:320,height:568},{width:390,height:844}]){const ctx=await browser.newContext({viewport:size,serviceWorkers:'block'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
   await seed(p);
   const tools=await p.locator('.production-toolbar button, .production-toolbar .file-button').evaluateAll(b=>b.map(e=>{const r=e.getBoundingClientRect();return [r.left,r.right,r.height,e.textContent.trim()]}));
-  assert.equal(tools.length,4);assert.ok(tools.every(([l,r,h])=>l>=0&&r<=size.width+.5&&h>=48),'tools on screen and ≥48 high: '+JSON.stringify(tools));
+  assert.equal(tools.length,3);assert.ok(tools.every(([l,r,h])=>l>=0&&r<=size.width+.5&&h>=48),'tools on screen and ≥48 high: '+JSON.stringify(tools));
   const corner=()=>p.evaluate(()=>{const c=document.querySelector('[data-scene]');return [...c.getContext('2d').getImageData(2,Math.floor(c.height/2),1,1).data].slice(0,3)});
   const before=await corner();
   await p.locator('[data-action=sheet][data-sheet=theme]').click();await p.locator('.theme-thumb canvas').nth(7).waitFor();

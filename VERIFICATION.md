@@ -1,3 +1,12 @@
+# Current verification — 편집 비율을 아이콘 줄로 (2026-12-23)
+
+User request: move 비율 from the editor toolbar up to the icon row (as on home).
+- Editor icon row under the calendar is now 비율 · 배경 · 테마, the same as home. 비율 switches to the next ratio at once (3:2 → 9:16 → 4:5 → 1:1), no sheet; it is one undo step and is remembered for new calendars.
+- The toolbar keeps 사진 추가 · 모양 · 월 표시, spread over the full width. The hint wraps between words on narrow screens.
+- Tests: layout-rules / redesign-output use the icon; editor-theme expects three tools.
+- Checked in Chromium: 375×667, 320×568, 390×844 through all ratios plus undo, no scroll; npm test; full browser suite. NOT RUN: physical iPhone.
+- Cache: `sofar-shell-20261223-editor-ratio-pill`.
+
 # Current verification — 편집 아이콘 아래로 · 커버 9:16 달력 확대 (2026-12-23)
 
 User feedback (iPhone): in the editor the 배경 · 테마 icons sat above the calendar; move them under it, the same as on home. In the 9:16 커버 save, move the calendar up, enlarge it and make the day photos bigger.
