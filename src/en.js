@@ -126,6 +126,8 @@ export const EN={
  "계절":"Seasons",
  "크리스마스":"Christmas",
  "즉석 사진":"Snapshot",
+ "다이어리":"Journal",
+ "영수증":"Receipt",
  "사진 미리 보기":"Image preview",
  "커버 사진":"Cover photo",
  "기본":"Classic",

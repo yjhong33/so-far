@@ -4,7 +4,7 @@ import {createProject} from '../src/core.js';
 import {LOOK_FIELDS} from '../src/monthLook.js';
 
 test('projects and backups without a theme (or with an unknown one) are the basic theme',()=>{
- assert.deepEqual(THEMES,['basic','cover','film','instant','note','mono','seasons','christmas']);
+ assert.deepEqual(THEMES,['basic','cover','diary','receipt','film','instant','note','mono','seasons','christmas']);
  assert.equal(themeOf(createProject(2026,12)),'basic');assert.equal(themeOf({theme:'neon'}),'basic');assert.equal(themeOf(null),'basic');
 });
 test('모눈 노트 brings its paper look; basic goes back to the month scenery and drops the field',()=>{
@@ -16,10 +16,10 @@ test('모눈 노트 brings its paper look; basic goes back to the month scenery 
 });
 test('the month look carries the theme to a new calendar for that month',()=>{assert.ok(LOOK_FIELDS.includes('theme'))});
 
-test('every theme gives a complete look; 계절 follows the season; 기본 and 커버 keep a photo background',async()=>{
+test('every theme gives a complete look; 계절 follows the season; 기본, 커버, 다이어리 and 영수증 keep a photo background',async()=>{
  const {SEASONS,seasonOf}=await import('../src/themes.js');
  for(const id of THEMES){const p=createProject(2026,4);p.background='photo-1';applyTheme(p,id);assert.equal(themeOf(p),id);
-  if(id==='basic'||id==='cover')assert.equal(p.background,'photo-1');else{assert.equal(p.background,null);assert.equal(p.defaultBackground,'plain');assert.match(p.plainColor,/^#[0-9a-f]{6}$/);assert.match(p.textColor,/^#[0-9a-f]{6}$/)}}
+  if(['basic','cover','diary','receipt'].includes(id))assert.equal(p.background,'photo-1');else{assert.equal(p.background,null);assert.equal(p.defaultBackground,'plain');assert.match(p.plainColor,/^#[0-9a-f]{6}$/);assert.match(p.textColor,/^#[0-9a-f]{6}$/)}}
  assert.deepEqual([12,1,3,6,9].map(seasonOf),['winter','winter','spring','summer','autumn']);
  const dec=applyTheme(createProject(2026,12),'seasons'),jul=applyTheme(createProject(2026,7),'seasons');assert.equal(dec.plainColor,SEASONS.winter.paper);assert.equal(jul.plainColor,SEASONS.summer.paper);
 });
@@ -30,4 +30,11 @@ test('커버 puts the cover photo on top (portrait) or on the left (landscape) a
   else{assert.ok(l.heroH>0&&l.top>=l.heroH,'calendar starts below the cover');assert.ok(l.left+l.x0*l.scale>=0)}
   assert.ok(l.top+(last.y+last.h)*l.scale<=H+1,'last row inside the page')}
 const basic=geometry(createProject(2026,12),1080,1920);assert.equal(basic.heroH,undefined);
+});
+
+test('다이어리 · 영수증 put the whole calendar inside a paper card on the page, in every ratio',async()=>{
+ const {geometry,formats}=await import('../src/core.js');
+ for(const id of ['diary','receipt'])for(const [w,h] of Object.values(formats))for(const month of [2,8,12]){const W=1080,H=Math.round(1080*h/w),p=applyTheme(createProject(2026,month),id),l=geometry(p,W,H),c=l.card;
+  assert.ok(c.x>=0&&c.y>=0&&c.x+c.w<=W+1&&c.y+c.h<=H+1,`card inside the page (${id} ${w}:${h})`);assert.equal(l.left,c.x);assert.equal(l.top,c.y);
+  for(const s of l.slots){assert.ok(s.x>=0&&s.x+s.w<=c.w+1&&s.y+s.h<=c.h,'every day inside the card')}}
 });

@@ -1,3 +1,14 @@
+# Current verification — 다이어리 · 영수증 테마 (2026-12-23)
+
+User request: more themes where the whole background photo stays and the calendar sits inside a paper card on it (references shared as screenshots; the themes follow the concept, not the reference layouts). Lookback branding stays on every saved file.
+- 다이어리 (Journal): cream paper card with washi tape on the top corners, italic month name, year and filled-days count, a ruled 7-column grid with photos filling the cells and small date chips, and a MEMO area.
+- 영수증 (Receipt): white receipt with torn zigzag edges held by a metal clip; LOOKBACK as the shop name, 「MONTHLY RECEIPT」, month and YEAR / DAYS, round photos (dotted circles for empty days), TOTAL n / days, a barcode and 「SEE YOU NEXT MONTH」.
+- Both keep the photo background (the 배경 button still changes it) and lay the calendar out in the card (`cardGeometry`, `left`/`top` = card corner), so taps and drags map as in every theme (tapping day 2 on 영수증 opens its photo).
+- Saved photos and videos keep the Lookback mark in the bottom-right corner; on these themes it is white, since the corner is on the photo.
+- Theme sheet: 10 themes in 5 columns × 2 rows; fits 375×667 ko and 320×568 en with no truncated names.
+- Checked in Chromium: 9:16 / 4:5 / 3:2 renders, editor + save preview for both, theme sheet sizes; npm test (52); full browser suite. NOT RUN: physical iPhone.
+- Cache: `sofar-shell-20261223-card-themes`.
+
 # Current verification — 저장 미리 보기, 홈 배경 · 테마 아이콘 위치 (2026-12-23)
 
 User feedback: show a preview after 사진 저장 (and the same for 영상); move the home 배경 · 테마 pair down next to the hint under the calendar for reach.
