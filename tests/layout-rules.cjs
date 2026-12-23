@@ -10,7 +10,7 @@ const box=s=>p.locator(s).first().evaluate(e=>{const r=e.getBoundingClientRect()
 // One left line
 for(const s of ['.canvas-gesture-hint','.tray-head span','.unplaced-thumbnails>button','.production-toolbar','.dock-save-actions .primary'])assert.equal((await box(s)).x,16,`${s} starts on the 16px line at ${width}`);
 // Group spacing
-const hint=await box('.canvas-gesture-hint'),head=await box('.tray-head'),strip=await box('.unplaced-thumbnails'),toolbar=await box('.production-toolbar'),primary=await box('.dock-save-actions .primary'),video=await box('.dock-save-actions .reels-save');
+const hint=await box('.studio-hint-row'),head=await box('.tray-head'),strip=await box('.unplaced-thumbnails'),toolbar=await box('.production-toolbar'),primary=await box('.dock-save-actions .primary'),video=await box('.dock-save-actions .reels-save');
 assert.equal(head.y-hint.b,height<=620?16:24,'tray group is separated from the canvas group');assert.equal(strip.y-head.b,8,'inside the tray group: 8');assert.equal(toolbar.y-strip.b,height<=620?16:24,'dock group is separated from the tray group');assert.equal(primary.y-toolbar.b,8,'toolbar and save actions: 8');
 // Buttons
 assert.ok(primary.h>=48&&video.h>=48,'save buttons are at least 48 high');assert.equal(video.x-primary.r,8,'8 between save buttons');assert.ok(primary.w>video.w*1.5,'main save action dominates the secondary video action');
