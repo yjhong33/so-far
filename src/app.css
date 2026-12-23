@@ -975,9 +975,12 @@ body.ghost-flying .daypick-cursor{opacity:0;transition:none}
 .month-bg-button:active .bg-swatch{transform:scale(.9);opacity:1}
 @media(hover:hover){.month-bg-button:hover .bg-swatch{opacity:1}}
 /* Home: the hint belongs to the calendar, so it sits right under the card; card and hint are centered together */
-.month-carousel{--help:30px;--card-h:min(calc(var(--card-w)/1.5),calc(100cqh - 16px - var(--help)))}
+.month-carousel{--help:56px;--card-h:min(calc(var(--card-w)/1.5),calc(100cqh - 16px - var(--help)))}
 .month-carousel .month-card,.month-carousel .month-side,.month-carousel .month-arrow{top:calc(50% - var(--help)/2)}
-.month-carousel .month-help{position:absolute;z-index:2;top:calc(50% - var(--help)/2 + var(--card-h)/2 + 10px);left:calc(50% - var(--card-h)*.75);width:calc(var(--card-h)*1.5);margin:0;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* The hint and the 배경 · 테마 pair share one row under the card, within thumb reach. */
+.month-carousel .month-help-row{position:absolute;z-index:2;top:calc(50% - var(--help)/2 + var(--card-h)/2 + 4px);left:calc(50% - var(--card-h)*.75);width:calc(var(--card-h)*1.5);height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
+.month-carousel .month-help{position:static;flex:1;min-width:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.month-help-row .look-pill{pointer-events:auto;margin-right:-10px}
 /* Settings › 언어: one row, the three choices on the right (wraps under the label on narrow screens); each choice is a 48px target */
 .lang-group{margin-top:16px}
 .lang-row{flex-wrap:wrap;cursor:default;padding:7px 0}

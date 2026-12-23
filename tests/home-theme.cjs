@@ -23,9 +23,9 @@ const src=fs.readFileSync(__dirname+'/day-picker.cjs','utf8');const mock=eval('(
  assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('.look-coach')).pointerEvents),'none','bubble never blocks a tap');
  await p.reload();await home();assert.equal(await p.locator('.look-coach').count(),0,'bubble shown only on the first visit');
  // geometry
- const g=await p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect();const gear=r('[data-action=go][data-page=settings]'),t=r('.month-theme-button'),b=r('.month-bg-button'),l=r('.month-selection-label');return {gear:gear.x+gear.width/2,theme:t.x+t.width/2,th:t.height,bh:b.height,bRight:b.right,tLeft:t.left,mid:[l.y+l.height/2,t.y+t.height/2,b.y+b.height/2],labelRight:l.right,bLeft:b.left}});
- assert.ok(g.th>=48&&g.bh>=48,'48px targets');assert.ok(Math.abs(g.theme-g.gear)<=2,`theme button in the gear column (${g.theme} vs ${g.gear})`);
- assert.ok(Math.abs(g.mid[0]-g.mid[1])<2&&Math.abs(g.mid[0]-g.mid[2])<2,'both on the month line');assert.ok(g.bRight<=g.tLeft&&g.bLeft>g.labelRight,'배경 then 테마, right of the month label');
+ const g=await p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect();const gear=r('[data-action=go][data-page=settings]'),t=r('.month-theme-button'),b=r('.month-bg-button'),l=r('.month-help'),c=r('.month-card');return {gear:gear.x+gear.width/2,theme:t.x+t.width/2,th:t.height,bh:b.height,bRight:b.right,tLeft:t.left,mid:[l.y+l.height/2,t.y+t.height/2,b.y+b.height/2],labelRight:l.right,cardBottom:c.bottom,cardRight:c.right,tRight:t.right,tTop:t.top,bLeft:b.left}});
+ assert.ok(g.th>=48&&g.bh>=48,'48px targets');assert.ok(g.tTop>=g.cardBottom&&Math.abs(g.tRight-g.cardRight)<=12,`theme button under the card at its right edge (${g.tRight} vs ${g.cardRight})`);
+ assert.ok(Math.abs(g.mid[0]-g.mid[1])<2&&Math.abs(g.mid[0]-g.mid[2])<2,'both on the hint row under the calendar');assert.ok(g.bRight<=g.tLeft&&g.bLeft>g.labelRight,'배경 then 테마, right of the hint');
  assert.equal(await p.locator('.month-theme-button').getAttribute('aria-label'),`${month}월 테마 바꾸기`);
  assert.equal(await p.evaluate(()=>{const m=document.querySelector('main');return m.scrollHeight-m.clientHeight}),0,'home still fits one screen');
  // sheet

@@ -1,3 +1,11 @@
+# Current verification — 저장 미리 보기, 홈 배경 · 테마 아이콘 위치 (2026-12-23)
+
+User feedback: show a preview after 사진 저장 (and the same for 영상); move the home 배경 · 테마 pair down next to the hint under the calendar for reach.
+- 사진 저장 and 영상 만들기 both open the same preview sheet once the file is made: the image or the looping, muted video, 「사진/영상 미리 보기」 title, 「저장·공유」 (OS share sheet) and 「파일로 저장」. The share now starts from a fresh tap in the sheet, so iOS no longer drops it after a long render. The old direct-share path (`sendPreparedFile`) is removed.
+- Home: the 배경 · 테마 icon pair moved from beside the month label to the row under the card, right of 「달력을 누르면 사진을 고를 수 있어요」; the first-time coach bubble follows it. The carousel reserves 56px for that row. English hint shortened to 「Tap to add photos」 so it fits at 320px.
+- Checked in Chromium: save preview for image and video at 9:16 and 3:2 (375×667, 320×568; no page scroll); home at 375×667 ko, 390×844 ko, 320×568 en (no scroll, theme sheet opens from the moved icon); npm test; full browser suite. NOT RUN: physical iPhone, the iOS share sheet.
+- Cache: `sofar-shell-20261223-save-preview`.
+
 # Current verification — 커버 테마 가로 배치와 커버 사진 편집 (2026-12-23)
 
 User feedback (iPhone home screenshot, 3:2 커버): the cover photo was cut to a thin strip and the calendar sat small in the middle of the paper.
