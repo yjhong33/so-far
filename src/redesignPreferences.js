@@ -5,4 +5,4 @@ export function rememberRatio(value){if(!exportRatios.some(([r])=>r===value))ret
 export function monthIndex(year,month){return year*12+month-1}
 export function indexedMonth(index){return {year:Math.floor(index/12),month:index%12+1}}
 export function monthKey(year,month){return `${year}-${String(month).padStart(2,'0')}`}
-export const shapeNames={stamp:tr('사각 우표'),cstamp:tr('원형 우표'),round:tr('라운드'),square:tr('사각'),circle:tr('원형')};
+export const shapeNames={stamp:tr('사각 우표'),cstamp:tr('원형 우표'),round:tr('라운드'),square:tr('사각'),circle:tr('원형'),print:tr('즉석 사진')};

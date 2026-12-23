@@ -559,7 +559,7 @@ input[type=checkbox],input[type=range]{transition:background-color .16s ease,bor
 .unplaced-thumbnails .tray-auto small{color:var(--accent);font-weight:500}
 .unplaced-thumbnails .tray-auto span.tray-thumb{margin:0;font-weight:400}
 .redesign-dock{padding:24px 16px calc(16px + env(safe-area-inset-bottom))}
-.redesign-dock .production-toolbar{padding:0;margin:0 0 8px;gap:0;grid-template-columns:repeat(6,minmax(0,1fr))}
+.redesign-dock .production-toolbar{padding:0;margin:0 0 8px;gap:0;grid-template-columns:repeat(4,minmax(0,1fr))}
 .redesign-dock .production-toolbar button,.redesign-dock .production-toolbar .file-button{height:56px;min-height:56px;font-size:11px}
 .production-toolbar button span{white-space:nowrap}
 .redesign-dock .dock-save-actions{display:flex;gap:8px}
@@ -1038,10 +1038,13 @@ body.ghost-flying .daypick-cursor{opacity:0;transition:none}
 .studio-header h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .studio-header h1 small{overflow:hidden;text-overflow:ellipsis}
 @media(max-width:360px){html[lang=en] .studio-header h1{font-size:16px;padding:0 4px}}
-@media(max-width:400px){html[lang=en] .redesign-dock .production-toolbar{grid-template-columns:repeat(6,minmax(44px,auto));justify-content:space-between}html[lang=en] .redesign-dock .production-toolbar button,html[lang=en] .redesign-dock .production-toolbar .file-button{font-size:10.5px;padding:0 2px}}
+
 
 /* 테마 sheet: eight portrait cards, 4 + 4. */
 .theme-options{margin:2px 0 10px}
 .theme-glyph[data-theme=christmas]{background:#7d1b26}
 .theme-glyph[data-theme=christmas] b{background:#e5b95c}
 .theme-glyph[data-theme=christmas] i{background:#fbf3e4}
+/* Editor: 배경 · 테마 icon pair above the calendar, right-aligned like home (theme button in the ··· column). */
+.studio-look-row{display:flex;justify-content:flex-end;align-items:center;flex-shrink:0;height:44px;margin:-6px 0 -2px;padding:0 16px}
+.studio-look-row .look-pill{margin-right:-10px}

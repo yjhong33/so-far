@@ -3,7 +3,7 @@ export const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct'
 export const fullMonths=['January','February','March','April','May','June','July','August','September','October','November','December'];
 export const formats={'9:16':[1080,1920],'3:2':[1620,1080],'16:9':[1920,1080],'4:5':[1080,1350],'1:1':[1080,1080]};
 export const imageFormats=Object.fromEntries(Object.entries(formats).map(([key,size])=>[key,size.map(n=>n*2)]));
-export const shapes=[['square',tr('사각')],['circle',tr('원형')],['round',tr('라운드')],['stamp',tr('사각 우표')],['cstamp',tr('원형 우표')]];
+export const shapes=[['square',tr('사각')],['circle',tr('원형')],['round',tr('라운드')],['stamp',tr('사각 우표')],['cstamp',tr('원형 우표')],['print',tr('즉석 사진')]];
 export function days(y,m){return new Date(Date.UTC(y,m,0)).getUTCDate()}
 export function offset(y,m){return (new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7}
 export function dateParts(key){if(!/^\d{4}-\d{2}-\d{2}$/.test(key||''))return null;const [year,month,day]=key.split('-').map(Number);return year>=1900&&year<=2200&&month>=1&&month<=12&&day>=1&&day<=days(year,month)?{year,month,day}:null}

@@ -1,3 +1,12 @@
+# Current verification — 즉석 사진 shape, editor 배경 · 테마 icons, richer 크리스마스 (2026-12-23)
+
+User feedback (iPhone screenshot of the editor with the 크리스마스 theme): add the instant-print look as a photo shape; put 배경 and 테마 as icons like on home instead of toolbar tools; make 크리스마스 more decorated with a tree and ornaments.
+- New photo shape 즉석 사진 / Snapshot (id `print`): white card with a deeper bottom edge and a hairline outline; the crop editor uses the same photo window (`photoWindow` in render.js), so framing and panning stay aligned. Older versions show such a calendar with plain square photos (no validation rejects the id).
+- Editor: 배경 · 테마 are the same quiet icon pair as on home (background thumbnail + theme glyph), right-aligned above the calendar with the 테마 icon in the ··· column; the dock keeps 사진 추가 · 비율 · 모양 · 월 표시 (4 tools; English 「Add Photos」 fits again). Accessible names stay 「배경」 and 「테마 X 변경」.
+- 크리스마스: adds baubles hanging from the lights (kept clear of the title), holly in the top corners, scattered gold stars and a decorated tree with garland, baubles and a glowing star on its own snowbank (bottom-left), with the snowman on the right; all under the photos.
+- Checked in Chromium: editor at 375×667 and 320×568 (no page scroll, icon pair aligned), shape sheet fits six shapes, 크리스마스 at 9:16 / 4:5 / 3:2 in several months; npm test; full browser suite. NOT RUN: physical iPhone.
+- Cache: `sofar-shell-20261223-print-xmas-tree`.
+
 # Current verification — Portrait theme cards, 크리스마스 theme, credit (2026-12-23)
 
 User feedback: the landscape previews with few photos looked worse than before; go back to portrait cards like the editor renders (the user circled 커버, 필름, 인스턴트, 모노, 모눈 노트, 계절 at 9:16), add a Christmas edition (snowman welcome, can be one theme), and credit only 「Yongju Hong」.
