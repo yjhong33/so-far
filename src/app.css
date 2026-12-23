@@ -1059,3 +1059,18 @@ body.ghost-flying .daypick-cursor{opacity:0;transition:none}
 .theme-glyph[data-theme=receipt] b{background:#2b2723}
 .theme-glyph[data-theme=receipt] i{background:#fbfaf7;border-radius:50%}
 @media (max-width:360px){.theme-options{gap:10px 4px}.theme-options button{padding:3px 3px 5px}.theme-options .theme-name{margin:0 -2px}.theme-options .theme-name{font-size:11px;letter-spacing:-.3px}}
+
+/* Home 비율: the card follows the saved ratio (--ar = width / height, set on the carousel). */
+.month-carousel{--ar:1.5;--card-h:min(calc(var(--card-w)/var(--ar)),calc(100cqh - 16px - var(--help)))}
+.month-card{width:calc(var(--card-h)*var(--ar))}
+.month-side{width:calc(var(--card-h)*var(--ar)*.8)}
+.month-side.previous{right:calc(50% + var(--card-h)*var(--ar)/2 - 7px)}
+.month-side.next{left:calc(50% + var(--card-h)*var(--ar)/2 - 7px)}
+.month-carousel .month-help-row{--row-w:min(calc(100cqw - 32px),420px);left:calc(50% - var(--row-w)/2);width:var(--row-w)}
+.month-ratio-button{position:relative;display:flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:48px;min-height:48px;padding:0;margin:0;background:none;border-radius:50%;color:#e8edf2}
+.ratio-glyph{display:flex;flex-direction:column;align-items:center;gap:3px}
+.ratio-glyph i{display:block;border:1.6px solid currentColor;border-radius:2.5px;box-sizing:border-box;width:18px;height:12px;opacity:.9}
+.ratio-glyph[data-ratio="9:16"] i{width:9px;height:16px}
+.ratio-glyph[data-ratio="4:5"] i{width:12px;height:15px}
+.ratio-glyph[data-ratio="1:1"] i{width:14px;height:14px}
+.ratio-glyph b{font-size:10px;font-weight:600;line-height:1;letter-spacing:-.2px}
