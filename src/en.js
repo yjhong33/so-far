@@ -110,6 +110,7 @@ export const EN={
  "사진을 눌러 편집 · 끌어서 날짜 이동·삭제":"Tap to edit · Drag to move or delete",
  "달력 비율 {0} 변경":"Change calendar ratio {0}",
  "비율 {0}":"Ratio {0}",
+ "비율 {0}, 눌러서 바꾸기":"Ratio {0}, tap to change",
  "사진 모양 변경":"Change photo shape",
  "모양":"Shape",
  "배경":"Background",

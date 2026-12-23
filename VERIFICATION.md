@@ -1,3 +1,13 @@
+# Current verification — 홈 비율 버튼 (2026-12-23)
+
+User request: add 비율 to the icon pair under the home calendar; tapping it should change the ratio right away (no popup) and the card above should follow.
+- The pill under the card is now 비율 · 배경 · 테마. Each tap on 비율 moves to the next ratio (3:2 → 9:16 → 4:5 → 1:1 → 3:2), saves it as the ratio new calendars start with, and redraws the month card (and its neighbours) in that shape (about 0.1 s in Chromium). The icon shows the ratio's outline and its numbers; the accessible name is 「비율 X, 눌러서 바꾸기」.
+- The carousel sizes the card from the ratio (`--ar`), so tall ratios use the height and wide ones the width; home still fits one screen. The hint row now spans the page margins (lines up with the title) so the hint and three icons fit.
+- Month art is cached per ratio.
+- New test `tests/home-ratio.cjs` (each ratio drawn at the right shape, no sheet, no scroll, 48px target, 375×667 and 320×568). Updated layout-rules / home-theme for the row position.
+- Checked in Chromium: 375×667 ko, 320×568 en, 390×844 ko through all four ratios; npm test; full browser suite. NOT RUN: physical iPhone.
+- Cache: `sofar-shell-20261223-home-ratio`.
+
 # Current verification — 영수증 크게, 테마 이름 영어로 (2026-12-23)
 
 User feedback: the receipt and its photos should be bigger; show every theme name in English.
