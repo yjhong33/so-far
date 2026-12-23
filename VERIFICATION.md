@@ -1,3 +1,12 @@
+# Current verification — App Store 자료: 지원 페이지 · 스크린샷 · 문구 (2026-12-24)
+
+User request: prepare what the App Store submission still needs; contact email yongju5138@gmail.com (the user asked to publish it).
+- New public support page `/support` (built to `dist/support.html` from `src/legal.js`): contact email, five FAQ items (photo access, saving to Photos, ratio/background/theme icons, data stays on device, language), link to the privacy policy; Korean and English. The privacy policy now ends with the same contact address.
+- `docs/app-store/screenshots-ko/1–6.jpg` (1290×2796, sample photos only, "예시 이미지" on each). Screenshot 4 is new: 10 themes (Cover, Receipt, Film renders + theme names) instead of the old 5-shape slide.
+- `docs/APP_STORE_RELEASE.md` updated: registered name, support URL, China mainland excluded, description/keywords for 10 themes · 6 shapes · ratio icon, review notes (sign-in not required), submission steps with what is done.
+- Checked: support page rendered in Chromium (ko/en, mailto link), settings-native test reads /support.html; npm test; full browser suite. NOT RUN: physical iPhone; the store listing itself is entered by the user.
+- Cache: `sofar-shell-20261224-support-page`.
+
 # Current verification — 편집 비율을 아이콘 줄로 (2026-12-23)
 
 User request: move 비율 from the editor toolbar up to the icon row (as on home).
