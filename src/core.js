@@ -12,7 +12,7 @@ export function isRoundPhoto(p){return ['circle','cstamp'].includes(p.shape)}
 export function calendarPhotoRatio(p,landscape=formats[p.ratio]?.[0]>formats[p.ratio]?.[1]){return landscape&&!isRoundPhoto(p)?'4:3':'1:1'}
 export function calendarCrop(p,crop,landscape){return {...defaultCrop(p.shape),...crop,shape:p.shape,ratio:calendarPhotoRatio(p,landscape)}}
 // 커버 theme: a cover photo fills the top of the page and the calendar is laid out in the space below it.
-export function coverHeight(W,H){return Math.round(H*(W>H?.3:H/W>1.5?.38:H/W>1.1?.36:.32))}
+export function coverHeight(W,H){return Math.round(H*(W>H?.3:H/W>1.5?.5:H/W>1.1?.42:.36))}
 // 커버: portrait pages put the cover photo in a band on top; landscape pages put it in a panel on the left and the
 // calendar on the right, so the photo is not cut to a thin strip and the calendar keeps its size.
 // `left` is where the calendar's own drawing starts (every caller uses it instead of centering on its own).
