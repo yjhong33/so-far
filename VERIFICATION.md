@@ -1,3 +1,15 @@
+# Current verification — 새 테마 4종: Pop · Doodle · Scrapbook · Minimal (2026-12-24)
+
+User request: themes look cheap — make Instagram-style themes (kitsch, speech-bubble/sticker feel, handwriting).
+- Pop: pink paper with checkerboard bands, halftone dots and sparkles; month on a yellow sticker label with a hard shadow and a blue year sticker; empty days are pastel blocks with big numbers; photos are white-bordered stickers (any of the six shapes) with a hard offset shadow and a colored date badge.
+- Doodle: cream paper, crayon sun and rainbow, little hearts/stars; month in multi-color crayon letters with a squiggle underline; empty days are hand-drawn boxes; each photo gets a waxy crayon frame (circle for the circle shape) and a colored date.
+- Scrapbook (다꾸): dot-grid paper, flower/heart/star stickers and a paper scrap; month on a torn paper strip with washi tape; photos are tilted white-bordered cut-outs with patterned washi tape or a sticker; empty days are dashed slots.
+- Minimal: white page, a thin big month number with a hairline, tiny grey dates, photos without borders.
+- Fonts: three Latin-only OFL fonts (Lilita One, Gaegu Bold, Caveat; 74 KB total) under `THEME-FONTS-LICENSE.txt`, precached by the service worker; the renderer waits for the theme's font before drawing (editor, saved image and video use the same path). Korean custom titles fall back to the UI font.
+- New themes come right after Classic in the picker; old projects/backups are unchanged (theme ids are optional and unknown ids stay Classic).
+- Checked: npm test 52/52; browser suite 30/30 (theme list tests updated to 14); renders at 1080×1920 and 1620×1080 with 20 / 5 photos and square / circle shapes; in-app theme sheet with own photos and apply; no runtime errors. NOT RUN: physical iPhone.
+- Cache: `sofar-shell-20261224-kitsch-themes`.
+
 # Current verification — 테마 스와이프 고르기 · 배경 시트 흔들림 제거 · 시트 끌어내려 닫기 · 라벨 (2026-12-24)
 
 User request: themes looked cheap in the small 5×2 grid — show them big and choose by swiping; picking a color/photo in the background sheet moved the calendar — only the changing part should change, and the 풍경/단색/사진 선택 tiles were not intuitive; sheets must close when pulled down; rename 월 표시 to 라벨.
