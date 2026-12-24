@@ -1,6 +1,6 @@
 import {tr,isKo,LANG,LOCALE} from './i18n.js';import {defaultBackgroundURL} from './backgrounds.js';
 import {getAsset} from './storage.js';
-import {ART,ART_FONTS} from './themeArt.js';
+import {ART,ART_FONTS} from './themeArt.js';import {drawDecor,decorFontLoads} from './decor.js';
 import {geometry,CARD_THEMES,months,fullMonths,calendarCrop,cropRatio,clampCrop,appearance} from './core.js';
 import {themeOf,SEASONS,seasonOf,FILM_ACCENT,COVER_PAPER,XMAS} from './themes.js';
 const defaultImages=new Map();
@@ -49,7 +49,7 @@ async function paintBackground(ctx,p,W,H,loader){if(themeOf(p)==='cover'){ctx.fi
 export const PLAIN_DEFAULT='#263c4b';
 export function plainInk(p){return /^#[0-9a-f]{6}$/i.test(p?.plainColor||'')?p.plainColor:PLAIN_DEFAULT}
 export function textInk(p){return /^#[0-9a-f]{6}$/i.test(p?.textColor||'')?p.textColor:'#ffffff'}
-function isDarkInk(hex){const n=parseInt(hex.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return .2126*r+.7152*g+.0722*b<110}
+export function isDarkInk(hex){const n=parseInt(hex.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return .2126*r+.7152*g+.0722*b<110}
 // ---- Themes (see themes.js). 'basic' draws exactly as before; the others change paper, type and how photos sit.
 const MONO_FONT="ui-monospace,SFMono-Regular,Menlo,'DejaVu Sans Mono',monospace";
 function rng(seed){let x=seed>>>0||1;return ()=>((x=Math.imul(x^x>>>15,2246822507)^Math.imul(x^x>>>13,3266489909),x^=x>>>16)>>>0)/4294967296}
@@ -140,7 +140,7 @@ function paperCard(ctx,l,p){const c=l.card,receipt=p.theme==='receipt',r=rng(p.m
   for(const [tx,rot] of [[c.x+c.w*.08,-.62],[c.x+c.w*.92,.62]]){ctx.save();ctx.translate(tx,c.y+c.w*.01);ctx.rotate(rot);ctx.fillStyle='rgba(214,196,160,.82)';const w=c.w*.2,h=c.w*.055;ctx.fillRect(-w/2,-h/2,w,h);ctx.fillStyle='rgba(255,255,255,.25)';for(let k=0;k<5;k++)ctx.fillRect(-w/2+k*w/5,-h/2,w/10,h);ctx.restore()}}
  ctx.restore()}
 function dashed(ctx,x1,x2,y,w){ctx.save();ctx.setLineDash([w*3,w*2.4]);ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2,y);ctx.stroke();ctx.restore()}
-async function drawSceneUnqueued(p,canvas,time=Infinity,loader=loadMedia){const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height,l=geometry(p,W,H),LW=l.fontW||W,theme=themeOf(p);ctx.imageSmoothingQuality='high';if(ART_FONTS[theme])try{await document.fonts.load(ART_FONTS[theme])}catch{}ctx.clearRect(0,0,W,H);
+async function drawSceneUnqueued(p,canvas,time=Infinity,loader=loadMedia){const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height,l=geometry(p,W,H),LW=l.fontW||W,theme=themeOf(p);ctx.imageSmoothingQuality='high';if(ART_FONTS[theme])try{await document.fonts.load(ART_FONTS[theme])}catch{}if(p.decor?.length&&!p.hideDecor)try{await Promise.all(decorFontLoads(p).map(f=>document.fonts.load(f,'가나')))}catch{}ctx.clearRect(0,0,W,H);
  const layer=loader.backgroundLayer?.(W,H);if(layer)ctx.drawImage(layer,0,0);else await paintBackground(ctx,p,W,H,loader);
  const paper=!p.background&&p.defaultBackground==='plain';
  if(theme==='cover'){const h=l.hero;ctx.fillStyle=`rgba(0,0,0,${p.dim})`;ctx.fillRect(0,0,h.w,h.h);const g=ctx.createLinearGradient(0,h.h*.45,0,h.h);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.42)');ctx.fillStyle=g;ctx.fillRect(0,0,h.w,h.h);coverRings(ctx,W,H,h)}
@@ -195,7 +195,7 @@ async function drawSceneUnqueued(p,canvas,time=Infinity,loader=loadMedia){const 
   else if(theme==='diary'||theme==='receipt'){ctx.drawImage(tile,r.x,r.y,r.w,r.h);if(p.dates){const fs=l.cell*(theme==='receipt'?.15:.15),t=String(slot.day);ctx.save();ctx.font=theme==='receipt'?`600 ${fs}px ${MONO_FONT}`:`600 ${fs}px SoFarUI,Arial,sans-serif`;const tw=ctx.measureText(t).width,px=theme==='receipt'?slot.x+slot.w/2-tw/2-fs*.35:slot.x+slot.w-tw-fs*.7,py=theme==='receipt'?slot.y+slot.h-fs*.6:slot.y+fs*.25;ctx.fillStyle='rgba(251,250,247,.92)';ctx.beginPath();ctx.roundRect(px,py,tw+fs*.7,fs*1.25,fs*.3);ctx.fill();ctx.fillStyle='#2b2723';ctx.textAlign='left';ctx.fillText(t,px+fs*.35,py+fs*.95);ctx.restore()}}
   else ctx.drawImage(tile,r.x,r.y,r.w,r.h);
   ctx.globalAlpha=1}
- ctx.restore();return l}
+ ctx.restore();if(p.decor?.length&&!p.hideDecor)drawDecor(ctx,p,W,H);return l}
 let renderQueue=Promise.resolve();
 export function drawScene(p,canvas,time=Infinity,loader=loadMedia){const job=renderQueue.then(()=>drawSceneUnqueued(p,canvas,time,loader));renderQueue=job.catch(()=>{});return job}
 export async function sceneCanvas(p,W,H,time=Infinity,loader=loadMedia){await Promise.all([document.fonts.load('500 20px SoFarSerif'),document.fonts.load('400 20px SoFarUI')]);await prepareMedia(p,loader);const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;await drawScene(p,canvas,time,loader);return canvas}
