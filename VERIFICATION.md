@@ -1,3 +1,14 @@
+# Current verification — 테마 스와이프 고르기 · 배경 시트 흔들림 제거 · 시트 끌어내려 닫기 · 라벨 (2026-12-24)
+
+User request: themes looked cheap in the small 5×2 grid — show them big and choose by swiping; picking a color/photo in the background sheet moved the calendar — only the changing part should change, and the 풍경/단색/사진 선택 tiles were not intuitive; sheets must close when pulled down; rename 월 표시 to 라벨.
+- Theme sheet: one large preview per theme in a sideways scroll-snap row (the centred card is the choice), the theme name under it, a chip row to jump. In the editor, with 6+ placed photos the previews use the user's own photos; otherwise the sample photos (the help line says which). Choosing always starts from the look the sheet opened with, so swiping past a plain-paper theme and back keeps a photo background. The editor canvas follows the choice.
+- Background sheet: a segmented row 풍경 · 단색 · 내 사진 (round month-scenery / color / photo icons) and a fixed-height detail row (month note · color swatches · drag hint + 다른 사진). Switching updates only those rows and the preview; the preview canvas keeps its exact position (measured: same rect across scenery → plain → color → scenery → photo → plain → photo at 375 and 320). Leaving 내 사진 remembers the photo so it can be chosen again in the same sheet.
+- Shape sheet: choosing a shape no longer rebuilds the sheet (highlight moves in place).
+- Pull to close: every sheet can be dragged down from the handle (larger grab area), the title row or empty space; it follows the finger, springs back, and closes on a long pull or flick. A sheet with unapplied changes springs back and asks first. Home sheets now compare with what they opened with (before, closing a home sheet by the handle always asked).
+- 월 표시 → 라벨 (toolbar and sheet title; English already "Labels").
+- Checked: npm test 52/52; browser suite 30/30 (home-theme, monthly-backgrounds, redesign-v1, simple-editor updated for the new names); Chromium captures at 320×568 / 375×667 / 430×932, ko and en, 9:16 and 3:2 — no sheet scrolling, no page overflow, no runtime errors. NOT RUN: physical iPhone / Safari touch feel.
+- Cache: `sofar-shell-20261224-theme-swipe`.
+
 # Current verification — App Store 자료: 지원 페이지 · 스크린샷 · 문구 (2026-12-24)
 
 User request: prepare what the App Store submission still needs; contact email yongju5138@gmail.com (the user asked to publish it).
