@@ -802,9 +802,9 @@ body.ghost-flying .daypick-cursor{opacity:0;transition:none}
 .daypick-album span{display:flex;align-items:center;gap:4px;max-width:100%;min-width:0}
 .daypick-album b{font-size:1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .daypick-album svg{width:16px;height:16px;flex-shrink:0;color:var(--muted)}
-.album-list h3{font-size:.8125rem;color:var(--muted);font-weight:600;margin:24px 0 8px}
+.sheet-albums .sheet-content h3,.sheet-albums .screen-page-body h3{font-size:.8125rem;color:var(--muted);font-weight:600;margin:24px 0 8px}
 .album-row{display:flex;align-items:center;gap:16px;width:100%;min-height:64px;padding:8px 0;border-radius:0;text-align:left;border-top:1px solid var(--line)}
-.album-list>.album-row:first-child,.album-list h3+.album-row{border-top:0}
+.sheet-albums .album-row:first-child,.sheet-albums h3+.album-row{border-top:0}
 .album-cover{position:relative;width:48px;height:48px;border-radius:8px;background:var(--elevated);display:grid;place-items:center;flex-shrink:0;overflow:hidden}
 .album-cover svg{width:22px;height:22px;color:var(--muted);transition:opacity .2s}
 .album-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s}
@@ -1134,6 +1134,53 @@ body.ghost-flying .daypick-cursor{opacity:0;transition:none}
 .handle::before{content:'';position:absolute;inset:-14px -70px}
 .bg-detail .plain-swatches{grid-template-columns:repeat(8,minmax(0,1fr))!important;row-gap:0}
 .sheet-theme .theme-help{word-break:keep-all}
+/* First-launch intro film (introFilm.js) */
+.intro-film{position:fixed;inset:0;z-index:1000;background:radial-gradient(120% 80% at 50% 25%,#fffdf9,#f6efe6 60%,#f1e6dc);color:#2a2320;overflow:hidden;font-family:var(--font-ui);transition:opacity .38s}
+.intro-film.closing{opacity:0}
+.film-photos img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity var(--fade,.28s)}
+.film-photos img.on{opacity:1}
+.intro-film.play:not(.to-card) .film-photos img.on{animation:film-zoom 1.4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes film-zoom{from{transform:scale(1.09)}to{transform:scale(1)}}
+.film-photos::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0005,#0003 45%,#0007);transition:opacity .5s}
+.to-card .film-photos::after{opacity:0}
+.to-card .film-photos img:not(:last-child){opacity:0}
+.to-card .film-photos img:last-child{box-shadow:0 22px 44px #6b4a3a33}
+.film-title{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#fff;display:flex;flex-direction:column;align-items:center;gap:10px;text-shadow:0 2px 18px #0008;transition:opacity .35s,transform .5s;pointer-events:none}
+.film-title .brand{font:500 clamp(46px,14vw,62px)/1 SoFarSerif,Georgia,serif;letter-spacing:-.5px}
+.film-title span{font-size:15px;font-weight:500;opacity:.92;letter-spacing:.01em}
+.intro-film:not(.play) .film-title{opacity:0}
+.play .film-title{animation:film-title-in .8s .15s cubic-bezier(.2,.8,.2,1) both}
+@keyframes film-title-in{from{opacity:0;transform:translateY(calc(-50% + 10px))}to{opacity:1;transform:translateY(-50%)}}
+.to-card .film-title{animation:none;opacity:0;transform:translateY(-50%) scale(.96)}
+.film-card{position:absolute;border-radius:14px;overflow:hidden;z-index:2;box-shadow:0 22px 44px #6b4a3a33,0 0 0 1px #00000008;opacity:0;transition:opacity .2s}
+.cards .film-card{opacity:1}
+.film-card-inner,.film-page{position:absolute;inset:0}
+.film-page canvas{width:100%;height:100%;display:block}
+.film-caption{position:absolute;left:0;right:0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;opacity:0;transform:translateY(8px);transition:opacity .45s,transform .45s}
+.cards .film-caption{opacity:1;transform:none}
+.film-caption small{font-size:13px;color:#8a7468;letter-spacing:.02em}
+.film-caption strong{font:500 30px/1.2 SoFarSerif,Georgia,serif}
+.film-theme{margin-top:10px;font-style:normal;font-size:12px;font-weight:600;letter-spacing:.06em;padding:5px 12px;border-radius:999px;background:#2a2320;color:#fff;min-width:64px}
+.at-end .film-photos,.at-end .film-card,.at-end .film-caption,.at-end .film-title{opacity:0;transition:opacity .35s;pointer-events:none}
+.film-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;padding:calc(56px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));text-align:center;opacity:0;pointer-events:none;transition:opacity .45s .15s}
+.at-end .film-end{opacity:1;pointer-events:auto}
+.film-fan{position:relative;width:100%;flex:1;min-height:0;max-height:460px;margin-bottom:12px}
+.fan-card{position:absolute;left:50%;top:50%;width:min(44vw,190px);aspect-ratio:9/16;margin-left:calc(min(44vw,190px) / -2);transform:translateY(-50%);border-radius:12px;overflow:hidden;box-shadow:0 16px 34px #6b4a3a38,0 0 0 1px #00000008;transition:transform .7s cubic-bezier(.2,1.2,.3,1)}
+.fan-card canvas{width:100%;height:100%;display:block}
+.fan-1{z-index:2}
+.film-fan.open .fan-0{transform:translateY(-47%) translateX(-52%) rotate(-9deg)}
+.film-fan.open .fan-1{transform:translateY(-53%)}
+.film-fan.open .fan-2{transform:translateY(-47%) translateX(52%) rotate(9deg)}
+.film-end h1{margin:0;font-size:25px;font-weight:600;line-height:1.32;letter-spacing:-.02em}
+.film-end p{margin:0 0 14px;font-size:14px;color:#8a7468}
+.film-end .film-start{background:#2a2320;color:#fff}
+.film-end .film-start{width:100%;max-width:420px;min-height:52px;margin:0;font-size:16px}
+.film-end .example-label{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top));font-size:11px;color:#8a746899}
+.film-skip{position:absolute;right:12px;top:calc(8px + env(safe-area-inset-top));z-index:3;min-height:44px;padding:0 12px;color:#fff;text-shadow:0 1px 8px #0008;font-size:14px}
+.at-end .film-skip{opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.intro-film *{animation:none!important;transition:none!important}}
+@media(max-height:620px){.film-fan{max-height:300px}.film-end h1{font-size:21px}}
+.to-card .film-skip{color:#2a2320;text-shadow:none}
 /* 글씨 · 스티커 — toolbar now has five tools */
 .redesign-dock .production-toolbar{grid-template-columns:repeat(5,minmax(0,1fr))}
 /* the editing layer over the calendar */

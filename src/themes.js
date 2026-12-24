@@ -3,9 +3,9 @@ import {monthlyBackground,monthlyDim} from './backgrounds.js';
 // (background, text color, brightness); the 배경 button can still change the background afterwards
 // (in 커버 the background is the cover photo; 다이어리 and 영수증 keep the photo around their paper card).
 // Stored as the optional project/month-look field `theme`. Projects and backups without it, or with an unknown id, are 'basic'.
-export const THEMES=['basic','pop','doodle','scrap','minimal','cover','diary','receipt','film','instant','note','mono','seasons','christmas'];
+export const THEMES=['basic','bignum','mood','checker','stamp','editorial','pop','doodle','scrap','minimal','cover','diary','receipt','film','instant','note','mono','seasons','christmas'];
 // Theme names are shown in English in every language (a design name, like a font name).
-export const THEME_NAMES={basic:'Classic',pop:'Pop',doodle:'Doodle',scrap:'Scrapbook',minimal:'Minimal',cover:'Cover',diary:'Journal',receipt:'Receipt',film:'Film',instant:'Instant',note:'Notebook',mono:'Mono',seasons:'Seasons',christmas:'Christmas'};
+export const THEME_NAMES={basic:'Classic',bignum:'Big Number',mood:'Mood',checker:'Checker',stamp:'Stamp',editorial:'Editorial',pop:'Pop',doodle:'Doodle',scrap:'Scrapbook',minimal:'Minimal',cover:'Cover',diary:'Journal',receipt:'Receipt',film:'Film',instant:'Instant',note:'Notebook',mono:'Mono',seasons:'Seasons',christmas:'Christmas'};
 export const NOTE_PAPER='#f5f2ea',NOTE_INK='#1f3550';
 export const COVER_PAPER='#f7f5f0';
 export const FILM_ACCENT='#ff8a3d';
@@ -15,6 +15,11 @@ export const XMAS={paper:'#7d1b26',ink:'#fbf3e4',gold:'#e5b95c'};
 export const SEASONS={winter:{paper:'#1f3b33',ink:'#f6f1e7',accent:'#d9b45a',motif:'snow'},spring:{paper:'#f6e7e4',ink:'#6b3b44',accent:'#e9a3b0',motif:'petal'},summer:{paper:'#e4f0f1',ink:'#1d4f5c',accent:'#f2c14e',motif:'sun'},autumn:{paper:'#f1e4d0',ink:'#5a3a1e',accent:'#c8642f',motif:'leaf'}};
 export function seasonOf(month){return month===12||month<=2?'winter':month<=5?'spring':month<=8?'summer':'autumn'}
 const LOOKS={
+ bignum:()=>({plainColor:'#fbf6ea',textColor:'#2b2620'}),
+ mood:()=>({plainColor:'#3b3a2c',textColor:'#efe9dc'}),
+ checker:()=>({plainColor:'#ffffff',textColor:'#151515'}),
+ stamp:()=>({plainColor:'#c3e6e8',textColor:'#183a40'}),
+ editorial:()=>({plainColor:'#ffffff',textColor:'#1b1b1b'}),
  pop:()=>({plainColor:'#ffe6f0',textColor:'#22182e'}),
  doodle:()=>({plainColor:'#fffdf6',textColor:'#2b2b33'}),
  scrap:()=>({plainColor:'#f3ebdd',textColor:'#3b3029'}),
