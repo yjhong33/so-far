@@ -46,7 +46,7 @@ export function mountIntroFilm({onDone=()=>{},reduced=false,beat=()=>{}}={}){
   // the sequence ends on the last photo, which then becomes the card
   const order=PHOTO_BEATS.map((_,k)=>(imgs.length-1-PHOTO_BEATS.length+1+k+imgs.length*4)%imgs.length);let shown=0;
   for(let k=0;k<PHOTO_BEATS.length&&!signal.aborted;k++){await wait(PHOTO_BEATS[k],signal);if(signal.aborted)return;const next=order[k];root.style.setProperty('--fade',PHOTO_BEATS[k]>=200?'.15s':'0s');imgs[shown].classList.remove('on');imgs[next].classList.add('on');shown=next;beat(PHOTO_BEATS[k]>=200?'light':'tick')}
-  await wait(130,signal);if(signal.aborted)return;
+  await wait(600,signal);if(signal.aborted)return;
   // 2) the last photo shrinks into the card
   root.classList.add('to-card');placeCard();const last=imgs[shown],r=cardRect();beat('medium');
   last.animate([{left:'0px',top:'0px',width:innerWidth+'px',height:innerHeight+'px',borderRadius:'0px'},{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',borderRadius:'14px'}],{duration:760,easing:'cubic-bezier(.65,0,.25,1)',fill:'forwards'});
