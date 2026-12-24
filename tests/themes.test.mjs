@@ -4,7 +4,7 @@ import {createProject} from '../src/core.js';
 import {LOOK_FIELDS} from '../src/monthLook.js';
 
 test('projects and backups without a theme (or with an unknown one) are the basic theme',()=>{
- assert.deepEqual(THEMES,['basic','cover','diary','receipt','film','instant','note','mono','seasons','christmas']);
+ assert.deepEqual(THEMES,['basic','pop','doodle','scrap','minimal','cover','diary','receipt','film','instant','note','mono','seasons','christmas']);
  assert.equal(themeOf(createProject(2026,12)),'basic');assert.equal(themeOf({theme:'neon'}),'basic');assert.equal(themeOf(null),'basic');
 });
 test('모눈 노트 brings its paper look; basic goes back to the month scenery and drops the field',()=>{
