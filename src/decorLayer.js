@@ -6,7 +6,7 @@ import {tr} from './i18n.js';
 
 export function mountDecorLayer(host,canvas,{items=[],selected=null,interactive=true,onSelect=()=>{},onChange=()=>{},onDelete=()=>{},onEdit=()=>{}}={}){
  const layer=document.createElement('div');layer.className='decor-layer';if(!interactive)layer.classList.add('passive');host.append(layer);
- let list=items,current=selected,disposed=false,gesture=null;
+ let list=items,current=selected,disposed=false,gesture=null,away=null;
  const zoom=()=>{const m=/scale\(([\d.]+)\)/.exec(canvas.style.transform||'');return m?Number(m[1]):1};
  function sync(){layer.style.left=canvas.offsetLeft+'px';layer.style.top=canvas.offsetTop+'px';layer.style.width=canvas.offsetWidth+'px';layer.style.height=canvas.offsetHeight+'px';layer.style.transform=canvas.style.transform||'';layer.style.setProperty('--z',String(zoom()))}
  const mo=new MutationObserver(sync);mo.observe(canvas,{attributes:true,attributeFilter:['style','width','height']});const ro=new ResizeObserver(()=>{sync();draw()});ro.observe(host);
@@ -43,7 +43,7 @@ export function mountDecorLayer(host,canvas,{items=[],selected=null,interactive=
   else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();onDelete(item.id)}else if(e.key==='Enter'||e.key===' '){e.preventDefault();if(current!==item.id){current=item.id;onSelect(item.id);draw();layer.querySelector(`.decor-item[data-id="${CSS.escape(item.id)}"]`)?.focus()}else if(item.kind==='text')onEdit(item.id)}
   else if(e.key==='Escape'&&current){current=null;onSelect(null);draw()}});
  // a tap anywhere else on the calendar lets go of the selection
- const away=e=>{if(current&&!e.target.closest('.decor-item')){current=null;onSelect(null);draw()}};host.addEventListener('pointerdown',away);
- function dispose(){disposed=true;mo.disconnect();ro.disconnect();host.removeEventListener('pointerdown',away);layer.remove()}
+ away=e=>{if(current&&!e.target.closest('.decor-item')){current=null;onSelect(null);draw()}};host.addEventListener('pointerdown',away);
+ function dispose(){disposed=true;mo.disconnect();ro.disconnect();if(away)host.removeEventListener('pointerdown',away);layer.remove()}
  return {update(next,sel){list=next;current=sel;draw()},dispose,element:layer};
 }
