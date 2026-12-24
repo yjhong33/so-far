@@ -1,5 +1,6 @@
 // Korean UI unless the test asks otherwise: Chromium takes its language from LANG.
 process.env.LANG=process.env.TEST_LANG||'ko_KR.UTF-8';
+require('./skip-intro-film.cjs');
 const{chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs'),crypto=require('node:crypto');
 const url=process.env.BASE_URL||'http://127.0.0.1:3001',iphone='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1';
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']}),checks=[],errors=[];const ok=(n,v)=>{assert.ok(v,n);checks.push(n)};

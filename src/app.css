@@ -1137,7 +1137,7 @@ body.ghost-flying .daypick-cursor{opacity:0;transition:none}
 /* First-launch intro film (introFilm.js) */
 .intro-film{position:fixed;inset:0;z-index:1000;background:radial-gradient(120% 80% at 50% 25%,#fffdf9,#f6efe6 60%,#f1e6dc);color:#2a2320;overflow:hidden;font-family:var(--font-ui);transition:opacity .38s}
 .intro-film.closing{opacity:0}
-.film-photos img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.film-photos img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity var(--fade,.28s)}
 .film-photos img.on{opacity:1}
 .intro-film.play:not(.to-card) .film-photos img.on{animation:film-zoom 1.4s cubic-bezier(.2,.8,.2,1) both}
 @keyframes film-zoom{from{transform:scale(1.09)}to{transform:scale(1)}}

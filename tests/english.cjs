@@ -3,7 +3,8 @@
 // the smallest supported iPhone (375×667) without screen pages. Native photo plugin mocked (as in day-picker.cjs).
 // Real iPhone language switching (iOS per-app language) is NOT run here.
 process.env.LANG='en_US.UTF-8';
-const assert=require('node:assert/strict');const {chromium}=require('playwright');const fs=require('fs');
+const assert=require('node:assert/strict');require('./skip-intro-film.cjs');
+const {chromium}=require('playwright');const fs=require('fs');
 const BASE=process.env.BASE||'http://127.0.0.1:3001';const SHOTS=process.env.SHOTS||'';
 const src=fs.readFileSync(__dirname+'/day-picker.cjs','utf8');const mock=eval('('+src.slice(src.indexOf('const mock=')+11,src.indexOf('(async()=>')).trim().replace(/;$/,'')+')');
 (async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium'});const errors=[],problems=[];let shot=0;
