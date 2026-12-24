@@ -1,6 +1,6 @@
 // First-launch intro film: photo cuts speed up with a haptic beat on each change, the last photo becomes a card that
-// flips through finished calendars, and the end shows a fan of calendars with 시작하기, which opens the swipe pages.
-// A tap skips to the end; 건너뛰기 goes straight to the swipe pages; it is shown once; reduced motion shows the end.
+// flips through finished calendars, and the end shows a fan of calendars with 시작하기, which finishes the intro (home).
+// A tap skips to the end; 건너뛰기 also finishes it; it is shown once; reduced motion shows the end.
 process.env.LANG=process.env.TEST_LANG||'ko_KR.UTF-8';
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const BASE=process.env.BASE||'http://127.0.0.1:3001';
@@ -15,13 +15,13 @@ const BASE=process.env.BASE||'http://127.0.0.1:3001';
   await p.locator('.intro-film.at-end').waitFor({timeout:9000});await p.locator('.film-fan.open .fan-card canvas').nth(2).waitFor();
   const start=await p.locator('[data-film=start]').boundingBox();assert.ok(start.height>=48&&start.y+start.height<=size.height,'start button fits');
   assert.equal(await p.evaluate(()=>document.scrollingElement.scrollHeight<=innerHeight+1),true,'no page scroll');
-  await p.locator('[data-film=start]').click();await p.locator('.intro-film').waitFor({state:'detached'});await p.locator('.story-0').waitFor();
-  assert.equal(await p.evaluate(()=>document.querySelector('#app').inert),false);assert.equal(await p.evaluate(()=>localStorage.getItem('sofar.introFilm.v1')),'done');
-  // seen once: a reload goes straight to the swipe pages
-  await p.reload();await p.locator('.story-0').waitFor();assert.equal(await p.locator('.intro-film').count(),0);await ctx.close()}
+  await p.locator('[data-film=start]').click();await p.locator('.intro-film').waitFor({state:'detached'});await p.waitForFunction(()=>window.__sofar?.page==='home');
+  assert.equal(await p.evaluate(()=>document.querySelector('#app').inert),false);assert.equal(await p.evaluate(()=>localStorage.getItem('sofar.introFilm.v1')),'done');assert.equal(await p.evaluate(()=>localStorage.getItem('sofar.intro.v3')),'done');
+  // seen once: a reload goes straight home
+  await p.reload();await p.waitForFunction(()=>window.__sofar?.page==='home');assert.equal(await p.locator('.intro-film').count(),0);await ctx.close()}
  // a tap jumps to the end; 건너뛰기 closes it
  {const ctx=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto(BASE);await p.locator('.intro-film.play').waitFor();await p.mouse.click(195,600);await p.locator('.intro-film.at-end').waitFor({timeout:3000});await ctx.close()}
- {const ctx=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto(BASE);await p.locator('.intro-film.play').waitFor();await p.locator('[data-film=skip]').click();await p.locator('.intro-film').waitFor({state:'detached'});await p.locator('.story-0').waitFor();await ctx.close()}
+ {const ctx=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto(BASE);await p.locator('.intro-film.play').waitFor();await p.locator('[data-film=skip]').click();await p.locator('.intro-film').waitFor({state:'detached'});await p.waitForFunction(()=>window.__sofar?.page==='home');await ctx.close()}
  // reduced motion: the end at once, no beats
  {const ctx=await b.newContext({viewport:{width:320,height:568},reducedMotion:'reduce',serviceWorkers:'block'}),p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto(BASE);await p.locator('.intro-film.at-end').waitFor({timeout:3000});assert.equal(await p.evaluate(()=>(window.__sofarHaptics||[]).length),0);await ctx.close()}
  // English

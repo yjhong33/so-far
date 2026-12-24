@@ -8,6 +8,7 @@ import {THEME_NAMES} from './themes.js';
 export const FILM_KEY='sofar.introFilm.v1';
 export function hasSeenFilm(){try{return localStorage.getItem(FILM_KEY)==='done'}catch{return true}}
 export function markFilmSeen(){try{localStorage.setItem(FILM_KEY,'done')}catch{}}
+export function resetFilm(){try{localStorage.removeItem(FILM_KEY)}catch{}}
 // one photo per beat plus the first, none repeated; the last one becomes the card
 const PHOTOS=Array.from({length:10},(_,i)=>`/intro-film-${i+1}.webp`);
 const THEME_RUN=['bignum','mood','checker','stamp','editorial','cover','scrap','minimal','pop','film'];
