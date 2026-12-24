@@ -8,7 +8,8 @@ import {THEME_NAMES} from './themes.js';
 export const FILM_KEY='sofar.introFilm.v1';
 export function hasSeenFilm(){try{return localStorage.getItem(FILM_KEY)==='done'}catch{return true}}
 export function markFilmSeen(){try{localStorage.setItem(FILM_KEY,'done')}catch{}}
-const PHOTOS=Array.from({length:7},(_,i)=>`/intro-film-${i+1}.webp`);
+// one photo per beat plus the first, none repeated; the last one becomes the card
+const PHOTOS=Array.from({length:10},(_,i)=>`/intro-film-${i+1}.webp`);
 const THEME_RUN=['bignum','mood','checker','stamp','editorial','cover','scrap','minimal','pop','film'];
 const wait=(ms,signal)=>new Promise(r=>{const t=setTimeout(r,ms);signal.addEventListener('abort',()=>{clearTimeout(t);r()},{once:true})});
 
@@ -40,12 +41,13 @@ export function mountIntroFilm({onDone=()=>{},reduced=false,beat=()=>{}}={}){
  addEventListener('resize',placeCard,{signal});
  if(reduced){placeCard();end();return {close}}
  (async()=>{
-  const imgs=[...root.querySelectorAll('.film-photos img')];await Promise.all(imgs.slice(0,2).map(i=>i.decode().catch(()=>{})));
+  const imgs=[...root.querySelectorAll('.film-photos img')];// decode every photo first: the fast cuts last 0.1 s and must not show a blank frame
+  await Promise.race([Promise.all(imgs.map(i=>i.decode().catch(()=>{}))),wait(1500,signal)]);
   root.classList.add('play');
   // 1) photo cuts
   // the sequence ends on the last photo, which then becomes the card
-  const order=PHOTO_BEATS.map((_,k)=>(imgs.length-1-PHOTO_BEATS.length+1+k+imgs.length*4)%imgs.length);let shown=0;
-  for(let k=0;k<PHOTO_BEATS.length&&!signal.aborted;k++){await wait(PHOTO_BEATS[k],signal);if(signal.aborted)return;const next=order[k];root.style.setProperty('--fade',PHOTO_BEATS[k]>=200?'.15s':'0s');imgs[shown].classList.remove('on');imgs[next].classList.add('on');shown=next;beat(PHOTO_BEATS[k]>=200?'light':'tick')}
+  const order=PHOTO_BEATS.map((_,k)=>Math.min(imgs.length-1,k+1));let shown=0;
+  for(let k=0;k<PHOTO_BEATS.length&&!signal.aborted;k++){await wait(PHOTO_BEATS[k],signal);if(signal.aborted)return;const next=order[k];root.style.setProperty('--fade','0s');imgs[shown].classList.remove('on');imgs[next].classList.add('on');shown=next;beat(PHOTO_BEATS[k]>=200?'light':'tick')}
   await wait(600,signal);if(signal.aborted)return;
   // 2) the last photo shrinks into the card
   root.classList.add('to-card');placeCard();const last=imgs[shown],r=cardRect();beat('medium');
