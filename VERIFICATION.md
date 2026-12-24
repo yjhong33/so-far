@@ -1,3 +1,14 @@
+# Current verification — 글씨 · 스티커 (2026-12-24)
+
+User request: add text with handwriting/script fonts and kitsch stickers (speech bubbles etc.) that can be placed anywhere on the calendar and resized like Instagram stories.
+- Editor toolbar gains 글씨 and 스티커 (5 tools). Items are free-placed over the whole calendar, not tied to date cells: drag to move, pinch or the corner handle to resize and rotate (snaps at 90°), × to delete, pen to re-edit text; tap elsewhere to deselect; arrow keys/Delete for keyboard users.
+- Text: 10 fonts — Latin script/italic (Great Vibes, Dancing Script, Pacifico, Playfair Display Italic; OFL, latin subsets) and Korean handwriting (5 fonts subset to the 2,350 KS X 1001 syllables) plus the UI sans; script fonts fall back to a Korean handwriting font for Hangul. 5 styles (plain, speech bubble, sticker outline, tape, highlighter) and 9 colors.
+- Stickers: 28 vector stickers drawn on canvas (hearts, stars, sparkles, flowers, rainbow, crown, WOW/BEST DAY/LOVE, washi tape, plus ring, balloons, cake, baby feet, tree, Just Married, Merry Christmas, HAPPY 1st).
+- Data: optional `project.decor` list (max 40, validated on load); older projects and backups without it are unchanged. Saved image and video draw the same items via the renderer.
+- Fixes found while testing: a layer could throw before its tap-away handler existed; a selection was dropped when an older paint finished after the add; handles moved outside the item so small stickers can still be dragged.
+- Checked: npm test 52/52; browser suite 30/30 (editor-theme now expects 5 tools); in-app add/drag/resize/rotate/text/undo/redo and saved-image preview at 375×667, 320×568 (en) and 390×844; harness renders of all stickers and fonts; no runtime errors. NOT RUN: physical iPhone, Safari font rendering.
+- Cache: `sofar-shell-20261224-text-stickers`.
+
 # Current verification — 새 테마 4종: Pop · Doodle · Scrapbook · Minimal (2026-12-24)
 
 User request: themes look cheap — make Instagram-style themes (kitsch, speech-bubble/sticker feel, handwriting).

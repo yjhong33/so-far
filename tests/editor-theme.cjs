@@ -7,7 +7,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{see
  for(const size of [{width:320,height:568},{width:390,height:844}]){const ctx=await browser.newContext({viewport:size,serviceWorkers:'block'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
   await seed(p);
   const tools=await p.locator('.production-toolbar button, .production-toolbar .file-button').evaluateAll(b=>b.map(e=>{const r=e.getBoundingClientRect();return [r.left,r.right,r.height,e.textContent.trim()]}));
-  assert.equal(tools.length,3);assert.ok(tools.every(([l,r,h])=>l>=0&&r<=size.width+.5&&h>=48),'tools on screen and ≥48 high: '+JSON.stringify(tools));
+  assert.equal(tools.length,5);assert.ok(tools.every(([l,r,h])=>l>=0&&r<=size.width+.5&&h>=48),'tools on screen and ≥48 high: '+JSON.stringify(tools));
   const corner=()=>p.evaluate(()=>{const c=document.querySelector('[data-scene]');return [...c.getContext('2d').getImageData(2,Math.floor(c.height/2),1,1).data].slice(0,3)});
   const before=await corner();
   await p.locator('[data-action=sheet][data-sheet=theme]').click();await p.locator('.theme-thumb canvas').nth(7).waitFor();
