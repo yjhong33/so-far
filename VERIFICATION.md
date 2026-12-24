@@ -1,3 +1,14 @@
+# Current verification — 첫 실행 인트로 영상 + 새 테마 5종 (2026-12-24)
+
+User request: a first-launch intro close to the reference's structure and pacing, then (after review) no swipe pages; add themes in the reference's style.
+- Intro film (`src/introFilm.js`): 10 different photos cut on the reference's measured timing (changes at about 0.4 / 0.85 / 1.15 / 1.35 s, then 0.1 s hard cuts to about 1.9 s, no cross-fade), the last photo held and shrunk into a card, a new calendar every 0.5 s, and a fan of three calendars with 시작하기 at about 8 s. Each change sends a haptic beat in the iPhone app (light for the slow ones, selection ticks for the fast cuts, success at the end); the web stays silent. A tap jumps to the end; 건너뛰기 or 시작하기 finishes the intro and opens home. Shown once (`sofar.introFilm.v1`); Settings → 소개 다시 보기 replays it and returns to Settings. Reduced motion shows the end at once without beats. The old three swipe pages are no longer shown after the film.
+- Photos: bundled sample photos plus two owner-supplied photos (a person seen from behind, a bouquet) used with the consent of the person shown; metadata removed.
+- Themes: Big Number, Mood, Checker, Stamp, Editorial — reference-inspired but drawn anew (no copied artwork or layout). Mood and Checker crop each photo to fill its cell as a flush mosaic. Month names are capitalized. Theme ids are optional; older projects and backups are unchanged.
+- Bug fix (reported on iPhone): the album sheet slid down by itself. Paged sheet content was sized from the sheet's current height, which the sheet takes from its content, so every resize shrank it a little more. Pages are now sized from the room the sheet can grow to, the nav's real height is measured, and the album rows page one by one instead of one clipped block. Reproduced in Chromium (second open: 787 → 135 px in 3 s) and fixed (stays 785 px).
+- Visual note: home stays dark after the light film (not changed in this PR).
+- Checked: npm test 52/52; browser suite 31/31 (new intro-film test; five tests that look at the swipe pages mark the film as seen; theme list tests expect 19); renders of the new themes at 1080×1920 and 1620×1080 with 20 / 5 photos; recorded previews at 390×844. NOT RUN: physical iPhone (haptic feel, timing on device).
+- Cache: `sofar-shell-20261224-intro-film`.
+
 # Current verification — 글씨 · 스티커 (2026-12-24)
 
 User request: add text with handwriting/script fonts and kitsch stickers (speech bubbles etc.) that can be placed anywhere on the calendar and resized like Instagram stories.

@@ -802,9 +802,9 @@ body.ghost-flying .daypick-cursor{opacity:0;transition:none}
 .daypick-album span{display:flex;align-items:center;gap:4px;max-width:100%;min-width:0}
 .daypick-album b{font-size:1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .daypick-album svg{width:16px;height:16px;flex-shrink:0;color:var(--muted)}
-.album-list h3{font-size:.8125rem;color:var(--muted);font-weight:600;margin:24px 0 8px}
+.sheet-albums .sheet-content h3,.sheet-albums .screen-page-body h3{font-size:.8125rem;color:var(--muted);font-weight:600;margin:24px 0 8px}
 .album-row{display:flex;align-items:center;gap:16px;width:100%;min-height:64px;padding:8px 0;border-radius:0;text-align:left;border-top:1px solid var(--line)}
-.album-list>.album-row:first-child,.album-list h3+.album-row{border-top:0}
+.sheet-albums .album-row:first-child,.sheet-albums h3+.album-row{border-top:0}
 .album-cover{position:relative;width:48px;height:48px;border-radius:8px;background:var(--elevated);display:grid;place-items:center;flex-shrink:0;overflow:hidden}
 .album-cover svg{width:22px;height:22px;color:var(--muted);transition:opacity .2s}
 .album-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s}

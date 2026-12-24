@@ -21,7 +21,7 @@ const head=p.locator('.daypick-album');assert.equal(await head.getAttribute('ari
 await head.click();const sheet=p.getByRole('dialog',{name:'앨범'});await sheet.waitFor();await p.locator('.album-row').first().waitFor();
 const rows=await p.locator('.album-row').evaluateAll(b=>b.map(e=>[e.querySelector('b').textContent,e.querySelector('small').textContent,e.getAttribute('aria-pressed')]));
 assert.deepEqual(rows,[['모든 사진','보관함 전체','true'],['즐겨찾기','12장','false'],['여행','40장','false'],['가족','7장','false']],'empty albums are left out; favorites, my albums, shared albums');
-assert.deepEqual(await p.locator('.album-list h3').allTextContents(),['나의 앨범','공유 앨범']);
+assert.deepEqual(await p.locator('.sheet-albums h3').allTextContents(),['나의 앨범','공유 앨범']);
 await p.waitForTimeout(600);await p.waitForFunction(()=>document.querySelectorAll('.album-cover.has-cover').length===3).catch(()=>assert.fail('album covers load'));
 assert.ok(await p.locator('.album-row').evaluateAll(b=>b.every(e=>e.getBoundingClientRect().height>=48)));
 await p.screenshot({path:__dirname+'/album-filter-sheet.png'});
