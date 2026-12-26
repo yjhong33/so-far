@@ -1,7 +1,9 @@
 // 글씨 · 스티커: free items placed on top of the calendar. Stored as the optional project field `decor`
-// ([{id,kind:'text'|'sticker',x,y,size,rot,…}], x/y = centre as a fraction of the page, size = a fraction of the page's
+// ([{id,kind:'text'|'sticker'|'image',x,y,size,rot,…}], x/y = centre as a fraction of the page, size = a fraction of the page's
 // short side, rot = radians). Old projects and backups simply have none; unknown or broken items are skipped.
 // The same drawing is used for the editor layer, the saved image and every video frame.
+// kind 'image' is a sticker the user pasted (for example a subject lifted and copied in the iPhone Photos app): a small
+// PNG kept inline as a data URL (src) with its aspect ratio (ar = height / width), so backups carry it with no extra asset.
 import {heart,sparkle,star5,flower,washi} from './themeArt.js';
 
 export const DECOR_FONTS=[
@@ -27,7 +29,17 @@ const ok=(n,a,b)=>typeof n==='number'&&Number.isFinite(n)&&n>=a&&n<=b;
 /** Valid items only (at most 40), with text trimmed. Used when drawing and when restoring a backup. */
 export function cleanDecor(list){if(!Array.isArray(list))return [];const out=[];for(const d of list){if(!d||typeof d!=='object'||!ok(d.x,-.2,1.2)||!ok(d.y,-.2,1.2)||!ok(d.size,.01,1.5)||!ok(d.rot??0,-20,20))continue;const base={id:String(d.id||Math.random().toString(36).slice(2)).slice(0,40),x:d.x,y:d.y,size:d.size,rot:d.rot||0};
  if(d.kind==='text'&&typeof d.text==='string'&&d.text.trim())out.push({...base,kind:'text',text:d.text.slice(0,80),font:fontOf(d.font).id,style:DECOR_STYLES.some(s=>s.id===d.style)?d.style:'plain',color:/^#[0-9a-f]{6}$/i.test(d.color)?d.color:INK});
- else if(d.kind==='sticker'&&STICKERS[d.sticker])out.push({...base,kind:'sticker',sticker:d.sticker});if(out.length>=40)break}return out}
+ else if(d.kind==='sticker'&&STICKERS[d.sticker])out.push({...base,kind:'sticker',sticker:d.sticker});
+ else if(d.kind==='image'&&isImageSrc(d.src)&&ok(d.ar,.05,20))out.push({...base,kind:'image',src:d.src,ar:d.ar});if(out.length>=40)break}return out}
+
+// ---------- pasted image stickers ----------
+export const IMAGE_SRC_MAX=2_000_000;
+const validSrc=new Set();// checked once: cleanDecor runs on every drawing, video frames included
+export function isImageSrc(src){if(typeof src!=='string'||src.length>IMAGE_SRC_MAX)return false;if(validSrc.has(src))return true;const good=/^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(src);if(good){validSrc.add(src);if(validSrc.size>100)validSrc.delete(validSrc.values().next().value)}return good}
+const images=new Map();// src -> decoded <img>; shared by the editor, saved images and video frames
+function imageFor(src){let e=images.get(src);if(!e){const img=new Image();img.src=src;e={img,ready:img.decode().then(()=>img,()=>null)};images.set(src,e);if(images.size>60)images.delete(images.keys().next().value)}return e}
+/** Resolves once every pasted image in the project is decoded, so a drawing never misses one. */
+export function decorImagesReady(p){const items=(p?.decor||[]).filter(d=>d?.kind==='image'&&isImageSrc(d.src));return Promise.all(items.map(d=>imageFor(d.src).ready))}
 
 // ---------- stickers (drawn in a box of width s, centred) ----------
 function outline(ctx,s){ctx.lineWidth=s*.035;ctx.strokeStyle=INK;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke()}
@@ -71,9 +83,9 @@ export const STICKER_IDS=Object.keys(STICKERS);
 const measureCanvas=typeof document!=='undefined'?document.createElement('canvas'):null;
 function textLayout(item,m){const ctx=measureCanvas.getContext('2d'),fs=item.size*m;ctx.font=decorFontCSS(item.font,fs);const lines=item.text.split('\n').slice(0,4),lh=fs*1.18,widths=lines.map(t=>ctx.measureText(t).width),w=Math.max(fs*.5,...widths),h=lines.length*lh;return {fs,lines,lh,widths,w,h}}
 /** Unrotated box (px) of an item on a page whose short side is m. */
-export function decorBox(item,m){if(item.kind==='sticker'){const s=item.size*m;return {w:s,h:s*(STICKERS[item.sticker]?.h||1)}}const t=textLayout(item,m);if(item.style==='bubble')return {w:t.w+t.fs*1.3,h:t.h+t.fs*1.25};if(item.style==='tape')return {w:t.w+t.fs*1.1,h:t.h+t.fs*.5};if(item.style==='outline')return {w:t.w+t.fs*.5,h:t.h+t.fs*.3};return {w:t.w+t.fs*.2,h:t.h+t.fs*.1}}
+export function decorBox(item,m){if(item.kind==='sticker'){const s=item.size*m;return {w:s,h:s*(STICKERS[item.sticker]?.h||1)}}if(item.kind==='image'){const s=item.size*m;return {w:s,h:s*item.ar}}const t=textLayout(item,m);if(item.style==='bubble')return {w:t.w+t.fs*1.3,h:t.h+t.fs*1.25};if(item.style==='tape')return {w:t.w+t.fs*1.1,h:t.h+t.fs*.5};if(item.style==='outline')return {w:t.w+t.fs*.5,h:t.h+t.fs*.3};return {w:t.w+t.fs*.2,h:t.h+t.fs*.1}}
 /** Draws the item centred at the origin, unrotated. */
-export function drawDecorItem(ctx,item,m){ctx.save();if(item.kind==='sticker'){const s=item.size*m;STICKERS[item.sticker]?.draw(ctx,s);ctx.restore();return}
+export function drawDecorItem(ctx,item,m){ctx.save();if(item.kind==='sticker'){const s=item.size*m;STICKERS[item.sticker]?.draw(ctx,s);ctx.restore();return}if(item.kind==='image'){const s=item.size*m,h=s*item.ar,img=images.get(item.src)?.img;if(img?.complete&&img.naturalWidth)ctx.drawImage(img,-s/2,-h/2,s,h);ctx.restore();return}
  const t=textLayout(item,m),{fs,lines,lh}=t,top=-t.h/2;
  if(item.style==='bubble'){const w=t.w+fs*1.1,h=t.h+fs*.8,r=Math.min(h*.45,fs*.8),y0=-h/2-fs*.18;ctx.beginPath();ctx.roundRect(-w/2,y0,w,h,r);ctx.moveTo(-w*.22,y0+h-1);ctx.lineTo(-w*.3,y0+h+fs*.42);ctx.lineTo(-w*.06,y0+h-1);ctx.fillStyle='#ffffff';ctx.shadowColor='rgba(0,0,0,.18)';ctx.shadowBlur=fs*.3;ctx.shadowOffsetY=fs*.08;ctx.fill();ctx.shadowColor='transparent';ctx.lineWidth=Math.max(1,fs*.07);ctx.strokeStyle=INK;ctx.lineJoin='round';ctx.stroke();ctx.translate(0,-fs*.18)}
  else if(item.style==='tape'){const w=t.w+fs*1.1,h=t.h+fs*.4,c=[['#f6c8d4','#ffffff'],['#f7e19a','#ffffff'],['#bfe0d8','#ffffff'],['#cdd6f6','#ffffff']][Math.abs([...item.id].reduce((a,ch)=>a+ch.charCodeAt(0),0))%4];washi(ctx,0,0,w,h,0,c,2)}

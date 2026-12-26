@@ -1203,6 +1203,7 @@ body.ghost-flying .daypick-cursor{opacity:0;transition:none}
 .sticker-grid button{aspect-ratio:1;min-height:48px;padding:0;border-radius:16px;background:#2b2f34;display:flex;align-items:center;justify-content:center;transition:transform .15s}
 .sticker-grid button:active{transform:scale(.92)}
 .sticker-grid canvas{width:56px;height:56px;max-width:86%;max-height:86%}
+.sticker-grid .paste-tile{flex-direction:column;gap:2px;background:#33383f;color:#f2efe9;font-size:11px;font-weight:600;letter-spacing:-.02em}.sticker-grid .paste-tile svg{width:24px;height:24px}.sticker-grid .image-tile img{width:78%;height:78%;object-fit:contain;filter:drop-shadow(0 1px 2px #0006)}
 .sheet-help{margin:8px 4px 0;font-size:13px;line-height:1.45;color:var(--muted);text-align:center;word-break:keep-all}
 @media(max-width:360px){.sticker-grid{gap:6px}.sticker-grid canvas{width:46px;height:46px}}
 /* 글씨 sheet */
