@@ -1224,3 +1224,16 @@ body.ghost-flying .daypick-cursor{opacity:0;transition:none}
 .deco-colors button{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px #ffffff30}
 .deco-colors button[aria-checked=true]{box-shadow:0 0 0 2px var(--surface,#202327),0 0 0 4px #eef3f7}
 @media(max-width:360px){.deco-colors button{width:28px;height:28px}}
+
+/* Glass dock (2026-12-27): floating translucent capsules with a light rim, like iOS tab bars. Geometry unchanged; only the material. */
+:root{--glass-fill:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.055) 55%,rgba(255,255,255,.04));--glass-rim:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.28),inset 0 0 0 1px rgba(255,255,255,.09);--glass-shadow:0 10px 28px rgba(0,0,0,.38),0 2px 6px rgba(0,0,0,.22);--glass-blur:blur(24px) saturate(170%)}
+.redesign-dock .production-toolbar{padding:4px;border-radius:999px;background:var(--glass-fill),rgba(38,41,46,.72);box-shadow:var(--glass-rim),var(--glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+.redesign-dock .production-toolbar button,.redesign-dock .production-toolbar .file-button,.redesign-dock .production-toolbar .photo-picker-trigger{border-radius:999px;color:#eceef2;background:transparent;transition:background .22s var(--ease,cubic-bezier(.32,.72,0,1)),box-shadow .22s,transform .3s cubic-bezier(.34,1.4,.64,1)}
+.redesign-dock .production-toolbar button:active,.redesign-dock .production-toolbar .file-button:active,.redesign-dock .production-toolbar .photo-picker-trigger:active{background:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.06)}
+.redesign-dock .production-toolbar svg{stroke-width:1.8}
+.redesign-dock .dock-save-actions button{border-radius:999px}
+.redesign-dock .dock-save-actions .primary{background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,0) 60%),#a6bfd5;color:#10191f;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(16,25,31,.18),0 8px 22px rgba(122,160,196,.28),0 2px 6px rgba(0,0,0,.25)}
+.redesign-dock .dock-save-actions .reels-save{border:0;background:var(--glass-fill),rgba(38,41,46,.72);color:var(--text);box-shadow:var(--glass-rim),var(--glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+.look-pill:before{inset:4px 0;background:var(--glass-fill),rgba(38,41,46,.6);box-shadow:var(--glass-rim),0 6px 18px rgba(0,0,0,.3);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+.studio-hint-row .look-pill,.month-help-row .look-pill{margin-right:0}
+@media (prefers-reduced-transparency:reduce){.redesign-dock .production-toolbar,.redesign-dock .dock-save-actions .reels-save,.look-pill:before{background:#2a2d32;backdrop-filter:none;-webkit-backdrop-filter:none}}

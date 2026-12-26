@@ -1,3 +1,15 @@
+# Current verification — 편집 하단 유리 스타일 (2026-12-27)
+
+User request (iPhone screenshot, with an iOS app's floating glass tab bar as reference): restyle the editor's bottom tools and save buttons in the glass style.
+- Material only, same geometry: the tool bar (사진 추가 · 모양 · 라벨 · 글씨 · 스티커) is a floating translucent capsule — light top rim, darker bottom edge, soft shadow, background blur. A pressed tool shows a lighter capsule behind it, like a selected tab.
+- 사진 저장 is a tinted capsule with a glossy top highlight; 영상 만들기 is a glass capsule. The 비율 · 배경 · 테마 pill uses the same glass and now sits inside the 16px page margin (it ran to the screen edge).
+- `prefers-reduced-transparency` gets solid fills. Generic iOS pattern; no artwork copied.
+- Cache: `sofar-shell-20261227-glass-dock`.
+
+Checks run:
+- `npm test` 60/60. Chromium captures at 390×844 and 320×568: tool bar 16→374 / 16→304, save row 8px under it, pill right edge 374 / 304, no scroll. Full browser suite 34/34 (simple-editor had an intermittent race reading the background preview canvas while it repainted; the test now waits for a readable box, 3/3 runs pass).
+- NOT RUN: physical iPhone (blur strength and rim look on device).
+
 # Current verification — 사진 날짜 '날짜 없음' 오표시 (2026-12-27)
 
 User report (iPhone screenshot): photos that have a date show "날짜 없음" in the editor's unplaced list.
