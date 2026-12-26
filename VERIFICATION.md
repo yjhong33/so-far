@@ -1,3 +1,11 @@
+# Current verification — 스토어 문구·스크린샷 최신화 (2026-12-27)
+
+Docs only; no app code or cache change.
+- `docs/APP_STORE_RELEASE.md`: KO/EN promo text, description and keywords now match the app — 19 themes, text (10 fonts) and 28 stickers, pasted-photo stickers, video speed 0.5×–2×. Review notes mention 글씨/스티커 and the speed chips; submission step says build 2; iPhone checklist adds text/sticker, paste, speed and intro film.
+- Limits checked: KO promo 95 chars, EN promo 143 (≤170); KO keywords 62, EN 94 (≤100).
+- `docs/app-store/screenshots-ko/1–7.jpg` (1290×2796 JPEG, no alpha, sample photos only, "예시 이미지" on each). 1 hero chips now include 테마 19가지; 4 rebuilt with Pop/Doodle/Scrapbook renders and all 19 theme names; 5 new 글씨·스티커 slide (render made with the app's own decor code: fonts, 6 stickers, bubble text); 6 video slide shows the 0.5×/1×/1.5×/2× chips; 7 privacy. 2–3 unchanged screens.
+- Calendar images rendered by the app's renderer (`sceneCanvas`) in Chromium.
+
 # Current verification — 편집 하단 유리 스타일 (2026-12-27)
 
 User request (iPhone screenshot, with an iOS app's floating glass tab bar as reference): restyle the editor's bottom tools and save buttons in the glass style.
