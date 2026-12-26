@@ -1,7 +1,7 @@
 import {tr,isKo,LANG,LOCALE} from './i18n.js';import {defaultBackgroundURL} from './backgrounds.js';
 import {getAsset} from './storage.js';
 import {ART,ART_FONTS} from './themeArt.js';import {drawDecor,decorFontLoads,decorImagesReady} from './decor.js';
-import {geometry,CARD_THEMES,months,fullMonths,calendarCrop,cropRatio,clampCrop,appearance} from './core.js';
+import {geometry,CARD_THEMES,months,fullMonths,calendarCrop,cropRatio,clampCrop,appearance,speedOf} from './core.js';
 import {themeOf,SEASONS,seasonOf,FILM_ACCENT,COVER_PAPER,XMAS} from './themes.js';
 const defaultImages=new Map();
 export async function defaultScenery(p){const path=defaultBackgroundURL(p);if(!defaultImages.has(path))defaultImages.set(path,(async()=>{const response=await fetch(path);if(!response.ok)throw Error(tr('기본 배경을 읽지 못했습니다. 새로고침 후 다시 시도해 주세요.'));return imageBlob(await response.blob())})().catch(error=>{defaultImages.delete(path);throw error}));return defaultImages.get(path)}
@@ -182,7 +182,7 @@ async function drawSceneUnqueued(p,canvas,time=Infinity,loader=loadMedia){const 
   else if(theme==='diary'){if(p.dates&&!placement){ctx.save();ctx.textAlign='right';ctx.font=`500 ${l.cell*.17}px SoFarUI,Arial,sans-serif`;ctx.fillStyle=ink;ctx.globalAlpha=.55;ctx.fillText(String(slot.day),slot.dateX+l.cell*.92,slot.dateY+l.cell*.22);ctx.restore()}}
   else if(theme==='note'||theme==='seasons'||theme==='christmas'||theme==='mono'||theme==='cover'){if(p.dates){ctx.save();ctx.textAlign='left';ctx.font=`${theme==='mono'?600:400} ${(l.landscape?.013:.024)*LW}px SoFarUI,Arial,sans-serif`;ctx.fillStyle=ink;ctx.globalAlpha=theme==='mono'?1:.72;ctx.fillText(String(slot.day),l.landscape?slot.dateX:slot.x,l.landscape?slot.dateY:slot.y-.06*l.cell);ctx.restore()}}
   else if(p.dates&&(!l.landscape||!placement)){ctx.textAlign=l.landscape?'left':'center';ctx.font=`400 ${(l.landscape?.014:.027)*LW}px SoFarUI,Arial,sans-serif`;ctx.fillStyle=ink;label(String(slot.day),slot.dateX,slot.dateY,true)}
-  if(!placement)continue;const motion=appearance(time,sorted.indexOf(slot.day),sorted.length,p.duration,p.motion);if(motion.alpha===0)continue;
+  if(!placement)continue;const motion=appearance(time,sorted.indexOf(slot.day),sorted.length,p.duration,p.motion,speedOf(p));if(motion.alpha===0)continue;
   const crop=themeCrop(theme,calendarCrop(p,placement.crop,l.landscape)),key=JSON.stringify([placement.assetId,crop,Math.round(rect.w),Math.round(rect.h),theme==='mono']),cache=loader.tileCache||tiles;let tile=cache.get(key);
   if(!tile){const source=await loader(placement.assetId);if(!source.image)continue;try{tile=photoTile(source.image,crop,rect.w,rect.h);if(theme==='mono')grayscale(tile)}finally{source.release?.()}if(cache.size>160)cache.clear();cache.set(key,tile)}
   ctx.globalAlpha=motion.alpha;const sw=rect.w*motion.scale,sh=rect.h*motion.scale,r={x:rect.x+(rect.w-sw)/2,y:rect.y+(rect.h-sh)/2,w:sw,h:sh};

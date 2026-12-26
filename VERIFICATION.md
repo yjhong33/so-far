@@ -1,3 +1,17 @@
+# Current verification — 영상 속도 조절 (2026-12-26)
+
+User request: let the video speed be adjusted; after review, a small control like the multiplier chips in camera apps (option B of three mock-ups).
+- The ready-video sheet shows "영상 · N초" with chips 0.5× 1× 1.5× 2× on the same line (accessible names 느리게 / 보통 / 빠르게 / 더 빠르게). A tap stores the speed on the calendar and remakes the video; the length updates.
+- Timing (`src/core.js`): optional project field `speed` (one of `SPEEDS` = 0.5, 1, 1.5, 2) divides the photo interval and transition; the 1.5 s final hold stays. Missing or unknown values play at 1×, so old projects and backups are unchanged; 1× stores no field.
+- The editor preview, the save preview, the exported video (WebCodecs and MediaRecorder paths both use `videoTiming`) and every rendered frame (`appearance`) follow the speed.
+- Chips look 28 px tall in a 34 px pill; each button's touch area is 44 px tall.
+- Cache: `sofar-shell-20261226-video-speed`.
+
+Checks run:
+- `npm test`: 55/55 (new `video-speed.test.mjs`).
+- Browser suite (Chromium, local build): 30/30 + `intro-film` + `paste-sticker` + new `video-speed`. `video-speed` remakes the video at 1.5× (shorter), 0.5× (longer), back to 1× (original length, no field stored), and checks the choice survives a reload, at 320×568 and 390×844 (chips fit, sheet does not scroll).
+- NOT RUN: physical iPhone / Xcode build.
+
 # Current verification — 붙여넣기 스티커 (2026-12-26)
 
 User request: iPhone Photos can lift a subject from a photo and copy it; let that be pasted into the calendar as a sticker.
