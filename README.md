@@ -45,7 +45,7 @@ GitHub Actions가 푸시마다 테스트·빌드하고, Cloudflare 비밀값이 
 | `src/render.js`, `src/video.js` | 캘린더 이미지·H.264 MP4 렌더링 |
 | `src/storage.js` | 기기 내부 IndexedDB·백업·복원 |
 | `src/photoViewer.js` | 원본 사진 크게 보기·확대·이동 |
-| `src/photoGuide.js`, `src/onboarding.js` | 사진 선택 안내·첫 실행 소개 |
+| `src/introFilm.js`, `src/onboarding.js` | 첫 실행 소개 영상·소개 화면 |
 | `src/assets/` | 글꼴·기본 배경·예시 이미지·라이선스 |
 | `src/design-review/` | 과거 디자인 검토용 예시 프로토타입. 실제 보관함과 분리 |
 | `docs/design/so-far-redesign-v1.html` | 이번에 첨부한 원본 리디자인 명세 |

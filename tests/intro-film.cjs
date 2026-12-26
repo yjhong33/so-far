@@ -1,6 +1,7 @@
 // First-launch intro film: photo cuts speed up with a haptic beat on each change, the last photo becomes a card that
 // flips through finished calendars, and the end shows a fan of calendars with 시작하기, which finishes the intro (home).
 // A tap skips to the end; 건너뛰기 also finishes it; it is shown once; reduced motion shows the end.
+// Nothing of the old swipe intro is rendered under the film, and home is in place while the film fades out.
 process.env.LANG=process.env.TEST_LANG||'ko_KR.UTF-8';
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const BASE=process.env.BASE||'http://127.0.0.1:3001';
@@ -15,7 +16,7 @@ const BASE=process.env.BASE||'http://127.0.0.1:3001';
   await p.locator('.intro-film.at-end').waitFor({timeout:9000});await p.locator('.film-fan.open .fan-card canvas').nth(2).waitFor();
   const start=await p.locator('[data-film=start]').boundingBox();assert.ok(start.height>=48&&start.y+start.height<=size.height,'start button fits');
   assert.equal(await p.evaluate(()=>document.scrollingElement.scrollHeight<=innerHeight+1),true,'no page scroll');
-  await p.locator('[data-film=start]').click();await p.locator('.intro-film').waitFor({state:'detached'});await p.waitForFunction(()=>window.__sofar?.page==='home');
+  assert.equal(await p.locator('.intro-story').count(),0,'the old swipe pages are not under the film');await p.locator('[data-film=start]').click();await p.waitForFunction(()=>document.querySelector('.intro-film.closing'));assert.deepEqual(await p.evaluate(()=>[window.__sofar.page,!!document.querySelector('.intro-story')]),['home',false],'home is already in place while the film fades out');await p.locator('.intro-film').waitFor({state:'detached'});await p.waitForFunction(()=>window.__sofar?.page==='home');
   assert.equal(await p.evaluate(()=>document.querySelector('#app').inert),false);assert.equal(await p.evaluate(()=>localStorage.getItem('sofar.introFilm.v1')),'done');assert.equal(await p.evaluate(()=>localStorage.getItem('sofar.intro.v3')),'done');
   // seen once: a reload goes straight home
   await p.reload();await p.waitForFunction(()=>window.__sofar?.page==='home');assert.equal(await p.locator('.intro-film').count(),0);await ctx.close()}

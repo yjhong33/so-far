@@ -1,7 +1,7 @@
-// First-launch intro film, played once before the three swipe pages of the intro.
+// First-launch intro film, played once; closing it goes straight to the calendar (the old swipe pages are not shown).
 // 1) quick full-screen photo cuts under the name, 2) the last photo shrinks into a card that flips through finished
 // calendars in several themes, 3) three calendars fan out with one line and 시작하기. A tap jumps to the end; 건너뛰기 goes
-// straight to the swipe pages. All photos are sample photos bundled with the app. Reduced motion shows the end at once.
+// straight to the calendar. All photos are sample photos bundled with the app. Reduced motion shows the end at once.
 import {tr} from './i18n.js';
 import {themeSample} from './showcase.js';
 import {THEME_NAMES} from './themes.js';
@@ -36,7 +36,8 @@ export function mountIntroFilm({onDone=()=>{},reduced=false,beat=()=>{}}={}){
  function cardRect(){const w=Math.min(300,innerWidth*.62),h=w*16/9,top=Math.max(56,innerHeight*.12);return {left:(innerWidth-w)/2,top,width:w,height:h}}
  function placeCard(){const r=cardRect();Object.assign(card.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});$('.film-caption').style.top=r.top+r.height+28+'px'}
  async function end(){if(ended)return;ended=true;ctl.abort();root.classList.add('at-end');const fan=$('.film-fan');const ids=['bignum','mood','stamp'];await Promise.all(ids.map(id=>ready[THEME_RUN.indexOf(id)]));fan.replaceChildren(...ids.map((id,i)=>{const s=document.createElement('div');s.className=`fan-card fan-${i}`;const c=renders.get(id);if(c)s.append(copy(c));return s}));requestAnimationFrame(()=>{fan.classList.add('open');if(!reduced)beat('success')});$('.film-start').focus({preventScroll:true})}
- function close(){if(closing)return;closing=true;ctl.abort();markFilmSeen();root.classList.add('closing');setTimeout(()=>{root.remove();onDone()},reduced?0:380)}
+ // the next screen is put in place first, then the film fades over it: nothing from the old intro shows through
+ function close(){if(closing)return;closing=true;ctl.abort();markFilmSeen();onDone();root.classList.add('closing');setTimeout(()=>root.remove(),reduced?0:380)}
  root.addEventListener('click',e=>{const b=e.target.closest('[data-film]');if(b){e.stopPropagation();close();return}if(!ended)end()});
  root.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
  addEventListener('resize',placeCard,{signal});

@@ -12,7 +12,7 @@ const open=async(native,status)=>{const ctx=await browser.newContext({viewport:{
 const labels=p=>p.locator('.settings-page .settings-label').allTextContents();
 // Web
 let {ctx,p}=await open(false);let l=await labels(p);
-for(const t of ['전체 기록 백업 저장','백업에서 복원','홈 화면 설치 안내','아이폰 사진 선택 안내 다시 보기','Lookback 소개 다시 보기','개인정보 처리방침','오픈소스 라이선스'])assert.ok(l.includes(t),`web shows ${t}`);
+for(const t of ['전체 기록 백업 저장','백업에서 복원','홈 화면 설치 안내','Lookback 소개 다시 보기','개인정보 처리방침','오픈소스 라이선스'])assert.ok(l.includes(t),`web shows ${t}`);
 assert.equal(await p.locator('#settings-access').count(),0,'web has no photo access row');
 assert.match(await p.locator('.settings-credit').textContent(),/만든 사람 Yongju Hong.*© 2026 Moment Lab/);
 assert.match(await p.locator('.settings-credit .settings-version').textContent(),/^\d+\.\d+\.\d+$/);
@@ -31,7 +31,7 @@ const r=await p.request.get(BASE+'/privacy.html');assert.equal(r.status(),200);a
 await ctx.close();
 // App, full access
 ({ctx,p}=await open(true,'authorized'));await p.waitForFunction(()=>document.querySelector('#settings-access-value')?.textContent==='전체 허용');l=await labels(p);
-for(const t of ['홈 화면 설치 안내','아이폰 사진 선택 안내 다시 보기'])assert.ok(!l.includes(t),`app hides ${t}`);
+for(const t of ['홈 화면 설치 안내'])assert.ok(!l.includes(t),`app hides ${t}`);assert.ok(!l.includes('아이폰 사진 선택 안내 다시 보기'),'no photo guide row');
 for(const t of ['사진 접근','Lookback 소개 다시 보기','개인정보 처리방침','오픈소스 라이선스'])assert.ok(l.includes(t),`app shows ${t}`);
 for(const t of ['백업 파일 저장','백업에서 복원'])assert.ok(!l.includes(t),`app hides ${t}`);
 assert.deepEqual(await p.locator('.lang-switch [role=radio]').allTextContents(),['기기 설정','한국어','English']);assert.equal(await p.locator('.lang-switch [aria-checked=true]').getAttribute('data-lang'),'auto');

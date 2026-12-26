@@ -1,3 +1,16 @@
+# Current verification — 인트로 끝 겹침 화면 제거 + 사진 선택 안내 삭제 (2026-12-26)
+
+User request (iPhone screenshots): at the end of the intro film an unrelated screen (the old swipe intro page) showed through; and the "월별로 빠르게 찾아보세요" pinch guide before the photo library is no longer needed.
+- Cause of the overlap: the film fades out over `#app`, which still held the old swipe intro page, and the next screen was put in place only after the fade.
+- Fix: while the film is pending, the intro route renders an empty base (`.intro-film-base`) instead of the swipe pages; closing the film now goes to home (or back to Settings on replay) first, then the film fades over it.
+- Photo guide removed: `src/photoGuide.js` and its tests deleted; photo pickers open directly; the web Settings row "아이폰 사진 선택 안내 다시 보기" removed. Tests that walked through the guide now expect the native chooser at once.
+- Cache: `sofar-shell-20261226-no-guide`.
+
+Checks run:
+- `npm test`: 50/50 pass (the photo-guide unit test was removed with the module).
+- Browser suite (Chromium, local build): 30/30 plus `intro-film` pass. `intro-film` now also asserts no `.intro-story` under the film, and that home is in place while the film fades.
+- NOT RUN: physical iPhone / Xcode build; the native-app check needs a new build on the Mac.
+
 # Current verification — 첫 실행 인트로 영상 + 새 테마 5종 (2026-12-24)
 
 User request: a first-launch intro close to the reference's structure and pacing, then (after review) no swipe pages; add themes in the reference's style.
