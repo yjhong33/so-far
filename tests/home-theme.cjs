@@ -32,7 +32,7 @@ const src=fs.readFileSync(__dirname+'/day-picker.cjs','utf8');const mock=eval('(
  const before=await cardPixel();
  await p.locator('.month-theme-button').click();await p.locator('.theme-thumb canvas').nth(7).waitFor();
  assert.equal(await p.locator('.sheet h2').textContent(),'테마');
- assert.deepEqual(await p.locator('.theme-chips .theme-name').allTextContents(),['Classic','Big Number','Mood','Checker','Stamp','Editorial','Pop','Doodle','Scrapbook','Minimal','Cover','Journal','Receipt','Film','Instant','Notebook','Mono','Seasons','Christmas']);assert.equal(await p.locator('.theme-thumb canvas').count(),19,'every theme has a sample');
+ assert.deepEqual(await p.locator('.theme-chips .theme-name').allTextContents(),['Classic','Big Number','Mood','Checker','Stamp','Editorial','Pop','Doodle','Scrapbook','Minimal','Cover','Journal','Receipt','Film','Instant','Notebook','Mono','Seasons','Christmas']);await p.locator('.theme-thumb canvas').nth(18).waitFor({timeout:8000}).catch(()=>{});/* samples paint one after another */assert.equal(await p.locator('.theme-thumb canvas').count(),19,'every theme has a sample');
  assert.equal(await p.locator('[data-action=draft-theme][aria-checked=true]').getAttribute('data-theme'),'basic');
  assert.match(await p.locator('.theme-help').textContent(),/예시 사진/);
  // cancel keeps nothing

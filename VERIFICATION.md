@@ -1,3 +1,20 @@
+# Current verification — 붙여넣기 스티커 (2026-12-26)
+
+User request: iPhone Photos can lift a subject from a photo and copy it; let that be pasted into the calendar as a sticker.
+- Sticker sheet: a first tile "붙여넣기" reads the copied image (`navigator.clipboard.read()`, called in the same tap so iOS shows its own 붙여넣기 confirmation). Up to 4 recently pasted stickers (from saved calendars) follow it as tiles. A paste event (⌘V / text-menu 붙여넣기) in the editor also works.
+- Processing (`src/pasteSticker.js`, on the device): trimmed to the visible (non-transparent) pixels, scaled to at most 640 px, PNG so the transparent background survives; nothing is sent anywhere.
+- Storage: a new decor kind `image` with the PNG inline as a data URL and its aspect ratio (`src`, `ar`) in the project's `decor`. Backups carry it in the project JSON; no new asset type, IndexedDB schema or backup version. `cleanDecor` accepts only `data:image/(png|webp|jpeg);base64` up to 2,000,000 characters (no SVG, no URLs) and a sane aspect ratio; old projects are unchanged.
+- Drawing: the editor layer, saved image and video frames wait until the pasted images are decoded.
+- Errors explained by toast: nothing copied (how to copy a subject in Photos), paste not allowed, unsupported, transparent, too long, too large.
+- `tests/home-theme.cjs`: waits for all 19 samples before counting them (they paint one after another; the count raced).
+- Cache: `sofar-shell-20261226-paste-sticker`.
+
+Checks run:
+- `npm test`: 53/53 (new `paste-sticker.test.mjs`: validation rejects URLs, SVG, HTML, oversize and bad shapes; `alphaBox`).
+- Browser suite (Chromium, local build): 30/30 + `intro-film` + new `paste-sticker` pass. `paste-sticker` copies a transparent PNG to the clipboard, pastes it from the tile (trimmed to a square), checks the editor layer and the saved PNG contain it, reloads, re-adds it from the recent tile, pastes via a paste event, and checks the empty-clipboard hint.
+- Sticker sheet checked at 320×568 and 390×844: tiles and help text fit without scrolling.
+- NOT RUN: physical iPhone (Photos subject lift → Copy → 붙여넣기 in the app, the iOS paste confirmation in the WKWebView), Xcode build.
+
 # Current verification — 인트로 끝 겹침 화면 제거 + 사진 선택 안내 삭제 (2026-12-26)
 
 User request (iPhone screenshots): at the end of the intro film an unrelated screen (the old swipe intro page) showed through; and the "월별로 빠르게 찾아보세요" pinch guide before the photo library is no longer needed.

@@ -1,7 +1,7 @@
 // The editor's layer for 글씨 · 스티커. The calendar canvas in the editor is drawn without them; this layer sits exactly over
 // the canvas (same box, same view zoom) and shows each item as its own small canvas, so moving, resizing and rotating
 // follow the finger without redrawing the calendar. Changes are reported once, when the finger lifts.
-import {decorBox,drawDecorItem,decorFontLoads} from './decor.js';
+import {decorBox,drawDecorItem,decorFontLoads,decorImagesReady} from './decor.js';
 import {tr} from './i18n.js';
 
 export function mountDecorLayer(host,canvas,{items=[],selected=null,interactive=true,onSelect=()=>{},onChange=()=>{},onDelete=()=>{},onEdit=()=>{}}={}){
@@ -13,13 +13,13 @@ export function mountDecorLayer(host,canvas,{items=[],selected=null,interactive=
  function place(el,item){el.style.left=item.x*100+'%';el.style.top=item.y*100+'%';el.style.transform=`translate(-50%,-50%) rotate(${item.rot||0}rad)`}
  function paintItem(el,item){const W=canvas.offsetWidth,H=canvas.offsetHeight,m=Math.min(W,H);if(!m)return;const box=decorBox(item,m),pad=Math.max(6,m*.012),w=box.w+pad*2,h=box.h+pad*2,k=Math.min(3,Math.max(2,devicePixelRatio||1))*Math.min(2,zoom());
   el.style.width=w+'px';el.style.height=h+'px';let c=el.querySelector('canvas');if(!c){c=document.createElement('canvas');c.setAttribute('aria-hidden','true');el.prepend(c)}c.width=Math.ceil(w*k);c.height=Math.ceil(h*k);const ctx=c.getContext('2d');ctx.scale(k,k);ctx.translate(w/2,h/2);drawDecorItem(ctx,item,m)}
- function name(item){return item.kind==='text'?tr`글씨: ${item.text.replace(/\n/g,' ')}`:tr('스티커')}
+ function name(item){return item.kind==='text'?tr`글씨: ${item.text.replace(/\n/g,' ')}`:item.kind==='image'?tr('붙여넣은 스티커'):tr('스티커')}
  function draw(){if(disposed)return;sync();layer.replaceChildren(...list.map(item=>{const el=document.createElement('div');el.className='decor-item';el.dataset.id=item.id;el.tabIndex=interactive?0:-1;el.setAttribute('role','button');el.setAttribute('aria-label',name(item));
    if(interactive&&item.id===current){el.classList.add('selected');el.setAttribute('aria-pressed','true');el.insertAdjacentHTML('beforeend',`<button class="decor-handle decor-del" data-decor="delete" aria-label="${tr('지우기')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>${item.kind==='text'?`<button class="decor-handle decor-edit" data-decor="edit" aria-label="${tr('글씨 고치기')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l3.5-.8L18.3 8.4a1.8 1.8 0 0 0-2.6-2.6L6 15.5 5 19Z"/></svg></button>`:''}<span class="decor-handle decor-scale" data-decor="scale" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 15l6-6M10 8h6v6"/></svg></span>`)}
    place(el,item);paintItem(el,item);return el}))}
  // fonts first, so text is measured with the right glyphs
- Promise.all(decorFontLoads({decor:list}).map(f=>document.fonts.load(f,'가나').catch(()=>{}))).then(()=>{if(!disposed)draw()});draw();
- if(!interactive)return {update(next,sel){list=next;current=sel;draw()},dispose};
+ Promise.all([...decorFontLoads({decor:list}).map(f=>document.fonts.load(f,'가나').catch(()=>{})),decorImagesReady({decor:list}).catch(()=>{})]).then(()=>{if(!disposed)draw()});draw();
+ if(!interactive)return {update(next,sel){list=next;current=sel;draw();if(next.some(i=>i.kind==='image'))decorImagesReady({decor:next}).then(()=>{if(!disposed&&list===next)draw()},()=>{})},dispose};
 
  const itemOf=id=>list.find(i=>i.id===id);
  function start(e){const el=e.target.closest('.decor-item');if(!el||e.button>0)return;const handle=e.target.closest('[data-decor]')?.dataset.decor;if(handle==='delete'||handle==='edit')return;e.stopPropagation();e.preventDefault();const item=itemOf(el.dataset.id);if(!item)return;
@@ -45,5 +45,5 @@ export function mountDecorLayer(host,canvas,{items=[],selected=null,interactive=
  // a tap anywhere else on the calendar lets go of the selection
  away=e=>{if(current&&!e.target.closest('.decor-item')){current=null;onSelect(null);draw()}};host.addEventListener('pointerdown',away);
  function dispose(){disposed=true;mo.disconnect();ro.disconnect();if(away)host.removeEventListener('pointerdown',away);layer.remove()}
- return {update(next,sel){list=next;current=sel;draw()},dispose,element:layer};
+ return {update(next,sel){list=next;current=sel;draw();if(next.some(i=>i.kind==='image'))decorImagesReady({decor:next}).then(()=>{if(!disposed&&list===next)draw()},()=>{})},dispose,element:layer};
 }
