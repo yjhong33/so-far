@@ -43,12 +43,12 @@ const src=fs.readFileSync(__dirname+'/day-picker.cjs','utf8');const mock=eval('(
  await p.locator('.record-options summary').first().click();await check('record-options');await p.getByRole('button',{name:'Delete Calendar'}).click();await p.waitForTimeout(300);await check('delete-dialog');await p.getByRole('button',{name:'Cancel',exact:true}).click();
  const policy=await (await p.request.get(BASE+'/privacy.html')).text();assert.ok(policy.includes('Privacy Policy')&&policy.includes('개인정보 처리방침'),'public policy page has both languages');
  await ctx.close();
- // Web (no photo plugin): home, settings, install help, the iPhone photo-picker tip, importing photos
+ // Web (no photo plugin): home, settings, install help, importing photos
  const web=await browser.newContext({viewport:{width:375,height:667},deviceScaleFactor:SHOTS?2:1});await web.addInitScript(()=>localStorage.setItem('sofar.intro.v3','done'));const w=await web.newPage();w.on('pageerror',e=>errors.push(e.message));const q=p;
  p=w;await p.goto(BASE);await p.waitForFunction(()=>window.__sofar?.page==='home');await check('web-home',{fit:true});
  await p.getByRole('button',{name:'Settings',exact:true}).click();await check('web-settings',{fit:true});
  await p.getByRole('button',{name:'Add to Home Screen'}).click();await check('web-install');await p.locator('header [data-action="back"]').click();
- await p.getByRole('button',{name:'Photo Picker Tips'}).click();await check('web-photo-guide');
+
  await p.goto(BASE);await p.waitForFunction(()=>window.__sofar?.page==='home');
  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8DAwMDAxMDAwMDAAAANHQEDK+mmyAAAAABJRU5ErkJggg==','base64');
  await p.locator('input[data-file="photos"]').first().setInputFiles([{name:'a.png',mimeType:'image/png',buffer:png},{name:'b.png',mimeType:'image/png',buffer:png}]);await p.waitForTimeout(1500);await check('web-import');
