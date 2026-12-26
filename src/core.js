@@ -39,13 +39,17 @@ export const PHOTO_APPEARANCE_RATE=1.5*1.2*.198;
 export const PHOTO_INTERVAL=5.2/30/PHOTO_APPEARANCE_RATE;
 export const PHOTO_TRANSITION=.3/PHOTO_APPEARANCE_RATE;
 export const FINAL_HOLD=1.5;
-export function animationTiming(count,effect='one'){
- const end=count>0?(effect==='all'?0:(count-1)*PHOTO_INTERVAL)+PHOTO_TRANSITION:0;
+// Video speed: the project's optional `speed` (one of SPEEDS) divides the photo interval and transition; the final hold
+// stays 1.5 s. Old projects and backups have none and play at 1×.
+export const SPEEDS=[.5,1,1.5,2];
+export function speedOf(p){return SPEEDS.includes(p?.speed)?p.speed:1}
+export function animationTiming(count,effect='one',speed=1){
+ const k=1/(SPEEDS.includes(speed)?speed:1),end=count>0?(effect==='all'?0:(count-1)*PHOTO_INTERVAL*k)+PHOTO_TRANSITION*k:0;
  const frames=Math.ceil((end+FINAL_HOLD)*30-1e-9);
  return {end,frames,duration:frames/30};
 }
-export function videoTiming(p){return animationTiming(Object.keys(p.placements).length,p.motion)}
-export function appearance(t,index,count,duration,effect){if(t===Infinity)return {alpha:1,scale:1};const start=effect==='all'?0:index*PHOTO_INTERVAL,v=Math.max(0,Math.min(1,(t-start)/PHOTO_TRANSITION)),alpha=v*v*(3-2*v);return {alpha,scale:effect==='one'?(v<.7?.3+(.74/.7)*v:1.04-.04*(v-.7)/.3):1}}
+export function videoTiming(p){return animationTiming(Object.keys(p.placements).length,p.motion,speedOf(p))}
+export function appearance(t,index,count,duration,effect,speed=1){if(t===Infinity)return {alpha:1,scale:1};const k=1/(SPEEDS.includes(speed)?speed:1),start=effect==='all'?0:index*PHOTO_INTERVAL*k,v=Math.max(0,Math.min(1,(t-start)/(PHOTO_TRANSITION*k))),alpha=v*v*(3-2*v);return {alpha,scale:effect==='one'?(v<.7?.3+(.74/.7)*v:1.04-.04*(v-.7)/.3):1}}
 export function assign(p,assetId,day){const ref=p.photos.find(a=>a.assetId===assetId);if(!ref)return;const old=ref.day;ref.day=day||null;for(const [d,placement]of Object.entries(p.placements))if(placement.assetId===assetId)delete p.placements[d];if(day&&!p.placements[day])p.placements[day]={assetId,crop:ref.crop?structuredClone(ref.crop):null};if(old&&old!==day&&!p.placements[old]){const other=p.photos.find(a=>a.day===old);if(other)p.placements[old]={assetId:other.assetId,crop:other.crop?structuredClone(other.crop):null}}}
 export function exifDate(buffer){try{const v=new DataView(buffer),n=v.byteLength;if(n<4||v.getUint16(0)!==0xffd8)return null;let p=2;while(p+4<=n){if(v.getUint8(p)!==255)return null;const marker=v.getUint8(p+1);if(marker===0xda||marker===0xd9)break;const len=v.getUint16(p+2);if(len<2||p+2+len>n)return null;if(marker===0xe1&&len>=16&&v.getUint32(p+4)===0x45786966&&v.getUint16(p+8)===0){const base=p+10,end=p+2+len,le=v.getUint16(base)===0x4949;if(!le&&v.getUint16(base)!==0x4d4d)return null;if(v.getUint16(base+2,le)!==42)return null;const u16=o=>{if(o<base||o+2>end)throw Error();return v.getUint16(o,le)},u32=o=>{if(o<base||o+4>end)throw Error();return v.getUint32(o,le)};function tag(ifd,wanted){const count=u16(ifd);if(count>4096)throw Error();for(let i=0;i<count;i++){const at=ifd+2+i*12;if(at+12>end)throw Error();if(u16(at)===wanted)return at}return null}const root=base+u32(base+4),ptr=tag(root,0x8769);if(!ptr)return null;const at=tag(base+u32(ptr+8),0x9003);if(!at||u16(at+2)!==2||u32(at+4)<19)return null;const start=base+u32(at+8);if(start+19>end)return null;let text='';for(let i=0;i<19;i++)text+=String.fromCharCode(v.getUint8(start+i));const match=/^(\d{4}):(\d{2}):(\d{2}) /.exec(text);if(!match)return null;const key=match.slice(1).join('-');return dateParts(key)?key:null}p+=len+2}return null}catch{return null}}
 
