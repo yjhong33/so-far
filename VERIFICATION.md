@@ -1,3 +1,17 @@
+# Current verification — 사진 날짜 '날짜 없음' 오표시 (2026-12-27)
+
+User report (iPhone screenshot): photos that have a date show "날짜 없음" in the editor's unplaced list.
+- Cause: `readCaptureDate` read only EXIF `DateTimeOriginal` and skipped XMP. iPhone screenshots keep their date only in XMP (`photoshop:DateCreated`); many exported or edited images keep only EXIF `DateTimeDigitized` / XMP `CreateDate`.
+- Fix (`src/metadata.js`): read in order `DateTimeOriginal` → EXIF `CreateDate` (DateTimeDigitized) → XMP `DateCreated` / `CreateDate`. The written calendar date is kept (no UTC shift). `ModifyDate` and the file's modified/download time are still never used.
+- Existing records: when the editor opens, photos with no date have their kept original re-read once per session. Only the missing date is filled (photo list, asset, undo history); nothing is placed by itself — the existing "찍은 날에 넣기 N장" tile then offers it.
+- Not fixable from the file: images whose file has no date at all (e.g. saved from a messenger that strips metadata). The Photos app shows the date the image was saved to the library, which the web file picker does not pass on. Those still show "날짜 없음" unless they are added through the iPhone app's day-by-day picker.
+- Cache: `sofar-shell-20261227-capture-date`.
+
+Checks run:
+- `npm test`: 60/60 (new `capture-date.test.mjs`: XMP-only PNG, XMP with time zone, DateTimeDigitized-only JPEG, DateTimeOriginal wins, impossible/zero dates, ModifyDate ignored).
+- Browser (Chromium, local build): new `capture-date` at 390×844 and 320×568 — an old screenshot saved with no date shows 「12월 14일」 after opening the editor, survives a reload, is not auto-placed; a new screenshot added with 사진 추가 is dated at once. Full suite 34/34 (30 + intro-film, paste-sticker, video-speed, capture-date).
+- NOT RUN: physical iPhone (whether the iOS web photo picker passes each file's metadata through unchanged).
+
 # Current verification — 영상 속도 조절 (2026-12-26)
 
 User request: let the video speed be adjusted; after review, a small control like the multiplier chips in camera apps (option B of three mock-ups).
